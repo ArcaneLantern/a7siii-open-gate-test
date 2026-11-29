@@ -1,0 +1,501 @@
+{
+ "design": "dmm7slot_s3_v2",
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "kind": "ram_words",
+ "title": "Output planes for a 4224 x 2816 picture: dmm7slot_s3_v1's ten words and the HD layout's last 0x3f6 slot as an 8,192-byte spacer, so that both layouts fit their block and every plane holds the whole picture",
+ "status": "built from the firmware's file and run in the A7S III's own allocator (15 planes, no refusal); NOT RUN ON AN A7S III. The same twelve words (with the ZV-E1's addresses) ran on a PAL ZV-E1 as pull request 16's N16",
+ "credit": "the memory model, the seven-plane idea and the ten words: fx6-open-gate-test issue 2 (Mininoob); the cause of the frozen movie mode and the spacer: zve1-open-gate-test issue 13 and pull request 16 (Maximapple)",
+ "artifact": "DmmCfg.bin (the coprocessor's copy: /cp, partition nflasha8)",
+ "dmmcfg_sha256": "b459f90693c2d7636968f75a1702498ac7ea54376ab0165a41e42ecebe2c83d7",
+ "generated_by": "build/build_dmm_s3.py --spacer",
+ "table": "unit records 0x1f8289c .. 0x1f88710 (parse_dmmcfg.RAM a7s3_501): record = base + seq x 0x14, {0, type, key, size, attributes}",
+ "why": "the A7S III fills an output plane at 1.25 bytes per pixel: 13,271,040 bytes hold 3840 x 2560 (12,288,000); 4224 x 2816 needs 14,868,480",
+ "plane": {
+  "picture": [
+   4224,
+   2816
+  ],
+  "bytes_needed": 14868480,
+  "plane_bytes": 14942208,
+  "to_spare": 73728,
+  "would_also_hold": "4240 x 2816 (14,928,000)"
+ },
+ "sites": [
+  {
+   "ram_address": "0x1f85bbc",
+   "old": "f6030000",
+   "new": "fd070000",
+   "file_offset": "0x4180",
+   "note": "HD layout 0x29, its last 0x3f6 slot (28 of 28): key -> 0x7fd (no memory id asks for key 0x3f6; 0x7fd is in no record and no id row)"
+  },
+  {
+   "ram_address": "0x1f85bc0",
+   "old": "00a03200",
+   "new": "00200000",
+   "file_offset": "0x4184",
+   "note": "HD layout 0x29, that slot: size 3,317,760 -> 8,192 (the 4K plane after it then starts 3,309,568 bytes earlier and the whole picture fits before the block's end)"
+  },
+  {
+   "ram_address": "0x1f85bd4",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x4198",
+   "note": "HD layout 0x29, its one 4K plane: size 13,271,040 -> 14,942,208 (the layout is then over its parent, as on the FX6)"
+  },
+  {
+   "ram_address": "0x1f85c38",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x429c",
+   "note": "4K layout 0x2b, plane 1 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85c4c",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x42b0",
+   "note": "4K layout 0x2b, plane 2 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85c60",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x42c4",
+   "note": "4K layout 0x2b, plane 3 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85c74",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x42d8",
+   "note": "4K layout 0x2b, plane 4 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85c88",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x42ec",
+   "note": "4K layout 0x2b, plane 5 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85c9c",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x4300",
+   "note": "4K layout 0x2b, plane 6 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85cb0",
+   "old": "0080ca00",
+   "new": "0000e400",
+   "file_offset": "0x4314",
+   "note": "4K layout 0x2b, plane 7 of 8: size 13,271,040 -> 14,942,208"
+  },
+  {
+   "ram_address": "0x1f85cc0",
+   "old": "f1030000",
+   "new": "fd070000",
+   "file_offset": "0x4324",
+   "note": "4K layout 0x2b, plane 8: key 0x3f1 -> 0x7fd (it leaves the pool)"
+  },
+  {
+   "ram_address": "0x1f85cc4",
+   "old": "0080ca00",
+   "new": "00100000",
+   "file_offset": "0x4328",
+   "note": "4K layout 0x2b, plane 8: size 13,271,040 -> 4,096"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x1f85bb4",
+   "bytes": "0000000007000000",
+   "file_offset": "0x4178",
+   "note": "layout 0x29, key 0x3f6 record at 0x1f85bb4: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85bc4",
+   "bytes": "0f010000",
+   "file_offset": "0x4188",
+   "note": "layout 0x29, key 0x3f6 record at 0x1f85bb4: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85bc8",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x418c",
+   "note": "layout 0x29, key 0x3f1 record at 0x1f85bc8: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85bd8",
+   "bytes": "0f010000",
+   "file_offset": "0x419c",
+   "note": "layout 0x29, key 0x3f1 record at 0x1f85bc8: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c2c",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x4290",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c2c: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c3c",
+   "bytes": "0f010000",
+   "file_offset": "0x42a0",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c2c: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c40",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x42a4",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c40: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c50",
+   "bytes": "0f010000",
+   "file_offset": "0x42b4",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c40: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c54",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x42b8",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c54: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c64",
+   "bytes": "0f010000",
+   "file_offset": "0x42c8",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c54: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c68",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x42cc",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c68: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c78",
+   "bytes": "0f010000",
+   "file_offset": "0x42dc",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c68: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c7c",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x42e0",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c7c: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c8c",
+   "bytes": "0f010000",
+   "file_offset": "0x42f0",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c7c: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c90",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x42f4",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c90: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85ca0",
+   "bytes": "0f010000",
+   "file_offset": "0x4304",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85c90: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85ca4",
+   "bytes": "0000000007000000f1030000",
+   "file_offset": "0x4308",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85ca4: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85cb4",
+   "bytes": "0f010000",
+   "file_offset": "0x4318",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85ca4: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85cb8",
+   "bytes": "0000000007000000",
+   "file_offset": "0x431c",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85cb8: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85cc8",
+   "bytes": "0f010000",
+   "file_offset": "0x432c",
+   "note": "layout 0x2b, key 0x3f1 record at 0x1f85cb8: the words this design leaves alone, as in the file"
+  },
+  {
+   "ram_address": "0x1f85c18",
+   "bytes": "0000000004000000ffffffffffffffff",
+   "file_offset": "0x422c",
+   "note": "the end marker before the 4K layout's planes"
+  },
+  {
+   "ram_address": "0x1f85ccc",
+   "bytes": "0000000004000000ffffffffffffffff",
+   "file_offset": "0x4330",
+   "note": "the end marker after the 4K layout's planes"
+  },
+  {
+   "ram_address": "0x1f853d0",
+   "bytes": "00000000140000003900000000006006",
+   "file_offset": "0x35d4",
+   "note": "parent block, key 0x39 in layout 0x1d: 106,954,752 bytes, as in the file"
+  },
+  {
+   "ram_address": "0x1f853e4",
+   "bytes": "00000000140000003900000000006006",
+   "file_offset": "0x35e8",
+   "note": "parent block, key 0x39 in layout 0x1d: 106,954,752 bytes, as in the file"
+  },
+  {
+   "ram_address": "0x1f853f8",
+   "bytes": "00000000140000003900000000006006",
+   "file_offset": "0x35fc",
+   "note": "parent block, key 0x39 in layout 0x1d: 106,954,752 bytes, as in the file"
+  }
+ ],
+ "precondition": "the camera has started (the table is copied from the file at start-up). Written during a USB session; it counts from the next time the parent block is divided, which the picture restart at the end of the session brings about (seen on the tester's FX6)",
+ "restore": "the old words (step N17; it also puts back the ten words of dmm7slot_s3_v1, skipping the two that are still stock), or a cold boot",
+ "while_applied": [
+  "15 output planes instead of 17 (two 4K layouts of seven, the HD layout's one)",
+  "27 of the HD layout's 28 0x3f6 slots (no memory id asks for any)",
+  "shoot 4K only; HD and S&Q are not tested with it"
+ ],
+ "spare_key": {
+  "key": "0x7fd",
+  "below_the_reader_limit": "0x900",
+  "in_the_file": false,
+  "aligned_words_of_cpapp_with_this_value": 0
+ },
+ "layouts_after": {
+  "0x29": {
+   "total": 104529920,
+   "parent": 106954752,
+   "spare": 2424832
+  },
+  "0x2b": {
+   "total": 104599552,
+   "parent": 106954752,
+   "spare": 2355200
+  }
+ },
+ "allocator": {
+  "nothing open when written": [
+   "15 x 14,942,208",
+   "5 x no group offers the key now"
+  ],
+  "9 planes open when written, all released, then asked again": [
+   "15 x 14,942,208",
+   "5 x no group offers the key now"
+  ],
+  "17 planes open when written, all released, then asked again": [
+   "15 x 14,942,208",
+   "5 x no group offers the key now"
+  ],
+  "9 planes open when written, all but the first (the HD layout's) released, then asked again": [
+   "14 x 14,942,208",
+   "6 x no group offers the key now"
+  ],
+  "9 planes open when written, more asked without a release": [
+   "7 x 14,942,208",
+   "13 x no group offers the key now"
+  ]
+ },
+ "not_shown": [
+  "anything on a camera of this model",
+  "that nothing reaches key 0x3f6 by another path than the id table (no id row names it; pull request 16's camera ran without it)",
+  "that 1.25 bytes per pixel holds in every record format"
+ ],
+ "replaces": "dmm7slot_s3_v1 (F1263): its enlarged HD-layout plane puts that layout 884,736 bytes over its block; the allocator refuses the first request and movie mode froze on the FX3, the ZV-E1 and (by its dump) the A7S III",
+ "geometry": {
+  "0x29": {
+   "total": 104529920,
+   "parent": 106954752,
+   "spare": 2424832,
+   "output_planes": [
+    {
+     "offset": 89587712,
+     "declared": 14942208,
+     "room_to_block_end": 17367040,
+     "holds_picture": true
+    }
+   ]
+  },
+  "0x2b": {
+   "total": 104599552,
+   "parent": 106954752,
+   "spare": 2355200,
+   "output_planes": [
+    {
+     "offset": 0,
+     "declared": 14942208,
+     "room_to_block_end": 106954752,
+     "holds_picture": true
+    },
+    {
+     "offset": 14942208,
+     "declared": 14942208,
+     "room_to_block_end": 92012544,
+     "holds_picture": true
+    },
+    {
+     "offset": 29884416,
+     "declared": 14942208,
+     "room_to_block_end": 77070336,
+     "holds_picture": true
+    },
+    {
+     "offset": 44826624,
+     "declared": 14942208,
+     "room_to_block_end": 62128128,
+     "holds_picture": true
+    },
+    {
+     "offset": 59768832,
+     "declared": 14942208,
+     "room_to_block_end": 47185920,
+     "holds_picture": true
+    },
+    {
+     "offset": 74711040,
+     "declared": 14942208,
+     "room_to_block_end": 32243712,
+     "holds_picture": true
+    },
+    {
+     "offset": 89653248,
+     "declared": 14942208,
+     "room_to_block_end": 17301504,
+     "holds_picture": true
+    }
+   ]
+  }
+ },
+ "plane_rooms": [
+  {
+   "address": "0x827170000",
+   "block": "0x821c00000",
+   "offset": 89587712,
+   "size": 14942208,
+   "room_to_block_end": 17367040
+  },
+  {
+   "address": "0x828200000",
+   "block": "0x828200000",
+   "offset": 0,
+   "size": 14942208,
+   "room_to_block_end": 106954752
+  },
+  {
+   "address": "0x829040000",
+   "block": "0x828200000",
+   "offset": 14942208,
+   "size": 14942208,
+   "room_to_block_end": 92012544
+  },
+  {
+   "address": "0x829e80000",
+   "block": "0x828200000",
+   "offset": 29884416,
+   "size": 14942208,
+   "room_to_block_end": 77070336
+  },
+  {
+   "address": "0x82acc0000",
+   "block": "0x828200000",
+   "offset": 44826624,
+   "size": 14942208,
+   "room_to_block_end": 62128128
+  },
+  {
+   "address": "0x82bb00000",
+   "block": "0x828200000",
+   "offset": 59768832,
+   "size": 14942208,
+   "room_to_block_end": 47185920
+  },
+  {
+   "address": "0x82c940000",
+   "block": "0x828200000",
+   "offset": 74711040,
+   "size": 14942208,
+   "room_to_block_end": 32243712
+  },
+  {
+   "address": "0x82d780000",
+   "block": "0x828200000",
+   "offset": 89653248,
+   "size": 14942208,
+   "room_to_block_end": 17301504
+  },
+  {
+   "address": "0x82e800000",
+   "block": "0x82e800000",
+   "offset": 0,
+   "size": 14942208,
+   "room_to_block_end": 106954752
+  },
+  {
+   "address": "0x82f640000",
+   "block": "0x82e800000",
+   "offset": 14942208,
+   "size": 14942208,
+   "room_to_block_end": 92012544
+  },
+  {
+   "address": "0x830480000",
+   "block": "0x82e800000",
+   "offset": 29884416,
+   "size": 14942208,
+   "room_to_block_end": 77070336
+  },
+  {
+   "address": "0x8312c0000",
+   "block": "0x82e800000",
+   "offset": 44826624,
+   "size": 14942208,
+   "room_to_block_end": 62128128
+  },
+  {
+   "address": "0x832100000",
+   "block": "0x82e800000",
+   "offset": 59768832,
+   "size": 14942208,
+   "room_to_block_end": 47185920
+  },
+  {
+   "address": "0x832f40000",
+   "block": "0x82e800000",
+   "offset": 74711040,
+   "size": 14942208,
+   "room_to_block_end": 32243712
+  },
+  {
+   "address": "0x833d80000",
+   "block": "0x82e800000",
+   "offset": 89653248,
+   "size": 14942208,
+   "room_to_block_end": 17301504
+  },
+  {
+   "result": "no group offers the key now"
+  },
+  {
+   "result": "no group offers the key now"
+  },
+  {
+   "result": "no group offers the key now"
+  },
+  {
+   "result": "no group offers the key now"
+  },
+  {
+   "result": "no group offers the key now"
+  }
+ ]
+}

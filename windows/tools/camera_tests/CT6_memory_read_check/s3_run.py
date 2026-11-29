@@ -68,6 +68,10 @@ WRITE_STEPS = {
     "J19": ("libJit_s3_J19.so", "3051e554f93c06d5d5aee1b925abfa49ccbb216f63bf5352e5e6ba7090d52f88", "apply the encoder-side design ogfile4224nm_s3_v1 (205 + 4 sites, without the MP4 header size)"),
     "R19": ("libJit_s3_R19.so", "17197cedf05051117eea2d79cc49f7e448cd443a2a0b0dd5feadaef5390917de", "apply the encoder-side design ogfile4224r300_s3_v1 (238 + 13 sites: as K19, the 100M record settings at 300 Mbps)"),
     "R20": ("libJit_s3_R20.so", "c106af2a44deaf5e290d6003d8a5178bc2edd0ed0b59fd0e698ef645ccca91b3", "put back the encoder-side design ogfile4224r300_s3_v1"),
+    # N16 / N17 (2026-11-29, F1263): the output planes as D16 plus the HD layout's last 0x3f6 slot as a spacer. D16 put the HD layout over its
+    # block and movie mode froze (FX3 and ZV-E1 testers; this camera's dump never reached the 4K mode). apply4224 uses N16; N17 also puts back D16.
+    "N16": ("libJit_s3_N16.so", "2790476107455cea6e5ef6007400cf710a7cc6bde8585d36eb24cff3278dec85", "apply the output planes dmm7slot_s3_v2 (twelve words: D16's ten, and the HD layout's last 0x3f6 slot as an 8 KB spacer so that both layouts fit and every plane holds the picture)"),
+    "N17": ("libJit_s3_N17.so", "51ca4bc83cefc0c921df3c78fc22b00e60dc91c022825f7e9b40539be9fcab62", "put back the output planes dmm7slot_s3_v2 (also D16's ten words)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})

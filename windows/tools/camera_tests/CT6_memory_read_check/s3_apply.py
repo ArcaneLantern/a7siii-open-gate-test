@@ -40,16 +40,17 @@ still says 3840x2160 16:9. Warm power-switch warning (Issue #3): switching the c
 the main-processor encoder side (av-cam.bin and libmpr.so, including MP4 headers) applied while coprocessor sites reset to stock.
 Pull the battery for 10 seconds to return everything to stock.
 
-THE 4224x2816 STATE (2026-11-28, built and emulated, NOT RUN ON A CAMERA): the central 4224 x 2816 of the sensor's 4240 x 2832, pixel
-for pixel (8 columns and 8 rows left out at each edge; a 4240-wide picture is refused by the camera's scaler, whose two units each need
-a width that is a multiple of 32).
-  apply4224  four steps, then the two screen steps: D16 output planes (dmm7slot_s3_v1: the planes of the 4K layout grow from
-             13,271,040 to 14,942,208 bytes, as the FX6 kit's memory step), H5 sensor side with the first stage passed one to one
+THE 4224x2816 STATE (2026-11-28; output planes corrected 2026-11-29, NOT RUN ON A CAMERA): the central 4224 x 2816 of the sensor's
+4240 x 2832, pixel for pixel (8 columns and 8 rows left out at each edge; a 4240-wide picture is refused by the camera's scaler, whose two
+units each need a width that is a multiple of 32).
+  apply4224  four steps, then the two screen steps: N16 output planes (dmm7slot_s3_v2: the planes of the 4K layout grow from
+             13,271,040 to 14,942,208 bytes, and the HD layout's last unused slot becomes a spacer so that its 4K plane fits; the first
+             kit's D16 left that layout over its memory block and movie mode froze), H5 sensor side with the first stage passed one to one
              (ogh2816_s3_v1: ogsq_s3_v5's sensor cells; front end 4240 x 2816; sampling ratio 27/32), K16 output size 4224 x 2816
              (outsz4224_s3_v1), K19 encoder side on both encoder cores and the MP4 header size (ogfile4224_s3_v1).
              --no-meta: J19 instead of K19 (the MP4 headers keep 3840x2160). --rate300: R19 instead of K19 (the 100M record
              settings record at 300 Mbps; use a V60 / V90 or CFexpress card).
-  putback4224  the reverse: C20, S17, K20 (R20 with --rate300), K17, H6, D17.
+  putback4224  the reverse: C20, S17, K20 (R20 with --rate300), K17, H6, N17 (N17 also puts back the first kit's D16).
   realrows   H5, L16, L19 and the screen steps: the new sensor side alone, with the proven 3840x2560 output size and encoder side.
              The file is 3840 x 2560 as in the default state, made from 4224 x 2816 real pixels at scale 1.1 both ways (the default
              state squeezes the rows to 2,392 first). It is the smaller test: only H5 is new in it. realrows-putback undoes it.
@@ -82,7 +83,8 @@ import s3_run  # noqa: E402
 FIRMWARE = s3_run.FIRMWARE
 STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen": ("S16", "C19"), "screen-putback": ("C20", "S17"),
          # the 4224x2816 state (memory first, as the FX6 kit) and its first half alone into the 3840x2560 file
-         "apply4224": ("D16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "D17"),
+         # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
+         "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 FIT_4224 = s3_run.FIT_4224
@@ -414,12 +416,15 @@ def main():
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what == "apply4224":
-        say("THE 4224x2816 STATE HAS NOT RUN ON A CAMERA YET. Its sensor cells are those of the state that records on an A7S III; new here:")
-        say("  the output planes (D16; the same words ran on an FX6), the first stage passed one to one (H5), the output size (K16) and the")
-        say("  encoder side on both encoder cores (%s). If the camera stops, restarts or shows no picture: that is a result too; see below."
+        say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
+        say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
+        say("  layout's last unused slot as a spacer); the same twelve words ran on a PAL ZV-E1 (0 bad frames in 3,108). Its sensor step (H5)")
+        say("  recorded on an NTSC FX3 in the realrows test. New on this camera: N16, H5, the output size (K16) and the encoder side on both")
+        say("  encoder cores (%s). If the camera stops, restarts or shows no picture: that is a result too; see below."
             % ("R19, 300 Mbps" if a.rate300 else "J19" if a.no_meta else "K19"))
     elif a.what == "realrows":
-        say("THIS TEST HAS NOT RUN ON A CAMERA YET. Only its first step (H5) is new: the output size and the encoder side are the default state's.")
+        say("THIS TEST HAS NOT RUN ON AN A7S III YET (the FX3's own realrows recorded and played on an NTSC FX3). Only its first step (H5) is new:")
+        say("  the output size and the encoder side are the default state's.")
     if applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")

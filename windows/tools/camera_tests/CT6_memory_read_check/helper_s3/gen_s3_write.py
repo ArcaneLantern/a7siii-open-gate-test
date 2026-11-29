@@ -91,6 +91,7 @@ DMM_UNITS = (0x1F8289C, 0x1F8289C + 0x14 * 1209)     # the run-time copy of DmmC
 WORD_REGIONS = {"outsz2560_s3_v1": ((SIZE_TABLE,), ()),
                 "outsz4224_s3_v1": ((SIZE_TABLE,), ()),
                 "dmm7slot_s3_v1": ((DMM_UNITS,), ()),
+                "dmm7slot_s3_v2": ((DMM_UNITS,), ()),          # N16 / N17 (F1263): v1 + the HD layout's last 0x3f6 slot as a spacer
                 "lcdfill_s3_v1": (((0x1E4C78, 0x1E4CBC), (0xD4D744, 0xD4D7BC), (0xD4D7BC, 0xD4D834), (0xD4D834, 0xD4D8AC)), ((0x1E4C28, 0x1E4CBC),)),
                 # the two constant words of the picture-ratio function's 16:9 case, and the same three tables; a guard may lie anywhere in
                 # that function or in the fit-mode function and its tables
@@ -264,6 +265,7 @@ if __name__ == "__main__":
     print("mp header, C3 routine:", mp_appfw_header())
     print("4224x2816 state. sites header:", sites_header("ogh2816_s3_v1"))
     print("   words header, output planes:", words_header("dmm7slot_s3_v1"))
+    print("   words header, output planes with the HD spacer (N16 / N17, F1263):", words_header("dmm7slot_s3_v2"))
     print("   words header, output size:", words_header("outsz4224_s3_v1"))
     for n in ("ogfile4224_s3_v1", "ogfile4224nm_s3_v1", "ogfile4224r300_s3_v1"):
         print("   mp header %s:" % n, mp_header(n))
