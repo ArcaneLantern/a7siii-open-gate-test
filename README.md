@@ -86,7 +86,7 @@ If macOS refuses to open a .command file ("unidentified developer" or "could not
 
 1. Install the APK (allow installing from unknown sources). It installs beside the A7 IV app; they do not share anything on the phone.
 2. Set the camera as for the PC (below), and also **USB Power Supply: Off**, or it charges from the phone.
-3. **1. Read-only check** first: the apply starts only after a check on this phone said READY. Then **2. Apply to camera**. The "Screen steps" box chooses between the five-step apply (ticked) and the three open-gate steps only. The "MP4 headers" box (app 0.2, ticked by default) applies `L19` with 3840 × 2560 headers; untick it for `--no-meta` (`N19`, headers stay 3840 × 2160). **Put back** undoes either.
+3. **Apply to camera** (app 0.4: the read-only check runs first in the same USB connection, and nothing is written unless it says READY; **Read-only check** alone is still there). The "Movie check after apply" box (ticked) gives the closing read-only session, "Replug between steps" the old one-connection-per-step way. The "Screen steps" box chooses between the five-step apply (ticked) and the three open-gate steps only. The "MP4 headers" box (app 0.2, ticked by default) applies `L19` with 3840 × 2560 headers; untick it for `--no-meta` (`N19`, headers stay 3840 × 2160). **Put back** undoes either.
 4. When Android asks to open *A7S III Open Gate* for the camera, tick **Always** and press OK. It comes up twice: once in Mass Storage, once in service mode.
 5. When the log says **unplug and plug in again**, do that with the phone cable. Never switch the camera off.
 6. **Stop waiting** ends a wait for the camera. It never interrupts a step that is talking to the camera.
@@ -95,6 +95,18 @@ If macOS refuses to open a .command file ("unidentified developer" or "could not
 **App 0.3 (2026-11-28):** a list under the two boxes chooses the state that **2. Apply to camera**, **Put back** and **Dry run** work on: 3840 × 2560 (the default), 4224 × 2816, 4224 × 2816 at 300 Mbps, or the real-rows test. The three new ones have not run on a camera. Use **Put back** with the same choice the apply was made with.
 
 **Self-test** and **Dry run** need no camera and send nothing.
+
+### One step: everything in one USB connection
+
+Since 2026-11-29 every step goes to the camera in **one** USB connection: no unplugging and replugging between steps, and much faster. The apply starts that connection with the read-only check: nothing is written unless it says READY, so `check_readonly` beforehand is no longer needed (it still works on its own). The steps and their checks are the same as before; the session stops at the first step that does not complete. Before anything is sent, the whole plan runs once on the simulated camera.
+
+Several steps in one connection have worked on an A7 IV and on an FX2, but this kit's build of it has not run on a A7S III yet. If your camera stops at step 2 with "no result was read", pull the battery for 10 seconds and apply again the old way: `--replug` on the command line, or the "Replug between steps" box in the app and the desktop window. Where the steps below say to unplug and replug between steps, that is now only with `--replug`.
+
+**Movie check after apply** (`--movie-check`, ON by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. It is what corrected the glitchy live view after the apply in every test so far (see step 5 below). `--no-movie-check` leaves it out.
+
+### Desktop window (Windows and macOS)
+
+A window with this kit's write launchers and their options as buttons and boxes: `windows/open_gate_window.cmd` or `macos/open_gate_window.command`, after the setup script. It runs the same script as the launchers, and shows the command line it runs. The firmware version and YES questions come up as dialogs. On a Mac it asks for your password for the apply, as the .command launchers do. **Self-test** and **Dry run** send nothing. See `desktop/README.md`, which also explains how to build a packaged app.
 
 ## The read-only steps
 
@@ -130,8 +142,8 @@ Each step first checks that every byte it is about to change holds its stock val
 
 1. In the menu, set File Format XAVC S 4K (or XAVC HS 4K) and 24p. APS-C/Super 35 off, S&Q off.
 2. Switch the camera off and on, or pull the battery for 10 seconds, so that nothing of an earlier kit is left. **Dial on stills.** Do not go into movie mode yet.
-3. Connect USB and run `windows/open_gate_apply.cmd`. It starts only if your newest saved check or dump says READY. It asks for the firmware version and for a typed YES.
-4. It runs five steps. Between steps it asks you to **unplug and replug the USB cable. Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
+3. Connect USB and run `windows/open_gate_apply.cmd`. It asks for the firmware version and for a typed YES, then runs the read-only check first, in the same USB connection, and writes nothing unless it says READY (with `--replug`, the old way, your newest saved check or dump must say READY).
+4. It runs the five steps in that one connection (with `--replug`, between steps it asks you to unplug and replug the USB cable). **Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
 5. After the five steps the script asks for one more session, which only reads. **Turn the dial to movie, unplug USB, and plug in again.** The script then runs the read-only dump by itself. The live view is glitchy between the unplug and the replug; this session corrects it. **Do not press C3 before it has finished.**
 6. When it says so, unplug. The live view should be right, at 3:2.
 7. Record 20 to 30 seconds, stop, and play the clip back.
@@ -191,6 +203,7 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 - `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files, their source, the five patch designs, and the C3 routine's source in `tools/modding/lcdcycle_s3`).
 - `macos/`: `setup.command` and one `.command` launcher per Windows launcher; they run `windows/tools`.
 - `android/A7SIII-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
+- `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
 - `PORT_NOTES.md`: how the A7 IV patch maps onto the A7S III, what is verified and what is not.
 
 Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).
