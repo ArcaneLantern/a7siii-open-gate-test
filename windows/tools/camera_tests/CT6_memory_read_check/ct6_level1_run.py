@@ -2075,7 +2075,7 @@ def make_sim(lib, files=None, fault=None):
             self.fs = {"/usr/share/pmbp/DeviceInfo.xml": (c.EXTRACTED / KNOWN_FILE).read_bytes()}
             self.fs.update(files or {})
             self.loads, self.how, self.dead = 0, None, False
-            self.mounted = fault not in ("nomount", "mountfail")        # "nomount": a unit without /tmp/jiritsu (0x10000004 until JIRITSU_MOUNT); "mountfail": and the mount fails
+            self.mounted = fault not in ("nomount", "mountfail", "unmountfail")  # "nomount": no /tmp/jiritsu (0x10000004 until JIRITSU_MOUNT); "mountfail": mount fails; "unmountfail": unmount fails
             self.mount_log = []
 
         def write(self, data, ep=0):
@@ -2099,6 +2099,8 @@ def make_sim(lib, files=None, fault=None):
                     self.mounted = True
                 else:
                     self.mounted = False
+                    if fault == "unmountfail":
+                        return 0, st(0x1000000E)
                 return 0, st(ST_OK)
             if name in ("GET_FILE2", "SET_FILE2", "FILE_DELETE2") and not self.mounted:
                 self._path = None

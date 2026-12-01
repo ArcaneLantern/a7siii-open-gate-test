@@ -1,7 +1,11 @@
+import contextlib
+import io
 import struct
 import sys
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "windows/tools/camera_tests/CT6_memory_read_check"))
@@ -140,6 +144,114 @@ class ServiceMountTests(unittest.TestCase):
         for code in (0x10000004, 0x10000005, 0x1000000D, 0x1000000E):
             self.assertIn(code, R.STATUS_TEXT)
             self.assertNotIn("not a status this script knows", R.text(code))
+
+    def test_readonly_closing_note_premounted_keeps_original_wording(self):
+        lib = s3_run.use("check")
+        session, _sim, stopped = R.simulate(lib, R.body_run, fault=None)
+        self.assertIsNone(stopped)
+        self.assertEqual(
+            s3_run.readonly_closing_note(session),
+            "Nothing on the camera was changed. Unplug and replug the USB cable before another run; "
+            "a cold boot (battery out) clears the result file.",
+        )
+
+    def test_readonly_closing_note_mount_fallback_clean_unmount(self):
+        lib = s3_run.use("check")
+        session, _sim, stopped = R.simulate(lib, R.body_run, fault="nomount")
+        self.assertIsNone(stopped)
+        note = s3_run.readonly_closing_note(session)
+        self.assertEqual(
+            note,
+            "/tmp/jiritsu was temporarily created and removed to mount the service partition; "
+            "no camera settings, firmware, or memory were modified. "
+            "Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.",
+        )
+        self.assertNotIn("Nothing on the camera was changed.", note)
+
+    def test_readonly_closing_note_unmount_non_zero_and_error(self):
+        lib = s3_run.use("check")
+        session, sim, stopped = R.simulate(lib, R.body_run, fault="unmountfail")
+        self.assertIsNone(stopped)
+        self.assertEqual(sim.mount_log, ["0000", "0001"])
+        note = s3_run.readonly_closing_note(session)
+        self.assertIn("0x1000000e", note)
+        self.assertIn("could not remove /tmp/jiritsu", note)
+        self.assertIn("/tmp/jiritsu may remain", note)
+        self.assertNotIn("was temporarily created and removed", note)
+
+        class FailingUnmountCamera:
+            def _sendAdjustControlPacket(self, _cat, _code, _payload):
+                raise RuntimeError("USB disconnect")
+
+        guard = R.Guard.__new__(R.Guard)
+        guard.mounted = True
+        s_err = c.Session("sim", write=False, test="CT6")
+        s_err.results["jiritsu_mount"] = {"status": R.ST_OK}
+        with contextlib.redirect_stdout(io.StringIO()):
+            R.release_service_partition(s_err, FailingUnmountCamera(), guard)
+        note_err = s3_run.readonly_closing_note(s_err)
+        self.assertIn("RuntimeError: USB disconnect", note_err)
+        self.assertIn("/tmp/jiritsu may remain", note_err)
+
+        s_missing = c.Session("sim", write=False, test="CT6")
+        s_missing.results["jiritsu_mount"] = {"status": R.ST_OK}
+        note_missing = s3_run.readonly_closing_note(s_missing)
+        self.assertIn("did not run", note_missing)
+        self.assertIn("/tmp/jiritsu may remain", note_missing)
+
+    def test_readonly_closing_note_failed_mount(self):
+        lib = s3_run.use("check")
+        session, _sim, stopped = R.simulate(lib, R.body_run, fault="mountfail")
+        self.assertIsNotNone(stopped)
+        note = s3_run.readonly_closing_note(session)
+        self.assertIn("0x1000000d", note)
+        self.assertIn("could not create /tmp/jiritsu", note)
+        self.assertIn("did not succeed", note)
+        self.assertNotIn("Nothing on the camera was changed.", note)
+
+    def test_s3_run_main_prints_expected_closing_line(self):
+        import ct1_stage2_service as service
+
+        lib = s3_run.use("check")
+        for fault, expected_line in (
+            (
+                None,
+                "Nothing on the camera was changed. Unplug and replug the USB cable before another run; "
+                "a cold boot (battery out) clears the result file.",
+            ),
+            (
+                "nomount",
+                "/tmp/jiritsu was temporarily created and removed to mount the service partition; "
+                "no camera settings, firmware, or memory were modified. "
+                "Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.",
+            ),
+            (
+                "unmountfail",
+                "No camera settings, firmware, or memory were modified, but JIRITSU_MOUNT (unmount) "
+                "returned 0x1000000e (could not remove /tmp/jiritsu); /tmp/jiritsu may remain on the camera. "
+                "Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.",
+            ),
+        ):
+            c.use_pmca()
+            sim = R.make_sim(lib, fault=fault)
+            orig_session = c.Session
+
+            def make_session(stage, write=True, root=None, test="CT1"):
+                return orig_session(stage, write=False, root=root, test=test)
+
+            out = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["s3_run.py", "check", "--go", "--firmware-shown", "5.01"]),
+                mock.patch.object(s3_run, "selftest", return_value=[]),
+                mock.patch.object(s3_run, "last_saved_sha", return_value=None),
+                mock.patch.object(service, "connect", return_value=sim),
+                mock.patch.object(c, "Session", side_effect=make_session),
+                mock.patch.object(c, "print_pnp", return_value=[]),
+                mock.patch.object(time, "sleep", return_value=None),
+                contextlib.redirect_stdout(out),
+            ):
+                s3_run.main()
+            self.assertIn(expected_line, out.getvalue().splitlines())
 
 
 if __name__ == "__main__":
