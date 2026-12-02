@@ -85,9 +85,21 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # the 4224x2816 state (memory first, as the FX6 kit) and its first half alone into the 3840x2560 file
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
-         "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6")}
+         "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
+         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
+NR_STATES = ("nr-off", "nr-putback")
 FIT_4224 = s3_run.FIT_4224
+
+
+def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17."""
+    any_flag = nr_off or nrv_off or nrs_off or lim28_off
+    nrv = nrv_off or nr_off or (standalone and not any_flag)
+    nrs = nrs_off or nr_off or (standalone and not any_flag)
+    lim = lim28_off
+    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ())
+    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
 RUNNER = HERE / "s3_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 
@@ -372,12 +384,17 @@ def main():
                                                                "(the default on the A7S III: it corrected the glitchy live view in every test)")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="leave out the closing read-only session (the put back forms have none)")
+    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
+    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
+    ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
         raise SystemExit("--dry-run and --selftest: choose one. Nothing was sent.")
-    movie = not a.no_movie_check                     # A7S III: on unless left out
+    closing = a.what in APPLIES or a.what == "screen"
+    movie = closing and not a.no_movie_check           # A7S III: on for open-gate/screen applies unless left out
     steps = STEPS[a.what]
     state = a.what in APPLIES or a.what in APPLIES.values()          # an open-gate state or its put back (not the screen steps alone)
     if a.no_screen and not state:
@@ -386,14 +403,20 @@ def main():
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's L20 / K20 puts back either encoder step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
-    with_screen = not a.no_screen
+    with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what == "screen"
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if a.what in NR_STATES:
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+    elif any_nr:
+        extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        steps = steps + extra_nr if applying else extra_nr + steps
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]
@@ -405,7 +428,7 @@ def main():
                                            "all in ONE USB session" + (", after the read-only check in the same session" if plan[0] == "check" else "")))
     for n, k in enumerate(plan, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, s3_run.WRITE_STEPS[k][2] if k in s3_run.WRITE_STEPS else CHECK_WHAT, s3_run.PINS[k][1][:16]))
-    if applying and movie:
+    if closing and movie:
         say("  then one read-only session (dump) with the dial on movie: it corrects the glitchy live view after the apply. Nothing is written in it.")
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
@@ -425,7 +448,9 @@ def main():
     elif a.what == "realrows":
         say("THIS TEST HAS NOT RUN ON AN A7S III YET (the FX3's own realrows recorded and played on an NTSC FX3). Only its first step (H5) is new:")
         say("  the output size and the encoder side are the default state's.")
-    if applying:
+    if a.what == "nr-off":
+        say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
         if with_screen:
@@ -440,6 +465,8 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
+    elif a.what in NR_STATES:
+        say("Before you go on: dial on stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
@@ -470,6 +497,9 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)%s." % (len(steps), a.what, "" if a.replug else ", in one USB connection" + (" after the read-only check" if applying else "")))
+    if any(k[0] in "VYUZ" for k in steps):
+        say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
@@ -478,7 +508,7 @@ def main():
         say("  Please report: the screen in each of the three modes, the focus frames in each, the viewfinder, and anything C3 does that is not this.")
         if movie:
             say("  The closing session below saves a dump that reads the display tables: leave the preview at 3:2 for it.")
-    if applying:
+    if closing:
         if not movie:
             say(">>> BEFORE you unplug: turn the mode dial to MOVIE. Then unplug USB.")
             say("    If the live view is glitchy: start and stop a short recording, or run dump_info with the dial on movie.")

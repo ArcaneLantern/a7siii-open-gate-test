@@ -72,9 +72,18 @@ WRITE_STEPS = {
     # block and movie mode froze (FX3 and ZV-E1 testers; this camera's dump never reached the 4K mode). apply4224 uses N16; N17 also puts back D16.
     "N16": ("libJit_s3_N16.so", "2790476107455cea6e5ef6007400cf710a7cc6bde8585d36eb24cff3278dec85", "apply the output planes dmm7slot_s3_v2 (twelve words: D16's ten, and the HD layout's last 0x3f6 slot as an 8 KB spacer so that both layouts fit and every plane holds the picture)"),
     "N17": ("libJit_s3_N17.so", "51ca4bc83cefc0c921df3c78fc22b00e60dc91c022825f7e9b40539be9fcab62", "put back the output planes dmm7slot_s3_v2 (also D16's ten words)"),
+    # Noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
+    "V16": ("libJit_s3_V16.so", "d972075de9f559a8e2c60f4409c61fe9deb30b4068264509ad3672fc5fc57dfe", "apply temporal 3DNR bypass nrvoff_s3_v1 (CamNrv mode 1)"),
+    "V17": ("libJit_s3_V17.so", "112ad1e21b97d819f81ccc3b3c7af5bfd6b3aa671c13545729cb8f9595a8945b", "put back temporal 3DNR bypass nrvoff_s3_v1"),
+    "Y16": ("libJit_s3_Y16.so", "27c707e87c96e110cf8a953ddc436b40acafcd236790a2d7d5aefd14535b8d12", "apply spatial NR bypass nrsoff_s3_v1 (CamNrOnOff = 1)"),
+    "Y17": ("libJit_s3_Y17.so", "39eac473371ae861bf443d0bdf0eb34aec288b2406a96e06f025f277da8511b6", "put back spatial NR bypass nrsoff_s3_v1"),
+    "U16": ("libJit_s3_U16.so", "2df33f0107ab1823e087ed3761ab26092fb91ac13740ab5f353f7bf169d4efde", "apply high-ISO LIM28 limiter bypass lim28off_s3_v1"),
+    "U17": ("libJit_s3_U17.so", "46e954f1b8f3446d6c734f53d4fbd5717e591017cd82a5f540b54263ff458b31", "put back high-ISO LIM28 limiter bypass lim28off_s3_v1"),
+    "Z16": ("libJit_s3_Z16.so", "9f6c0bc9acfc725fa230598f34980f9252f4d008be5bb780d982b1e90552da63", "apply spatial NR + LIM28 bypass nrslim28off_s3_v1"),
+    "Z17": ("libJit_s3_Z17.so", "b3e9586804dd9213dd26d2e1548843455df19a60ef75ffd57e2d35a6d44ac21c", "put back spatial NR + LIM28 bypass nrslim28off_s3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
