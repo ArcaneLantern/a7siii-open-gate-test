@@ -71,6 +71,8 @@ How it got here:
 | `nr_off_all_apply.cmd` | The same, and the high-ISO limiter (LIM28) off too | **Yes: memory only** |
 | `nr_off_putback.cmd`, `nr_off_all_putback.cmd` | Put them back, and the temporal switch of kits before 1.1 | Yes: memory only, except the temporal switch, which the camera saves |
 | `clear_temporal_nr_setting.cmd` | **New in kit 1.1, emulated only.** Clears the temporal noise reduction switch that earlier kits and the phone app left in the camera's saved settings | Yes: one byte, only if it was set. The camera saves it |
+| `hbr_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Raises 40 4K Long-GOP profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200 / 300 Mbps (`G19`, 160 `av-cam.bin` data sites, 0 code sites; port of hardware-proven ZV-E1 PR #38). Works standalone or stacked on 3840 × 2560 open gate (`L19`); use `--hbr` with `apply` or run standalone | **Yes: memory only** |
+| `hbr_putback.cmd` | Puts higher bitrates (`G20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.1 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-11).
 
