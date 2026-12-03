@@ -148,6 +148,27 @@
     "animal-eye-af-putback"
    ],
    "text": "Put Animal Eye AF in video back to stock (A20, A17) while the dial is on stills."
+  },
+  {
+   "name": "Dead/hot-pixel fix check (read-only)",
+   "args": [
+    "ddxbase-check"
+   ],
+   "text": "READ-ONLY check (B15) for ddxbase_s3_v1: inspects all 4 guards, 39 cave words and 1 commit word. Zero writes."
+  },
+  {
+   "name": "Dead/hot-pixel fix apply (ddxbase, offline-emulated)",
+   "args": [
+    "ddxbase"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III): ddxbase_s3_v1 open-gate dead/hot-pixel fix (B15 check, E16 cave, B16 atomic commit). Redirects open-gate 0x8c0/0x28c0/0x820/0x2820 DDX lookup to Sony's full-sensor 0x8000 BASE list."
+  },
+  {
+   "name": "Dead/hot-pixel fix putback (ddxbase)",
+   "args": [
+    "ddxbase-putback"
+   ],
+   "text": "Put ddxbase_s3_v1 back to stock (B17 commit word restored first, then E17 cave zeroed)."
   }
  ],
  "boxes": [
@@ -201,6 +222,14 @@
    ],
    "default": false,
    "text": "Combine Animal Eye AF in movie mode (A16 + A19 on apply; A20 + A17 on put back; emulated in Unicorn, NOT RUN on a camera yet) with an apply/put back. Dial on stills."
+  },
+  {
+   "name": "Open-gate dead/hot-pixel fix (ddxbase, offline-emulated)",
+   "args": [
+    "--ddxbase"
+   ],
+   "default": false,
+   "text": "Combine ddxbase_s3_v1 (B15/E16/B16 apply, B17/E17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
   }
  ],
  "extra": [
@@ -210,7 +239,8 @@
   "--nrv-off",
   "--nrs-off",
   "--lim28-off",
-  "--animal-eye-af"
+  "--animal-eye-af",
+  "--ddxbase"
  ],
  "modes": [
   {

@@ -88,10 +88,13 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
-         "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17")}
+         "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
+         # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
+         "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17")}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
+DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -294,8 +297,9 @@ def engine(name="one_session"):
 
 
 def plan_for(steps, applying):
-    """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection."""
-    return (("check",) if applying else ()) + tuple(steps)
+    """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
+    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] != "B15" else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -392,6 +396,7 @@ def main():
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--animal-eye-af", action="store_true", help="enable Animal Eye AF in video (A16/A17 cpapp-b.bin + A19/A20 appFw.so; emulated, not run on a camera yet; dial on stills)")
+    ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_s3_v1 open-gate dead/hot-pixel fix (B15/E16/B16 apply, B17/E17 putback; offline-emulated only, NOT yet run on a physical A7S III)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -407,6 +412,11 @@ def main():
         raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's L20 / K20 puts back either encoder step). Nothing was sent.")
     if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+    if a.ddxbase and not state:
+        raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
+        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -414,8 +424,9 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af")
-    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase")
+    if a.ddxbase:
+        steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -444,7 +455,15 @@ def main():
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what == "ddxbase-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in DDX_STATES or a.ddxbase:
+        say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
+        say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
+        say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
+        say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")

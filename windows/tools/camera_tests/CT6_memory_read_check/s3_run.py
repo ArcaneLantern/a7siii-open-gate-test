@@ -86,9 +86,19 @@ WRITE_STEPS = {
     "A17": ("libJit_s3_A17.so", "5f0b1ca65cc111ddc975068bd869e013c661f168b8dd45854cec6138d89536a8", "put back Animal Eye AF in video coprocessor bypass animaleye_cp_s3_v1"),
     "A19": ("libJit_s3_A19.so", "c3a171f58272e565d3cce903be2c0709957f8c29db20d2cd9e4ca6d63634df50", "apply Animal Eye AF in video appFw.so patch animaleye_appfw_s3_v1 (feature matrix + HAITA MOVIE count)"),
     "A20": ("libJit_s3_A20.so", "6fb08f408e174aee8fc3dace726f83a9eebad3bea0914364fb93f8b8e3593b12", "put back Animal Eye AF in video appFw.so patch animaleye_appfw_s3_v1"),
+    # B15 / E16 / E17 / B16 / B17: open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III;
+    # identical IMX510 mechanism hardware-proven on ZV-E1 2.02 in ArcaneLantern/zve1-open-gate-test#34).
+    # Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words into the dead-zero text tail 0xae3f40..0xae3fdc (E16);
+    # step 2 commits 1 single 4-byte word at 0x7abe34 (B16) so open-gate 0x8c0/0x28c0/0x820/0x2820 redirects its DDX lookup to
+    # Sony's full-sensor 0x8000 BASE defect list.
+    "B15": ("libJit_s3_B15.so", "3df5167d22cb9862069581fddc435a78dc8f7d00c19a539c13f353bbb339d073", "check (read-only) ddxbase_s3_v1: all 4 guards, 39 cave words and 1 commit word; no write"),
+    "E16": ("libJit_s3_E16.so", "2357600ace34997798515df2cdda7bb871e3a4391aca558232107279ad8e041b", "apply ddxbase_s3_v1 step 1 (cave: 39 dead-code words at 0xae3f40..0xae3fdc)"),
+    "E17": ("libJit_s3_E17.so", "2b2559a14d7f9436045735d52266ead3298a268b71bc7a1766fed0eaf0cefa22", "put back ddxbase_s3_v1 step 2 (zero 39 cave words at 0xae3f40..0xae3fdc)"),
+    "B16": ("libJit_s3_B16.so", "1f4771438094448bffe98d0f3d33449afc200995667de94ff980a1d3783d0e30", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
+    "B17": ("libJit_s3_B17.so", "7cf832e7695fc95605246891bc32df01f49b3d4b6355e03cf58b71a08bba7658", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -99,14 +109,15 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():
