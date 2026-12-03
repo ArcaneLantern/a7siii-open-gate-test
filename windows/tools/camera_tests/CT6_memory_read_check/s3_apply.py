@@ -126,7 +126,8 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         "hbr": ("G19",), "hbr-putback": ("G20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -156,6 +157,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+HBR_STATES = ("apply", "putback", "realrows", "realrows-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -469,6 +471,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
+    ap.add_argument("--hbr", action="store_true", help="with apply, putback, realrows or realrows-putback: raise 4K Long-GOP bitrates to 200/300 Mbps (G19/G20; offline-emulated only)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -486,12 +489,14 @@ def main():
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    if a.hbr and a.what not in HBR_STATES:
+        raise SystemExit("--hbr goes with apply, putback, realrows or realrows-putback (or standalone hbr / hbr-putback; for 4224x2816 use --rate300). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock or a.hbr):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock or a.hbr) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -500,9 +505,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "hbr")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.hbr:
+        steps = steps + ("G19",) if applying else ("G20",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -574,6 +581,11 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what == "hbr":
+        say("Higher bitrates (G19, hbr_s3_v1): 200/300 Mbps for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p).")
+        say("  Offline-emulated only, NOT YET RUN ON PHYSICAL A7S III HARDWARE (port of hardware-proven ZV-E1 PR #38).")
+        say("  Works standalone on stock firmware or stacked with 3840x2560 open gate (L19). Refuses cleanly if 4224x2816 (K19/R19) is applied.")
+        say("  Use a fast SD card (V60 / V90) or CFexpress for sustained ~300 Mbps writes.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -658,6 +670,9 @@ def main():
     if any(k in ("r16", "r17") for k in steps):
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
+    if any(k in ("G19", "G20") for k in steps):
+        say("Higher bitrates (hbr_s3_v1, 200/300 Mbps 4K Long-GOP; offline-emulated only, NOT yet run on physical A7S III hardware) %s."
+            % ("applied — use a V60/V90 or CFexpress card" if applying else "put back to stock"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
