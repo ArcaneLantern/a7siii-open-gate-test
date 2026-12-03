@@ -22,6 +22,7 @@ fi
 cd "$H/../helper"
 CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
+if [ "${1:-}" != "--only-ddxbase" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_s3_v5.h"' '-DDESIGN_LABEL="ogsq_s3_v5"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
     readcheck.c "$SEN" -o "$H/libJit_s3_L$L.so"
@@ -74,9 +75,21 @@ done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_animaleye_appfw_s3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_A$L.so"
 done
+fi
+# Open-gate dead/hot-pixel fix (ddxbase_s3_v1): read-only check (B15), cave (E16/E17), single atomic commit word (B16/B17).
+"${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
+  -I "$H/../helper" -I "$H" "$H/ddxbase_check.c" "$SEN" -o "$H/libJit_s3_B15.so"
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_cave_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_E$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_B$L.so"
+done
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
 }
-for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+if [ "${1:-}" = "--only-ddxbase" ]; then
+  for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+else
+  for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+fi
