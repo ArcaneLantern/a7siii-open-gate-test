@@ -110,7 +110,8 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
          # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
-         "big6": ("G37",), "big6-putback": ("G38",)}
+         "big6": ("G37",), "big6-putback": ("G38",),
+         "sihevc": ("Q19",), "sihevc-putback": ("Q20",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -134,6 +135,9 @@ def big6_argv(argv):
     if only and back:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
     return ["big6-putback" if back else "big6"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
+
+
+SI_STATES = ("apply", "putback", "realrows", "realrows-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -446,6 +450,7 @@ def main():
                                                         "emulated, NOT RUN ON AN A7S III yet); with a put back, its put back (G38) first")
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
+    ap.add_argument("--sihevc", action="store_true", help="with apply, putback, realrows or realrows-putback: HEVC All-Intra XAVC S-I 4K at 3840x2560 (Q19/Q20; offline-emulated only)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -463,10 +468,12 @@ def main():
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    if a.sihevc and a.what not in SI_STATES:
+        raise SystemExit("--sihevc goes with apply, putback, realrows or realrows-putback (or standalone sihevc / sihevc-putback). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
+    if (any_nr or a.animal_eye_af or a.sihevc) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -475,9 +482,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "sihevc")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.sihevc:
+        steps = steps + ("Q19",) if applying else ("Q20",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -539,6 +548,9 @@ def main():
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
+    elif a.what == "sihevc":
+        say("HEVC All-Intra XAVC S-I 4K (Q19, ogfilesih2560_s3_v1): offline-emulated only, NOT YET RUN ON PHYSICAL A7S III HARDWARE")
+        say("  (port of hardware-proven ZV-E1 PR #36). Stack on top of 3840x2560 open gate (L19), or use `s3_apply.py apply --sihevc`.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -606,6 +618,9 @@ def main():
     if any(k.startswith("A") for k in steps):
         say("Animal Eye AF in video %s: %s (emulated in Unicorn; not run on a physical camera yet). A cold boot (battery out for 10 seconds) or animal-eye-af-putback (with dial on stills) returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k.startswith("A"))))
+    if any(k in ("Q19", "Q20") for k in steps):
+        say("HEVC All-Intra XAVC S-I 4K (ogfilesih2560_s3_v1; offline-emulated only, NOT yet run on physical A7S III hardware) %s."
+            % ("applied — set XAVC S-I 4K at 24p (Proxy Recording Off)" if applying else "put back to stock"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
