@@ -126,7 +126,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix in libmpr.so (xml3x2_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
+         "xml3x2-check": ("X36",), "xml3x2": ("X36", "X37"), "xml3x2-putback": ("X38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -156,6 +158,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+XML_STATES = ("xml3x2-check", "xml3x2", "xml3x2-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -359,9 +362,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
-    does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15, X36) skip the generic check so they can run on top of an applied open-gate state;
+    so does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "X36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -469,6 +472,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
+    ap.add_argument("--xml3x2", action="store_true", help="with an open-gate apply/putback: include xml3x2_s3_v1 scoped 3:2 XML sidecar + Long-GOP AVC level fix (X36/X37 apply, X38 putback; offline-emulated only, NOT yet run on a physical A7S III)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -489,9 +493,9 @@ def main():
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock or a.xml3x2):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
+    if (any_nr or a.animal_eye_af or a.ibis_roll_lock or a.xml3x2) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -500,7 +504,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "xml3x2")
+    if (any_nr or a.animal_eye_af or a.ddxbase or a.big6 or a.ibis_roll_lock) and a.what == "xml3x2-check":
+        raise SystemExit("xml3x2-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if a.xml3x2 and not state:
+        raise SystemExit("--xml3x2 goes with an open-gate apply or put back (use xml3x2 / xml3x2-putback standalone). Nothing was sent.")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -513,6 +521,8 @@ def main():
         steps = steps + extra_ae if applying else extra_ae + steps
     if a.ibis_roll_lock and a.what not in IBISROLL_STATES:
         steps = steps + ("r16",) if applying else ("r17",) + steps
+    if a.xml3x2:
+        steps = steps + STEPS["xml3x2"] if a.what in APPLIES else STEPS["xml3x2-putback"] + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
     new_state = a.what in ("apply4224", "realrows")
@@ -537,6 +547,8 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "xml3x2-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 7 guards and 8 sites of xml3x2_s3_v1 in libmpr.so.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -544,6 +556,11 @@ def main():
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
         say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
         say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
+    if a.what in XML_STATES or a.xml3x2:
+        say("SCOPED 3:2 XML SIDECAR + LONG-GOP AVC LEVEL FIX (xml3x2_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
+        say("  The identical mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).")
+        say("  Writes cave at 0x6e440 FIRST, Long-GOP AVC level at 0x223884 SECOND, and NrtMetaWrapper::Init hook at 0x254110 LAST (X37).")
+        say("  Put back restores hook 0x254110 FIRST, then AVC level and cave (X38). A cold boot (battery out for 10 seconds) also restores stock.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
@@ -574,6 +591,8 @@ def main():
             say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif a.what in IBISROLL_STATES:
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    elif a.what in XML_STATES:
+        pass
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -594,7 +613,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in XML_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -658,6 +677,9 @@ def main():
     if any(k in ("r16", "r17") for k in steps):
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
+    if any(k in ("X37", "X38") for k in steps):
+        say("Scoped 3:2 XML sidecar + Long-GOP AVC level fix (xml3x2_s3_v1) %s. Put back with xml3x2-putback or a 10-second battery pull."
+            % ("applied" if applying else "put back"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
