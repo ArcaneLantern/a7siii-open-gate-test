@@ -105,11 +105,16 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    # F18 / F19 / F20: card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: 2 NOPs).
+    # Offline-emulated only, NOT yet run on physical A7S III 5.01 hardware (hardware-proven on ZV-E1 #32 and FX30).
+    "F18": ("libJit_s3_F18.so", "a559eed01fe8ba5aba28b503f8676940f230a9736eff3dcd17cb0fb0d67f82f2", "check (read-only) cardspeed_off_s3_v1: libmpr.so check and both sites, no write"),
+    "F19": ("libJit_s3_F19.so", "006132430e6ba14ce534391984178efcb90d5cfb654ea40d27850becd0a23865", "apply cardspeed_off_s3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
+    "F20": ("libJit_s3_F20.so", "41de0b0caf5cf2049bf68c41bc2287e103b3808f157c5f40031f0aa4f7f56f10", "put back cardspeed_off_s3_v1"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "F": 2200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -121,7 +126,7 @@ def write_result(data):
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
     verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
-    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     design = STEP_DESIGN.get(WHICH)
@@ -135,7 +140,7 @@ def write_result(data):
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
-                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

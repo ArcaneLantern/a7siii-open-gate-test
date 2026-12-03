@@ -62,6 +62,8 @@ How it got here:
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
 | `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
+| `cardspeed_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical A7S III 5.01).** Turns off the movie card-speed check (`cardspeed_off_s3_v1`: `F18` check, `F19` apply; 2 NOPs in `libmpr.so`, ported from hardware-proven ZV-E1 `#32` / FX30; `contrib/a7siii/cardspeed`). Independent of open-gate states. If a card cannot keep up, recording stops and the clip can be lost | **Yes: memory only** |
+| `cardspeed_putback.cmd` | Puts the two `libmpr.so` card-speed instructions back (`F20`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
