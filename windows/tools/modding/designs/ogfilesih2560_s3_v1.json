@@ -1,0 +1,561 @@
+{
+  "build": "a7s3_501",
+  "camera": "A7S III (ILCE-7SM3), firmware 5.01",
+  "design": "ogfilesih2560_s3_v1",
+  "title": "XAVC S-I 4K recorded as HEVC 4:2:2 10-bit I-only (PredMode 1, M=1, N=1) at 3840x2560",
+  "generated_by": "contrib/a7siii/sihevc/build_sihevc.py",
+  "family": "si-hevc",
+  "format": "XAVC S-I 4K in the menu, recorded as HEVC 4:2:2 10-bit, I pictures only",
+  "raster": [
+    3840,
+    2560
+  ],
+  "rates": [
+    "23.98p",
+    "25p",
+    "29.97p"
+  ],
+  "apply_after": "ogfile2560_hs_s_s3_v2 (L19)",
+  "artifact_sha256": {
+    "libmpr.so": "59ea134f5a40166379258126b7ff02c0b36b9846129b22b4cdc7faa52c927459",
+    "av-cam.bin": "27b7ab03f0b7a3ad93329e19a9d6c873cc3b22253edc7b18b2821dca3675666b"
+  },
+  "summary": {
+    "libmpr.so": {
+      "sites": 2,
+      "bytes": 10,
+      "code_sites": 0
+    },
+    "av-cam.bin": {
+      "sites": 42,
+      "bytes": 315,
+      "code_sites": 0
+    }
+  },
+  "two_core_hevc_profiles_checked": 63,
+  "descriptors": [
+    {
+      "desc_idx": 112,
+      "off": 3741800,
+      "rate": "29.97p",
+      "rate_code": 2,
+      "qc": 12,
+      "old_key": 105204,
+      "new_key": 100900,
+      "old_f3c": 8
+    },
+    {
+      "desc_idx": 113,
+      "off": 3741944,
+      "rate": "25p",
+      "rate_code": 3,
+      "qc": 13,
+      "old_key": 105205,
+      "new_key": 100901,
+      "old_f3c": 8
+    },
+    {
+      "desc_idx": 114,
+      "off": 3742088,
+      "rate": "23.98p",
+      "rate_code": 5,
+      "qc": 14,
+      "old_key": 105206,
+      "new_key": 101000,
+      "old_f3c": 8
+    },
+    {
+      "desc_idx": 115,
+      "off": 3742232,
+      "rate": "29.97p",
+      "rate_code": 2,
+      "qc": 15,
+      "old_key": 105207,
+      "new_key": 100900,
+      "old_f3c": 7
+    },
+    {
+      "desc_idx": 116,
+      "off": 3742376,
+      "rate": "25p",
+      "rate_code": 3,
+      "qc": 18,
+      "old_key": 105208,
+      "new_key": 100901,
+      "old_f3c": 7
+    },
+    {
+      "desc_idx": 117,
+      "off": 3742520,
+      "rate": "23.98p",
+      "rate_code": 5,
+      "qc": 19,
+      "old_key": 105209,
+      "new_key": 101000,
+      "old_f3c": 7
+    }
+  ],
+  "profiles": [
+    {
+      "key": 100900,
+      "off": 3943928,
+      "rate": "29.97p",
+      "old_gop": "031e001e00"
+    },
+    {
+      "key": 100901,
+      "off": 3944440,
+      "rate": "25p",
+      "old_gop": "0318001800"
+    },
+    {
+      "key": 101000,
+      "off": 3944696,
+      "rate": "23.98p",
+      "old_gop": "0318001800"
+    }
+  ],
+  "patches": [
+    {
+      "binary": "libmpr.so",
+      "kind": "L1-comb",
+      "file_off": "0x2d44e0",
+      "va": "0x2d44e0",
+      "old": "00000000000f7008",
+      "new": "01000000000f000a",
+      "note": "g_videoParamComb row 9 (XAVC S-I 4K): codec 0 (AVC) -> 1 (HEVC) and 3840x2160 -> 3840x2560; intra/4:2:2/10-bit kept",
+      "code": false
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "L5-track",
+      "file_off": "0x2dc738",
+      "va": "0x2dc738",
+      "old": "7600",
+      "new": "6c00",
+      "note": "MP4 track config 0x223c4c jump table 0x2dc728 entry for row 9: 0x0076 (S-I avc1) -> 0x006c (row 7 hvc1 4:2:2 10-bit, using HEVC height immediate at 0x223d10)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391868",
+      "va": "0xffffffc001391868",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #112 (XAVC S-I 4K, 29.97p, qc=12, key 105204): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x39188c",
+      "va": "0xffffffc00139188c",
+      "old": "00000000f49a0100ffffffff00000000",
+      "new": "01000000248a0100ffffffff01000000",
+      "note": "descriptor #112 (XAVC S-I 4K, 29.97p, qc=12, key 105204): +0x24/+0x30 0 -> 1, profile key +0x28 105204 -> 100900",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x3918a4",
+      "va": "0xffffffc0013918a4",
+      "old": "08000000",
+      "new": "06000000",
+      "note": "descriptor #112 (XAVC S-I 4K, 29.97p, qc=12, key 105204): +0x3c (CreateCh +0x68) 8 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x3918e0",
+      "va": "0xffffffc0013918e0",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #112 (XAVC S-I 4K, 29.97p, qc=12, key 105204): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x3918f8",
+      "va": "0xffffffc0013918f8",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #113 (XAVC S-I 4K, 25p, qc=13, key 105205): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x39191c",
+      "va": "0xffffffc00139191c",
+      "old": "00000000f59a0100ffffffff00000000",
+      "new": "01000000258a0100ffffffff01000000",
+      "note": "descriptor #113 (XAVC S-I 4K, 25p, qc=13, key 105205): +0x24/+0x30 0 -> 1, profile key +0x28 105205 -> 100901",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391934",
+      "va": "0xffffffc001391934",
+      "old": "08000000",
+      "new": "06000000",
+      "note": "descriptor #113 (XAVC S-I 4K, 25p, qc=13, key 105205): +0x3c (CreateCh +0x68) 8 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391970",
+      "va": "0xffffffc001391970",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #113 (XAVC S-I 4K, 25p, qc=13, key 105205): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391988",
+      "va": "0xffffffc001391988",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #114 (XAVC S-I 4K, 23.98p, qc=14, key 105206): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x3919ac",
+      "va": "0xffffffc0013919ac",
+      "old": "00000000f69a0100ffffffff00000000",
+      "new": "01000000888a0100ffffffff01000000",
+      "note": "descriptor #114 (XAVC S-I 4K, 23.98p, qc=14, key 105206): +0x24/+0x30 0 -> 1, profile key +0x28 105206 -> 101000",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x3919c4",
+      "va": "0xffffffc0013919c4",
+      "old": "08000000",
+      "new": "06000000",
+      "note": "descriptor #114 (XAVC S-I 4K, 23.98p, qc=14, key 105206): +0x3c (CreateCh +0x68) 8 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391a00",
+      "va": "0xffffffc001391a00",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #114 (XAVC S-I 4K, 23.98p, qc=14, key 105206): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391a18",
+      "va": "0xffffffc001391a18",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #115 (XAVC S-I 4K, 29.97p, qc=15, key 105207): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391a3c",
+      "va": "0xffffffc001391a3c",
+      "old": "00000000f79a0100ffffffff00000000",
+      "new": "01000000248a0100ffffffff01000000",
+      "note": "descriptor #115 (XAVC S-I 4K, 29.97p, qc=15, key 105207): +0x24/+0x30 0 -> 1, profile key +0x28 105207 -> 100900",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391a54",
+      "va": "0xffffffc001391a54",
+      "old": "07000000",
+      "new": "06000000",
+      "note": "descriptor #115 (XAVC S-I 4K, 29.97p, qc=15, key 105207): +0x3c (CreateCh +0x68) 7 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391a90",
+      "va": "0xffffffc001391a90",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #115 (XAVC S-I 4K, 29.97p, qc=15, key 105207): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391aa8",
+      "va": "0xffffffc001391aa8",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #116 (XAVC S-I 4K, 25p, qc=18, key 105208): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391acc",
+      "va": "0xffffffc001391acc",
+      "old": "00000000f89a0100ffffffff00000000",
+      "new": "01000000258a0100ffffffff01000000",
+      "note": "descriptor #116 (XAVC S-I 4K, 25p, qc=18, key 105208): +0x24/+0x30 0 -> 1, profile key +0x28 105208 -> 100901",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391ae4",
+      "va": "0xffffffc001391ae4",
+      "old": "07000000",
+      "new": "06000000",
+      "note": "descriptor #116 (XAVC S-I 4K, 25p, qc=18, key 105208): +0x3c (CreateCh +0x68) 7 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391b20",
+      "va": "0xffffffc001391b20",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #116 (XAVC S-I 4K, 25p, qc=18, key 105208): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391b38",
+      "va": "0xffffffc001391b38",
+      "old": "18000000",
+      "new": "0e000000",
+      "note": "descriptor #117 (XAVC S-I 4K, 23.98p, qc=19, key 105209): format id +0x00 0x18 (XAVCS_MP4_I) -> 0x0e (HEVC_MP4)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391b5c",
+      "va": "0xffffffc001391b5c",
+      "old": "00000000f99a0100ffffffff00000000",
+      "new": "01000000888a0100ffffffff01000000",
+      "note": "descriptor #117 (XAVC S-I 4K, 23.98p, qc=19, key 105209): +0x24/+0x30 0 -> 1, profile key +0x28 105209 -> 101000",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391b74",
+      "va": "0xffffffc001391b74",
+      "old": "07000000",
+      "new": "06000000",
+      "note": "descriptor #117 (XAVC S-I 4K, 23.98p, qc=19, key 105209): +0x3c (CreateCh +0x68) 7 -> 6 (HEVC two-core landing)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A1-desc",
+      "file_off": "0x391bb0",
+      "va": "0xffffffc001391bb0",
+      "old": "020000000000000f7008010201000004",
+      "new": "020001000000000f000a010202010004",
+      "note": "descriptor #117 (XAVC S-I 4K, 23.98p, qc=19, key 105209): EncCdMode 0->1, raster 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2dfc",
+      "va": "0xffffffc0013c2dfc",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): raster +0x04 5760x3240 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2e2c",
+      "va": "0xffffffc0013c2e2c",
+      "old": "80160000a80c0000",
+      "new": "000f0000000a0000",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): raster +0x34 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2e44",
+      "va": "0xffffffc0013c2e44",
+      "old": "c021",
+      "new": "8016",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): +0x4c 8640 -> 5760 (1.5x width)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2e4e",
+      "va": "0xffffffc0013c2e4e",
+      "old": "6006",
+      "new": "0005",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): +0x56 first-core rows 1632 -> 1280 (half of 2560 in 32-row CTUs)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2e82",
+      "va": "0xffffffc0013c2e82",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): raster +0x8a -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-gop",
+      "file_off": "0x3c2e8f",
+      "va": "0xffffffc0013c2e8f",
+      "old": "031e001e00",
+      "new": "0101000100",
+      "note": "profile key 100900 (dormant 5760x3240 HEVC 4:2:2 10-bit 29.97p): MParam 3->1, NParam/NdParam -> 1/1 (I pictures only)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c2ffc",
+      "va": "0xffffffc0013c2ffc",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): raster +0x04 5760x3240 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c302c",
+      "va": "0xffffffc0013c302c",
+      "old": "80160000a80c0000",
+      "new": "000f0000000a0000",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): raster +0x34 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c3044",
+      "va": "0xffffffc0013c3044",
+      "old": "c021",
+      "new": "8016",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): +0x4c 8640 -> 5760 (1.5x width)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c304e",
+      "va": "0xffffffc0013c304e",
+      "old": "6006",
+      "new": "0005",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): +0x56 first-core rows 1632 -> 1280 (half of 2560 in 32-row CTUs)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c3082",
+      "va": "0xffffffc0013c3082",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): raster +0x8a -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-gop",
+      "file_off": "0x3c308f",
+      "va": "0xffffffc0013c308f",
+      "old": "0318001800",
+      "new": "0101000100",
+      "note": "profile key 100901 (dormant 5760x3240 HEVC 4:2:2 10-bit 25p): MParam 3->1, NParam/NdParam -> 1/1 (I pictures only)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c30fc",
+      "va": "0xffffffc0013c30fc",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): raster +0x04 5760x3240 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c312c",
+      "va": "0xffffffc0013c312c",
+      "old": "80160000a80c0000",
+      "new": "000f0000000a0000",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): raster +0x34 -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c3144",
+      "va": "0xffffffc0013c3144",
+      "old": "c021",
+      "new": "8016",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): +0x4c 8640 -> 5760 (1.5x width)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c314e",
+      "va": "0xffffffc0013c314e",
+      "old": "6006",
+      "new": "0005",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): +0x56 first-core rows 1632 -> 1280 (half of 2560 in 32-row CTUs)",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-profile",
+      "file_off": "0x3c3182",
+      "va": "0xffffffc0013c3182",
+      "old": "8016a80c",
+      "new": "000f000a",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): raster +0x8a -> 3840x2560",
+      "code": false
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "A2-gop",
+      "file_off": "0x3c318f",
+      "va": "0xffffffc0013c318f",
+      "old": "0318001800",
+      "new": "0101000100",
+      "note": "profile key 101000 (dormant 5760x3240 HEVC 4:2:2 10-bit 23.98p): MParam 3->1, NParam/NdParam -> 1/1 (I pictures only)",
+      "code": false
+    }
+  ],
+  "status": "offline-emulated in Unicorn ARM64 from A7S III 5.01 firmware; NOT YET RUN ON PHYSICAL A7S III HARDWARE (port of hardware-proven ZV-E1 PR #36)"
+}
