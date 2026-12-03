@@ -96,9 +96,12 @@ WRITE_STEPS = {
     "E17": ("libJit_s3_E17.so", "2b2559a14d7f9436045735d52266ead3298a268b71bc7a1766fed0eaf0cefa22", "put back ddxbase_s3_v1 step 2 (zero 39 cave words at 0xae3f40..0xae3fdc)"),
     "B16": ("libJit_s3_B16.so", "1f4771438094448bffe98d0f3d33449afc200995667de94ff980a1d3783d0e30", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
     "B17": ("libJit_s3_B17.so", "7cf832e7695fc95605246891bc32df01f49b3d4b6355e03cf58b71a08bba7658", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
+    # HEVC All-Intra XAVC S-I 4K at 3840x2560 (ogfilesih2560_s3_v1; offline-emulated only, NOT yet run on physical A7S III hardware; port of hardware-proven ZV-E1 PR #36)
+    "Q19": ("libJit_s3_Q19.so", "b785462635ff86ad1b103e838712224f42254f700d45608e3f7e07edbb84809d", "apply HEVC All-Intra XAVC S-I 4K at 3840x2560: ogfilesih2560_s3_v1 (23.98p, 25p, 29.97p: 44 data sites, 0 code sites; offline-emulated only)"),
+    "Q20": ("libJit_s3_Q20.so", "cc4184152af0e95d908365a0a5a44f2df24e43882c032a9855eaea842baf4726", "put back HEVC All-Intra XAVC S-I 4K: ogfilesih2560_s3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "Q": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

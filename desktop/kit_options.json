@@ -169,6 +169,20 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_s3_v1 back to stock (B17 commit word restored first, then E17 cave zeroed)."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K apply (emulated, not run)",
+   "args": [
+    "sihevc"
+   ],
+   "text": "Turn XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840x2560 (Q19, 44 data sites, 0 code sites; offline-emulated only, NOT yet run on physical A7S III hardware; port of hardware-proven ZV-E1 PR #36). Stack after 3840x2560 open gate (L19)."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K putback",
+   "args": [
+    "sihevc-putback"
+   ],
+   "text": "Put HEVC All-Intra XAVC S-I 4K (Q20) back to stock."
   }
  ],
  "boxes": [
@@ -230,11 +244,20 @@
    ],
    "default": false,
    "text": "Combine ddxbase_s3_v1 (B15/E16/B16 apply, B17/E17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
+  },
+  {
+   "name": "HEVC All-Intra XAVC S-I 4K",
+   "args": [
+    "--sihevc"
+   ],
+   "default": false,
+   "text": "Combine HEVC 4:2:2 10-bit All-Intra XAVC S-I 4K at 3840x2560 (Q19/Q20; offline-emulated only, NOT yet run on physical A7S III hardware) with apply, putback, realrows or realrows-putback."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
+  "--sihevc",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",

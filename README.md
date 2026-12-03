@@ -59,6 +59,8 @@ How it got here:
 | `animal_eye_af_putback.cmd` | Puts the Animal Eye AF steps back (`A20`, `A17`) while the dial is on stills | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical A7S III).** Open-gate dead/hot-pixel fix (`ddxbase_s3_v1`: `B15` check, `E16` cave, `B16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
+| `sihevc_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Turns XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840 × 2560 (`Q19`, 44 data sites, 0 code sites; port of hardware-proven ZV-E1 PR #36). Stack after 3840 × 2560 open gate (`L19`) or pass `--sihevc` to `s3_apply.py apply` | **Yes: memory only** |
+| `sihevc_putback.cmd` | Puts HEVC All-Intra XAVC S-I 4K (`Q20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
