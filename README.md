@@ -203,6 +203,7 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 
 - *the camera is in service mode but that device has no libusb driver yet*: expected on the first run. Do the Zadig step for the new device and run again.
 - *DeviceInfo.xml is not the file of the 5.01 update*: another firmware or model. Nothing further is sent.
+- *The service partition is not mounted (status 0x10000004 ...)*: on some A7S III 5.01 units `/tmp/jiritsu` does not exist, because `/tmp` is persistent flash (`/dev/nflasha10`) and nothing at start-up creates it, while `GET_FILE2` tries to mount `/dev/nflasha6` there without creating the folder first. The kit now handles this lazily: if the first read of `DeviceInfo.xml` returns `0x10000004`, it sends `JIRITSU_MOUNT` (`00 00`) once to create `/tmp/jiritsu` and mount it, reads again, and unmounts (`00 01`, which removes `/tmp/jiritsu` again) when the session ends. Cameras that already have `/tmp/jiritsu` receive zero extra packets. If `JIRITSU_MOUNT` itself fails, the session stops with its status and writes nothing. (Same mechanism confirmed on ZV-E1 2.02 by `ynwkiff` / OpenGate Studio `v0.3.2-alpha`.)
 - *a libJit.so is already on the service partition*: a session broke half-way. Replug, and run the same step with `--remove-only`.
 
 ## What is in here
