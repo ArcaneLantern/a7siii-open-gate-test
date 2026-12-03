@@ -18,6 +18,8 @@ This kit ports the A7 IV open-gate patch (a7iv-open-gate-test) to the Sony A7S I
 
 **Preflight (`s3read_v9`) and warm power-switch gating (Issue #3):** The read-only check and dump now inspect both MP4 header instructions (`0x223cc4` and `0x223d10` in `libmpr.so`) alongside all 25 coprocessor sites, 4 `L1-comb` sites, and 101 `av-cam.bin` sites. `VERDICT READY (stock preflight)` requires pure stock state (with the existing runtime-filled exception for `stored_record`, `outsize`, and `outsize_guard*`); a coherent applied closing `dump` (with or without `--no-meta` and with runtime `stored_record`) reports `VERDICT READY (open gate applied)`. Mixed or partial states—including a warm power-switch state where coprocessor sites reset to stock while `av-cam.bin` / `libmpr.so` stay applied (Issue #3), a single MP4 header site applied, or partial coprocessor sites—report `VERDICT NOT READY`. Always pull the battery for 10 seconds to return fully to stock; `s3_apply.py` requires an `s3read_v9` check. Offline C and Python regression tests run with `python -m unittest discover -s tests -v`.
 
+**In-camera 3:2 playback fix (`P29` / `P30`, `avdec32_s3_v2` — offline-emulated only, NOT yet run on a physical A7S III):** Solves the in-camera playback error on 3840 × 2560 10-bit open-gate clips (Issue #3) using the same mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01. Stock A7S III 5.01 already allocates the 8K `0x47c`/`0x47e` decode pools and selects row 3 (`7690 × 4320`) for normal `DEC` playback, so `P29` patches 10 code words across 7 `av-cam.bin` pages (guarded by 5 runtime data guards over `0xbf25e4..0xbf2634`): raising the five 4K→8K YC pool cutoffs so 3840 × 2560 uses the 4K `0x369`/`0x488` pools, switching 10-bit decoder `OutputFormat` 14→13 and `PLAY_PROPERTY_NOTIFY` `ycCompress` 6→5 (5/4 EBC = 12.29 MB ≤ 13.27 MB pool unit), and returning native 3:2 aspect code `1` from `imola_dec_state::get_aspect_ratio` for exact 3:2 letterbox on the 4:3 LCD/EVF and 3:2 pillarbox on 16:9 HDMI (with or without `S16`). Use `playback_32_apply` / `playback_32_putback` standalone, or add `--playback` to any open-gate apply/putback.
+
 **Where it stands (2026-11-23):**
 
 - **The file is right.** Open gate works, no distorted picture at 24p, the colours are right, and the file holds the full sensor area. The clip is HEVC 3840 × 2560, 23.976 fps, 4:2:2 10-bit, 97.5 Mbit/s (XAVC HS 4K).
@@ -59,6 +61,8 @@ How it got here:
 | `animal_eye_af_putback.cmd` | Puts the Animal Eye AF steps back (`A20`, `A17`) while the dial is on stills | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical A7S III).** Open-gate dead/hot-pixel fix (`ddxbase_s3_v1`: `B15` check, `E16` cave, `B16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
+| `playback_32_apply.cmd` | **New, offline-emulated only (not yet run on a physical A7S III).** Enables in-camera playback of 3840 × 2560 10-bit open-gate clips at native 3:2 aspect ratio on the 4:3 rear LCD/EVF and 16:9 HDMI (`P29`, `avdec32_s3_v2`; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01; also combinable with open-gate apply/putback via `--playback`) | **Yes: memory only** |
+| `playback_32_putback.cmd` | Puts the in-camera 3:2 playback fix back (`P30`, `avdec32_s3_v2`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
