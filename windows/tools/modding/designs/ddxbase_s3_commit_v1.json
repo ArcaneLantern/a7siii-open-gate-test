@@ -1,0 +1,30 @@
+{
+ "design": "ddxbase_s3_commit_v1",
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "kind": "ram_words",
+ "title": "Open-gate dead/hot-pixel fix (ddxbase) step 2: single atomic commit word",
+ "verification_status": "Offline-emulated only (ARM32 Thumb-2 cpapp-b.bin + AArch64 helper ELFs in Unicorn); NOT yet run on a physical A7S III. Same IMX510 mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).",
+ "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+ "sites": [
+  {
+   "ram_address": "0x7abe34",
+   "old": "2b46fff7",
+   "new": "38f384b8",
+   "what": "COMMIT: b.w 0xae3f40"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x7abe24",
+   "bytes": "0ef8404620f7eefafff787f941465a46",
+   "what": "16-byte stock code guard bracketing atomic commit site"
+  },
+  {
+   "ram_address": "0x7abe38",
+   "bytes": "f6fa0fb0bde8000ff0bdf0b503af4df8",
+   "what": "16-byte stock code guard bracketing atomic commit site"
+  }
+ ],
+ "restore": "put back commit word first (b17), then zero cave (a17), or a cold boot (battery out for 10 seconds)"
+}

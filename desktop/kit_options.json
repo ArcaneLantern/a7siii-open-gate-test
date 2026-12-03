@@ -134,6 +134,27 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Dead/hot-pixel fix check (read-only)",
+   "args": [
+    "ddxbase-check"
+   ],
+   "text": "READ-ONLY check (b15) for ddxbase_s3_v1: inspects all 4 guards, 39 cave words and 1 commit word. Zero writes."
+  },
+  {
+   "name": "Dead/hot-pixel fix apply (ddxbase, offline-emulated)",
+   "args": [
+    "ddxbase"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III): ddxbase_s3_v1 open-gate dead/hot-pixel fix (b15 check, a16 cave, b16 atomic commit). Redirects open-gate 0x8c0/0x28c0/0x820/0x2820 DDX lookup to Sony's full-sensor 0x8000 BASE list."
+  },
+  {
+   "name": "Dead/hot-pixel fix putback (ddxbase)",
+   "args": [
+    "ddxbase-putback"
+   ],
+   "text": "Put ddxbase_s3_v1 back to stock (b17 commit word restored first, then a17 cave zeroed)."
   }
  ],
  "boxes": [
@@ -179,6 +200,14 @@
    ],
    "default": false,
    "text": "Combine high-ISO LIM28 spatial clamping bypass (U16/U17, or Z16/Z17 with spatial NR) with an apply/put back."
+  },
+  {
+   "name": "Open-gate dead/hot-pixel fix (ddxbase, offline-emulated)",
+   "args": [
+    "--ddxbase"
+   ],
+   "default": false,
+   "text": "Combine ddxbase_s3_v1 (b15/a16/b16 apply, b17/a17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
   }
  ],
  "extra": [
@@ -187,7 +216,8 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--ddxbase"
  ],
  "modes": [
   {
