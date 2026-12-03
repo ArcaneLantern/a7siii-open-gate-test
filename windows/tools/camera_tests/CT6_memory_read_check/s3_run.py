@@ -81,9 +81,14 @@ WRITE_STEPS = {
     "U17": ("libJit_s3_U17.so", "46e954f1b8f3446d6c734f53d4fbd5717e591017cd82a5f540b54263ff458b31", "put back high-ISO LIM28 limiter bypass lim28off_s3_v1"),
     "Z16": ("libJit_s3_Z16.so", "9f6c0bc9acfc725fa230598f34980f9252f4d008be5bb780d982b1e90552da63", "apply spatial NR + LIM28 bypass nrslim28off_s3_v1"),
     "Z17": ("libJit_s3_Z17.so", "b3e9586804dd9213dd26d2e1548843455df19a60ef75ffd57e2d35a6d44ac21c", "put back spatial NR + LIM28 bypass nrslim28off_s3_v1"),
+    # Animal Eye AF in video (A16/A17 = cpapp-b.bin CameraParamImpl::vfn2 movie gate bypass; A19/A20 = appFw.so feature matrix + HAITA count; emulated, not run on a camera yet)
+    "A16": ("libJit_s3_A16.so", "d741215808644b38962817b66fbc14640b743f107d4840f23311131e9dae12eb", "apply Animal Eye AF in video coprocessor bypass animaleye_cp_s3_v1 (CameraParamImpl::vfn2)"),
+    "A17": ("libJit_s3_A17.so", "5f0b1ca65cc111ddc975068bd869e013c661f168b8dd45854cec6138d89536a8", "put back Animal Eye AF in video coprocessor bypass animaleye_cp_s3_v1"),
+    "A19": ("libJit_s3_A19.so", "c3a171f58272e565d3cce903be2c0709957f8c29db20d2cd9e4ca6d63634df50", "apply Animal Eye AF in video appFw.so patch animaleye_appfw_s3_v1 (feature matrix + HAITA MOVIE count)"),
+    "A20": ("libJit_s3_A20.so", "6fb08f408e174aee8fc3dace726f83a9eebad3bea0914364fb93f8b8e3593b12", "put back Animal Eye AF in video appFw.so patch animaleye_appfw_s3_v1"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

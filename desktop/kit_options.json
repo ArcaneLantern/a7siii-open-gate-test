@@ -134,6 +134,20 @@
     "--lim28-off"
    ],
    "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+  },
+  {
+   "name": "Animal Eye AF in video (emulated, not run)",
+   "args": [
+    "animal-eye-af"
+   ],
+   "text": "Enable Animal Eye AF in movie mode (A16 cpapp-b.bin + A19 appFw.so; emulated in Unicorn, NOT RUN on a camera yet). Dial on stills; works standalone or with open gate."
+  },
+  {
+   "name": "Put back Animal Eye AF in video",
+   "args": [
+    "animal-eye-af-putback"
+   ],
+   "text": "Put Animal Eye AF in video back to stock (A20, A17) while the dial is on stills."
   }
  ],
  "boxes": [
@@ -179,6 +193,14 @@
    ],
    "default": false,
    "text": "Combine high-ISO LIM28 spatial clamping bypass (U16/U17, or Z16/Z17 with spatial NR) with an apply/put back."
+  },
+  {
+   "name": "Animal Eye AF in video",
+   "args": [
+    "--animal-eye-af"
+   ],
+   "default": false,
+   "text": "Combine Animal Eye AF in movie mode (A16 + A19 on apply; A20 + A17 on put back; emulated in Unicorn, NOT RUN on a camera yet) with an apply/put back. Dial on stills."
   }
  ],
  "extra": [
@@ -187,7 +209,8 @@
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
-  "--lim28-off"
+  "--lim28-off",
+  "--animal-eye-af"
  ],
  "modes": [
   {

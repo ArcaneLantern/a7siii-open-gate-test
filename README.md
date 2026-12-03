@@ -54,6 +54,8 @@ How it got here:
 | `open_gate_putback_4224x2816.cmd`, `..._300mbps.cmd`, `open_gate_test_real_rows_putback.cmd` | Put the matching state back | Yes: memory only |
 | `open_gate_putback.cmd` | Puts the five steps back (puts back either `L19` v2 or `N19` `--no-meta`) | Yes: memory only |
 | `screen_putback.cmd` | Puts the two screen steps back | Yes: memory only |
+| `animal_eye_af_apply.cmd` | **New, emulated only (not run on a camera).** Enables Animal Eye AF in movie mode (`A16` in `cpapp-b.bin` + `A19` in `appFw.so`, with `--animal-eye-af` also combinable with any open-gate launcher). Run with dial on stills | **Yes: memory only** |
+| `animal_eye_af_putback.cmd` | Puts the Animal Eye AF steps back (`A20`, `A17`) while the dial is on stills | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
@@ -82,6 +84,8 @@ Each live run asks for your Mac password: macOS keeps its own driver on the came
 If macOS refuses to open a .command file ("unidentified developer" or "could not verify"), open System Settings > Privacy & Security, scroll down and click "Open Anyway". Or open Terminal, type `bash` and a space, drag the .command file into the window, and press Return.
 
 ## Android (new, not run on a camera yet)
+
+**App 0.9:** Adds the **Animal Eye AF** switch and standalone **Apply Animal Eye AF only** / **Put back Animal Eye AF** buttons (`A16`, `A17`, `A19`, `A20`; emulated in Unicorn, not run on a camera yet).
 
 **App 0.7 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode). Nothing else changed; the app carries exactly this commit's `windows/tools`. Not run on a phone yet.
 
