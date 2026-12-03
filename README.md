@@ -71,6 +71,8 @@ How it got here:
 | `nr_off_all_apply.cmd` | The same, and the high-ISO limiter (LIM28) off too | **Yes: memory only** |
 | `nr_off_putback.cmd`, `nr_off_all_putback.cmd` | Put them back, and the temporal switch of kits before 1.1 | Yes: memory only, except the temporal switch, which the camera saves |
 | `clear_temporal_nr_setting.cmd` | **New in kit 1.1, emulated only.** Clears the temporal noise reduction switch that earlier kits and the phone app left in the camera's saved settings | Yes: one byte, only if it was set. The camera saves it |
+| `cardspeed_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical A7S III 5.01).** Turns off the movie card-speed check (`cardspeed_off_s3_v1`: `F18` check, `F19` apply; 2 NOPs in `libmpr.so`, ported from hardware-proven ZV-E1 `#32` / FX30; `contrib/a7siii/cardspeed`). Independent of open-gate states. If a card cannot keep up, recording stops and the clip can be lost | **Yes: memory only** |
+| `cardspeed_putback.cmd` | Puts the two `libmpr.so` card-speed instructions back (`F20`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.1 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-11).
 
