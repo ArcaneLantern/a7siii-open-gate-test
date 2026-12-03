@@ -1,0 +1,11 @@
+[1/7] X36 check on stock: READY (0 writes, O_RDONLY)
+[2/7] X37 apply: 8 sites written, hook 0x254110 committed LAST
+[3/7] X36 APPLIED + Unicorn ARM64 NrtMetaWrapper::Init (15 modes) & CalcCodecLevel (24 cases) PASS
+[4/7] idempotency: re-running X37 writes 0 bytes
+[5/7] X38 putback: hook 0x254110 restored FIRST, bit-exact stock verified
+[6/7] guard & site refusals: 58/58 refused with 0 writes
+[7/7] write-failure rollbacks: 16/16 restored bit-exact
+  libJit_s3_X36.so   16064 B  sha256=3ada32236a8f94c3bab69bf18962d88a01978267ea24392ed043172c18d834c8
+  libJit_s3_X37.so   17664 B  sha256=762d2f663ef417b076ea37184f05e94070d4a0669bfc62a33458570a2f0790f2
+  libJit_s3_X38.so   17712 B  sha256=ad96524ce2ab07590bbd7617ca5be80074611f076589a5eb9c1611dd12b1b783
+7 checks passed, 0 failed
