@@ -96,9 +96,13 @@ WRITE_STEPS = {
     "E17": ("libJit_s3_E17.so", "2b2559a14d7f9436045735d52266ead3298a268b71bc7a1766fed0eaf0cefa22", "put back ddxbase_s3_v1 step 2 (zero 39 cave words at 0xae3f40..0xae3fdc)"),
     "B16": ("libJit_s3_B16.so", "1f4771438094448bffe98d0f3d33449afc200995667de94ff980a1d3783d0e30", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
     "B17": ("libJit_s3_B17.so", "7cf832e7695fc95605246891bc32df01f49b3d4b6355e03cf58b71a08bba7658", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
+    # In-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_s3_v2: 10 code words across 7 pages + 5 data guards of av-cam.bin;
+    # offline-emulated only, NOT YET RUN ON A PHYSICAL A7S III; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01).
+    "P29": ("libJit_s3_P29.so", "6599a13dceb077f8dfb6d0fd076f41a1b8cf92ba85dc68c9748fef0a37a206e5", "apply in-camera 3:2 playback fix avdec32_s3_v2 (10 code words across 7 pages + 5 data guards of av-cam.bin: 10-bit 5/4 EBC YC in 4K pools + get_aspect_ratio 3840x2560 -> 1; offline-emulated only, not yet run on a physical A7S III)"),
+    "P30": ("libJit_s3_P30.so", "14f60c1b72b2204edc9fafe2bdc693df58c6c3c82b69182140e732fe3afcc2eb", "put back in-camera 3:2 playback fix avdec32_s3_v2"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "P": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
