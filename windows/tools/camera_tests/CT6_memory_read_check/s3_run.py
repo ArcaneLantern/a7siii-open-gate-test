@@ -96,9 +96,14 @@ WRITE_STEPS = {
     "E17": ("libJit_s3_E17.so", "2b2559a14d7f9436045735d52266ead3298a268b71bc7a1766fed0eaf0cefa22", "put back ddxbase_s3_v1 step 2 (zero 39 cave words at 0xae3f40..0xae3fdc)"),
     "B16": ("libJit_s3_B16.so", "1f4771438094448bffe98d0f3d33449afc200995667de94ff980a1d3783d0e30", "apply ddxbase_s3_v1 step 2 (1 single atomic commit word at 0x7abe34)"),
     "B17": ("libJit_s3_B17.so", "7cf832e7695fc95605246891bc32df01f49b3d4b6355e03cf58b71a08bba7658", "put back ddxbase_s3_v1 step 1 (1 single atomic commit word at 0x7abe34 back to stock)"),
+    # X36 / X37 / X38: scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x6e440 + hook 0x254110) + Long-GOP AVC level fix (0x223884) in libmpr.so (xml3x2_s3_v1, contrib/a7siii/xml3x2).
+    # Offline-emulated only (NOT yet run on a physical A7S III); identical mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).
+    "X36": ("libJit_s3_X36.so", "3ada32236a8f94c3bab69bf18962d88a01978267ea24392ed043172c18d834c8", "check (read-only) xml3x2_s3_v1: 7 guards and 8 sites in libmpr.so; no write"),
+    "X37": ("libJit_s3_X37.so", "762d2f663ef417b076ea37184f05e94070d4a0669bfc62a33458570a2f0790f2", "apply xml3x2_s3_v1 (scoped 3:2 XML sidecar cave at 0x6e440 + Long-GOP AVC level at 0x223884 + hook 0x254110 LAST)"),
+    "X38": ("libJit_s3_X38.so", "ad96524ce2ab07590bbd7617ca5be80074611f076589a5eb9c1611dd12b1b783", "put back xml3x2_s3_v1 (hook 0x254110 FIRST, then AVC level and cave)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "X": 2100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -110,14 +115,14 @@ def write_result(data):
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
     verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
-    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
-                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE"), "problem_lines": problems}}
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

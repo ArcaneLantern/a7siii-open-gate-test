@@ -90,11 +90,14 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
-         "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17")}
+         "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix in libmpr.so (xml3x2_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
+         "xml3x2-check": ("X36",), "xml3x2": ("X36", "X37"), "xml3x2-putback": ("X38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
+XML_STATES = ("xml3x2-check", "xml3x2", "xml3x2-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -298,8 +301,8 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] != "B15" else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15, X36) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("B15", "X36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -397,6 +400,7 @@ def main():
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--animal-eye-af", action="store_true", help="enable Animal Eye AF in video (A16/A17 cpapp-b.bin + A19/A20 appFw.so; emulated, not run on a camera yet; dial on stills)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_s3_v1 open-gate dead/hot-pixel fix (B15/E16/B16 apply, B17/E17 putback; offline-emulated only, NOT yet run on a physical A7S III)")
+    ap.add_argument("--xml3x2", action="store_true", help="with an open-gate apply/putback: include xml3x2_s3_v1 scoped 3:2 XML sidecar + Long-GOP AVC level fix (X36/X37 apply, X38 putback; offline-emulated only, NOT yet run on a physical A7S III)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -415,7 +419,7 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
+    if (any_nr or a.animal_eye_af or a.xml3x2) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
     if state and with_screen:
@@ -424,7 +428,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "xml3x2")
+    if (any_nr or a.animal_eye_af or a.ddxbase) and a.what == "xml3x2-check":
+        raise SystemExit("xml3x2-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if a.xml3x2 and not state:
+        raise SystemExit("--xml3x2 goes with an open-gate apply or put back (use xml3x2 / xml3x2-putback standalone). Nothing was sent.")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -435,6 +443,8 @@ def main():
     if a.animal_eye_af and a.what not in ANIMAL_EYE_STATES:
         extra_ae = STEPS["animal-eye-af"] if applying else STEPS["animal-eye-af-putback"]
         steps = steps + extra_ae if applying else extra_ae + steps
+    if a.xml3x2:
+        steps = steps + STEPS["xml3x2"] if a.what in APPLIES else STEPS["xml3x2-putback"] + steps
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]
@@ -457,6 +467,8 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "xml3x2-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 7 guards and 8 sites of xml3x2_s3_v1 in libmpr.so.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -464,6 +476,11 @@ def main():
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
         say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
         say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
+    if a.what in XML_STATES or a.xml3x2:
+        say("SCOPED 3:2 XML SIDECAR + LONG-GOP AVC LEVEL FIX (xml3x2_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
+        say("  The identical mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).")
+        say("  Writes cave at 0x6e440 FIRST, Long-GOP AVC level at 0x223884 SECOND, and NrtMetaWrapper::Init hook at 0x254110 LAST (X37).")
+        say("  Put back restores hook 0x254110 FIRST, then AVC level and cave (X38). A cold boot (battery out for 10 seconds) also restores stock.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
@@ -479,6 +496,8 @@ def main():
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
+    elif a.what in XML_STATES:
+        pass
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -496,7 +515,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in XML_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Keep the dial on stills." if a.animal_eye_af else "") + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
@@ -534,6 +553,9 @@ def main():
     if any(k.startswith("A") for k in steps):
         say("Animal Eye AF in video %s: %s (emulated in Unicorn; not run on a physical camera yet). A cold boot (battery out for 10 seconds) or animal-eye-af-putback (with dial on stills) returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k.startswith("A"))))
+    if any(k in ("X37", "X38") for k in steps):
+        say("Scoped 3:2 XML sidecar + Long-GOP AVC level fix (xml3x2_s3_v1) %s. Put back with xml3x2-putback or a 10-second battery pull."
+            % ("applied" if applying else "put back"))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
