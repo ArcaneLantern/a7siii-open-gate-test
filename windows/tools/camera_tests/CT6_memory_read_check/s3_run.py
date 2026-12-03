@@ -105,11 +105,15 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    # In-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_s3_v2: 10 code words across 7 pages + 5 data guards of av-cam.bin;
+    # offline-emulated only, NOT YET RUN ON A PHYSICAL A7S III; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01).
+    "P29": ("libJit_s3_P29.so", "6599a13dceb077f8dfb6d0fd076f41a1b8cf92ba85dc68c9748fef0a37a206e5", "apply in-camera 3:2 playback fix avdec32_s3_v2 (10 code words across 7 pages + 5 data guards of av-cam.bin: 10-bit 5/4 EBC YC in 4K pools + get_aspect_ratio 3840x2560 -> 1; offline-emulated only, not yet run on a physical A7S III)"),
+    "P30": ("libJit_s3_P30.so", "14f60c1b72b2204edc9fafe2bdc693df58c6c3c82b69182140e732fe3afcc2eb", "put back in-camera 3:2 playback fix avdec32_s3_v2"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "P": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 

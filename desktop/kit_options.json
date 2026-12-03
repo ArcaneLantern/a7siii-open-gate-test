@@ -188,6 +188,20 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "In-camera 3:2 playback fix (3840 x 2560, not run)",
+   "args": [
+    "playback"
+   ],
+   "text": "Apply in-camera 3:2 playback fix (P29, avdec32_s3_v2: 10-bit 5/4 EBC YC output in 4K pools + native 3:2 get_aspect_ratio for 3840x2560 clips on 4:3 LCD/EVF and 16:9 HDMI). OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III (identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01). Independent of the open-gate states (or combine via --playback)."
+  },
+  {
+   "name": "Put back in-camera 3:2 playback fix",
+   "args": [
+    "playback-putback"
+   ],
+   "text": "Put the in-camera 3:2 playback fix (P30, avdec32_s3_v2) back to stock."
   }
  ],
  "boxes": [
@@ -257,11 +271,20 @@
    ],
    "default": false,
    "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+  },
+  {
+   "name": "Add in-camera 3:2 playback fix (not run)",
+   "args": [
+    "--playback"
+   ],
+   "default": false,
+   "text": "With an open-gate apply or put back: also the in-camera 3:2 playback fix (P29/P30, avdec32_s3_v2; offline-emulated only, not yet run on a physical A7S III) in the same session. Put back an apply made with it with it ticked."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
+  "--playback",
   "--nr-off",
   "--nrv-off",
   "--nrs-off",
