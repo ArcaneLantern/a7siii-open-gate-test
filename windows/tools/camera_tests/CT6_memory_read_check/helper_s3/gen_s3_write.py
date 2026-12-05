@@ -111,7 +111,10 @@ WORD_REGIONS = {"outsz2560_s3_v1": ((SIZE_TABLE,), ()),
                 "animaleye_cp_s3_v1": (((0x799798, 0x79979C), (0x7997B8, 0x7997BC)), ((0x799788, 0x7997CC),)),
                 # Open-gate dead/hot-pixel fix (ddxbase_s3_v1: cave in dead-zero .text tail + single atomic commit word)
                 "ddxbase_s3_cave_v1": (((0xAE3F40, 0xAE3FDC),), ((0xAE3F30, 0xAE3F40), (0xAE3FDC, 0xAE3FEC))),
-                "ddxbase_s3_commit_v1": (((0x7ABE34, 0x7ABE38),), ((0x7ABE24, 0x7ABE34), (0x7ABE38, 0x7ABE48)))}
+                "ddxbase_s3_commit_v1": (((0x7ABE34, 0x7ABE38),), ((0x7ABE24, 0x7ABE34), (0x7ABE38, 0x7ABE48))),
+                # 4-Axis Anamorphic IBIS Roll Lock (0x0097e968 Roll filter reset + 0x0097f454..0x0097f480 Roll getters)
+                "ibisroll_s3_v1": (((0x0097E968, 0x0097E96C), (0x0097F454, 0x0097F458), (0x0097F460, 0x0097F464), (0x0097F470, 0x0097F474), (0x0097F47C, 0x0097F480)),
+                                   ((0x0097E958, 0x0097E97C), (0x0097F444, 0x0097F490)))}
 
 
 def words_header(name="outsz2560_s3_v1"):
@@ -410,3 +413,4 @@ if __name__ == "__main__":
         print("   words header %s:" % n, words_header(n))
     print("   check header, ddxbase:", ddxbase_check_header())
     print("   mp header, Animal Eye AF appFw.so:", mp_appfw_data_header("animaleye_appfw_s3_v1"))
+    print("   words header, IBIS Roll Lock (r16 / r17):", words_header("ibisroll_s3_v1"))
