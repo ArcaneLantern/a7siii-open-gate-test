@@ -188,6 +188,48 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "De-Squeeze AF box fix check (read-only)",
+   "args": [
+    "desqueeze-af-check"
+   ],
+   "text": "READ-ONLY check (d43) for desqueeze_af_s3_v1: inspects all 6 guards and 95 sites. Zero writes."
+  },
+  {
+   "name": "De-Squeeze AF box fix apply (offline-emulated)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE): desqueeze_af_s3_v1 (d43 check, d44 apply: AF/Tracking frame fix under de-squeeze & HDMI 3:2)."
+  },
+  {
+   "name": "De-Squeeze AF box fix putback",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put desqueeze_af_s3_v1 back to stock (d45 restores hooks and zeroes cave)."
+  },
+  {
+   "name": "Anamorphic 1.7x ratio check (read-only)",
+   "args": [
+    "anamorphic-17x-check"
+   ],
+   "text": "READ-ONLY check (d46) for anamorphic_17x_s3_v1: inspects all 8 guards and 65 sites. Zero writes."
+  },
+  {
+   "name": "Anamorphic 1.7x ratio apply (offline-emulated)",
+   "args": [
+    "anamorphic-17x"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE): anamorphic_17x_s3_v1 (d46 check, d47 apply: adds code 5 = 1.7x alongside stock 1.3x/1.5x/1.8x/2.0x)."
+  },
+  {
+   "name": "Anamorphic 1.7x ratio putback",
+   "args": [
+    "anamorphic-17x-putback"
+   ],
+   "text": "Put anamorphic_17x_s3_v1 back to stock (d48 restores hooks/SetDeSqueeze and zeroes cave)."
   }
  ],
  "boxes": [
@@ -257,6 +299,22 @@
    ],
    "default": false,
    "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+  },
+  {
+   "name": "De-Squeeze AF box fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "Combine desqueeze_af_s3_v1 (d43/d44 apply, d45 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Anamorphic 1.7x ratio slot 5 (offline-emulated)",
+   "args": [
+    "--anamorphic-17x"
+   ],
+   "default": false,
+   "text": "Combine anamorphic_17x_s3_v1 (d46/d47 apply, d48 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -268,7 +326,9 @@
   "--lim28-off",
   "--animal-eye-af",
   "--ddxbase",
-  "--big6"
+  "--big6",
+  "--desqueeze-af",
+  "--anamorphic-17x"
  ],
  "modes": [
   {

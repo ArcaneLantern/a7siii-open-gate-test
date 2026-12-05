@@ -105,11 +105,17 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    "d43": ("libJit_s3_d43.so", "eab91bfcf770eda235faa3fb304c9917be40f5aee6281585435daa09d4249b0c", "check desqueeze_af_s3_v1 (95 sites, 6 guards, read-only; offline-emulated only)"),
+    "d44": ("libJit_s3_d44.so", "2419583538ae9be4bed4e88795cb3e4b298fdd626d626d0200af0167026c72e8", "apply desqueeze_af_s3_v1 (95 sites: De-Squeeze AF & tracking box fix)"),
+    "d45": ("libJit_s3_d45.so", "7ff24a382e075cd816028c9e49afd6bf38917cd40152978d0ac5f35c5bf082f8", "put back desqueeze_af_s3_v1 (95 sites back to stock)"),
+    "d46": ("libJit_s3_d46.so", "3bae694958dc9add13b345a732e2bb0bdf2cb9841cac3f692f66ac25444883bb", "check anamorphic_17x_s3_v1 (65 sites, 8 guards, read-only; offline-emulated only)"),
+    "d47": ("libJit_s3_d47.so", "d0eed83689fdb7b9daf78805f78590bb5a29735db75827039a116081b4b15f62", "apply anamorphic_17x_s3_v1 (65 sites: add 1.7x ratio alongside stock 1.3/1.5/1.8/2.0x)"),
+    "d48": ("libJit_s3_d48.so", "61be2da4c66cd09b44676ac302c1c9db42ba54eda062dabd582a214c3cf2e715", "put back anamorphic_17x_s3_v1 (65 sites back to stock)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "d": 3300}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
