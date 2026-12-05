@@ -27,8 +27,8 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB
 CP_BASE = 0x108000
 CP_SHA256 = "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843"
 DRV_GLOBAL = 0x012A4BA8  # sensor control (0x12a4678) + 0x530: current drive mode ID (0x8c0/0x28c0 NTSC, 0x820/0x2820 PAL)
-PRO_PRE_GUARD = 0x00B79200
-PRO_CAVE_WINDOW = (0x00B79210, 0x00B79400)  # strictly inside verified dead-zero cave 0xb791f7..0xb7c6c3
+PRO_PRE_GUARD = 0x00AE2F60
+PRO_CAVE_WINDOW = (0x00AE2F70, 0x00AE3080)  # strictly inside executable .text dead-zero tail (< 0xae4000 .rodata)
 
 REPO = Path(__file__).resolve().parents[4]
 DESIGNS_DIR = REPO / "windows/tools/modding/designs"
