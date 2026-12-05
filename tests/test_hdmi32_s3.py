@@ -47,6 +47,7 @@ try:
         UC_HOOK_INTR,
         UC_MODE_ARM,
         UC_MODE_THUMB,
+        UC_PROT_ALL,
         UC_PROT_READ,
         UC_PROT_WRITE,
         UcError,
@@ -250,7 +251,15 @@ def _setup_arm32(ram_bytes):
     mu.reg_write(R32.UC_ARM_REG_FPEXC, 0x40000000)
     fw_start = BASE & ~0xFFF
     fw_size = (BASE - fw_start + len(ram_bytes) + 0xFFF) & ~0xFFF
-    mu.mem_map(fw_start, fw_size)
+    fw_end = fw_start + fw_size
+    for r_lo, r_hi, prot in (
+        (fw_start, 0xAE4000, UC_PROT_ALL),
+        (0xAE4000, 0xEF8000, UC_PROT_READ),
+        (0xEF8000, fw_end, UC_PROT_ALL),
+    ):
+        a, b = max(r_lo, fw_start), min(r_hi, fw_end)
+        if b > a:
+            mu.mem_map(a, b - a, prot)
     mu.mem_write(BASE, ram_bytes)
     for base_m, sz in ((0x012A4000, 0x2000), (0x20000000, 0x40000), (0x20100000, 0x10000), (0x30000000, 0x10000)):
         mu.mem_map(base_m, sz)

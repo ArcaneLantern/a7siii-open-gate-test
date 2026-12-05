@@ -14,7 +14,7 @@ Verified against unpacked A7S III 5.01 `cpapp-b.bin`:
   - Note: A7S III 5.01 stock already includes `1.8x` (`code 3`), unlike ZV-E1 which lacks native de-squeeze; HDMI 3:2 framing + Cinema OSD are non-stock.
   - Updates bar framing constants so Cinema/Aspect markers align on HDMI 3:2.
 - **HDMI 3:2 Cinema OSD (`hdmi32_pro_s3_v1`, steps `m46..m48`, 60 sites, 7 guards):**
-  - Installs a Thumb-2 cave at `0xb79200..0xb793d0` (inside zero cave `0xb791f7..0xb7c6c3`, disjoint from `ddxbase_s3_v1` at `0xae3f40..0xae3fdc`).
+  - Installs a Thumb-2 cave at `0xae2f70..0xae3058` (strictly inside executable `.text` dead-zero tail `< 0xae4000`, disjoint from `ddxbase_s3_v1` at `0xae3f40..0xae3fdc`).
   - Uses full-height HDMI OSD layout (`848x576` -> `854x480` active area scaling) with letterbox / bar framing instead of compressed 16:9 OSD boxes.
 
 ## Usage
