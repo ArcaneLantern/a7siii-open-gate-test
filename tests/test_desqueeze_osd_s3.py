@@ -4,7 +4,7 @@ Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
 
 Always runs (no firmware files required):
   - Design JSONs, generated C headers, SHA-256 library pins, ELF DT_NEEDED checks
-  - Disjointness from stock/open-gate designs & hdmi32_pro_s3_v1 (0xb79200..0xb793d0)
+  - Disjointness from stock/open-gate designs & hdmi32_pro_s3_v1 (0xae2f60..0xae3068)
   - s3_run / s3_apply / desktop/kit_options.json / launcher wiring and dry-run/selftest CLI
   - Full AArch64 Unicorn emulation of all 6 compiled .so binaries (d43..d48):
     read-only check, apply, idempotency, putback, guard refusal, and readback-failure rollbacks
@@ -47,6 +47,7 @@ try:
         UC_HOOK_INTR,
         UC_MODE_ARM,
         UC_MODE_THUMB,
+        UC_PROT_ALL,
         UC_PROT_READ,
         UC_PROT_WRITE,
         UcError,
@@ -250,7 +251,15 @@ def _setup_arm32(ram_bytes):
     mu.reg_write(R32.UC_ARM_REG_FPEXC, 0x40000000)
     fw_start = BASE & ~0xFFF
     fw_size = (BASE - fw_start + len(ram_bytes) + 0xFFF) & ~0xFFF
-    mu.mem_map(fw_start, fw_size)
+    fw_end = fw_start + fw_size
+    for r_lo, r_hi, prot in (
+        (fw_start, 0xAE4000, UC_PROT_ALL),
+        (0xAE4000, 0xEF8000, UC_PROT_READ),
+        (0xEF8000, fw_end, UC_PROT_ALL),
+    ):
+        a, b = max(r_lo, fw_start), min(r_hi, fw_end)
+        if b > a:
+            mu.mem_map(a, b - a, prot)
     mu.mem_write(BASE, ram_bytes)
     for base_m, sz in ((0x012A4000, 0x2000), (0x20000000, 0x40000), (0x20100000, 0x10000), (0x30000000, 0x10000)):
         mu.mem_map(base_m, sz)
@@ -285,9 +294,9 @@ class DesqueezeOsdS3Tests(unittest.TestCase):
         af_addrs = {int(s["ram_address"], 16) for s in d_af["sites"]}
         x_addrs = {int(s["ram_address"], 16) for s in d_17x["sites"]}
         self.assertFalse(af_addrs & x_addrs)
-        # Disjoint from hdmi32_pro_s3_v1 cave (0xb79200..0xb79400), lcdratio32_s3_v1 (0x1e4f98), ddxbase_s3_v1, ogsq_s3_v5
+        # Disjoint from hdmi32_pro_s3_v1 cave (0xae2f60..0xae3068), lcdratio32_s3_v1 (0x1e4f98), ddxbase_s3_v1, ogsq_s3_v5
         for a in af_addrs | x_addrs:
-            self.assertFalse(0x00B79200 <= a < 0x00B79400, hex(a))
+            self.assertFalse(0x00AE2F60 <= a < 0x00AE3070, hex(a))
         for other in ("ddxbase_s3_cave_v1.json", "ddxbase_s3_commit_v1.json", "ogsq_s3_v5.json"):
             p = DES / other
             if p.is_file():
