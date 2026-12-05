@@ -135,7 +135,7 @@ SAYS = what_it_says.camera(
         "A20", "B15", "E16", "E17", "B16", "B17", "G36", "G37", "G38", "M16", "M17", "r16", "r17"),
     elsewhere_words="the screen, the C3 preview, the output planes, noise reduction, hot pixels, Animal Eye AF, Big 6, Blackmagic RAW and the IBIS roll lock",
     others=("H5", "K16", "K19", "J19", "R19"), sizes=((4224, 2816),), own_stop=(0x4138ee, 0x4138e1), own_stop_from=0x413ad3, frames="r9", stamp="r10")
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "j": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "j": 3500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
