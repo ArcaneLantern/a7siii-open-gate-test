@@ -105,10 +105,10 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
-    "m43": ("libJit_s3_m43.so", "e9ca04c34b4a7315579377aa9111692b872c982c5f05bd1baf31701428fc2233", "check hdmi32_s3_v1 (24 sites, 12 guards, read-only; offline-emulated only)"),
+    "m43": ("libJit_s3_m43.so", "67232f7cc676644b2af85917fa74c51f99dfce0b69f4c75f415bd73313917504", "check hdmi32_s3_v1 (24 sites, 12 guards, read-only; offline-emulated only)"),
     "m44": ("libJit_s3_m44.so", "620f9115313c635fe8e24ed5ab2e7b74c196dbed5452cd8f095712f7e382983a", "apply hdmi32_s3_v1 (24 sites: HDMI 3:2 framing/desqueeze/bars)"),
     "m45": ("libJit_s3_m45.so", "3f487445c8dc0d4158a0e603ce7ad384ffd71ccc88aacc1079beeb5c2da896de", "put back hdmi32_s3_v1 (24 sites back to stock)"),
-    "m46": ("libJit_s3_m46.so", "c7bf8c137ec8830f76c155ea413b6cfb9445b81ff725c6a51d3a6384970634b4", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
+    "m46": ("libJit_s3_m46.so", "7cb7a63f476019a233263d692beecd176b2f158ea97ec5e81f5025799fcafba4", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
     "m47": ("libJit_s3_m47.so", "2de05a4b9f09a864bd27a2d10525dff54d11cefdb60cb955e8f169378089301d", "apply hdmi32_pro_s3_v1 (60 sites: HDMI 3:2 Cinema OSD full-height active/letterbox)"),
     "m48": ("libJit_s3_m48.so", "28f413833a5916d8154cd1cdf72207a893c97cf98e7d5fd5b6971d48c8887bbc", "put back hdmi32_pro_s3_v1 (60 sites back to stock)"),
 }
