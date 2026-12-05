@@ -38,7 +38,19 @@ import ct1_common as c  # noqa: E402
 import s3_run  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_ARM, UC_ARCH_ARM64, UC_HOOK_CODE, UC_HOOK_INTR, UC_MODE_ARM, UC_MODE_THUMB
+    from unicorn import (
+        Uc,
+        UC_ARCH_ARM,
+        UC_ARCH_ARM64,
+        UC_ERR_WRITE_PROT,
+        UC_HOOK_CODE,
+        UC_HOOK_INTR,
+        UC_MODE_ARM,
+        UC_MODE_THUMB,
+        UC_PROT_READ,
+        UC_PROT_WRITE,
+        UcError,
+    )
     from unicorn import arm64_const as A64
     from unicorn import arm_const as R32
     HAS_UNICORN = True
@@ -92,8 +104,9 @@ def _load_elf_arm64(so_path):
     SOB, STUB, BUF, PHYS, STACK, STOP = 0x10000000, 0x20000000, 0x30000000, 0x410000000, 0x40000000, 0x50000000
     mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
     mu.reg_write(A64.UC_ARM64_REG_CPACR_EL1, mu.reg_read(A64.UC_ARM64_REG_CPACR_EL1) | (3 << 20))
-    for base, size in ((SOB, 0x100000), (STUB, 0x1000), (BUF, 0x2000), (STACK, 0x100000), (STOP, 0x1000)):
+    for base, size in ((SOB, 0x100000), (STUB, 0x1000), (STACK, 0x100000), (STOP, 0x1000)):
         mu.mem_map(base, size)
+    mu.mem_map(BUF, 0x2000, UC_PROT_READ)
     for p in ph:
         if p[0] == 1:
             mu.mem_write(SOB + p[3], elf[p[2]:p[2] + p[5]])
@@ -122,7 +135,7 @@ def _load_elf_arm64(so_path):
 
 def _run_elf(so_path, ram, read_only=False, fail_readback_after=None):
     mu, _SOB, STUB, BUF, PHYS, STACK, STOP, init = _load_elf_arm64(so_path)
-    st = {"out": bytearray(), "writes": [], "alloc": 0, "n_writes": 0, "corrupt_next_read": False, "fds": {}}
+    st = {"out": bytearray(), "writes": [], "alloc": 0, "n_writes": 0, "corrupt_next_read": False, "fds": {}, "buf_prot": UC_PROT_READ}
     X = lambda n: getattr(A64, "UC_ARM64_REG_X%d" % n)
 
     def hook_code(uc, addr, _sz, _):
@@ -143,7 +156,9 @@ def _run_elf(so_path, ram, read_only=False, fail_readback_after=None):
                     for i in range(len(data)):
                         data[i] ^= 0x55
                     st["corrupt_next_read"] = False
+                uc.mem_protect(BUF, 0x2000, UC_PROT_READ | UC_PROT_WRITE)
                 uc.mem_write(BUF, bytes(data))
+                uc.mem_protect(BUF, 0x2000, st["buf_prot"])
             elif d == 1:
                 assert not read_only, "READ-ONLY checker attempted DMA write!"
                 assert src == PHYS and n == 64 and (dst & 63) == 0
@@ -196,6 +211,8 @@ def _run_elf(so_path, ram, read_only=False, fail_readback_after=None):
             assert a4 == 4 and a5 == PHYS
             if read_only:
                 assert a2 == 1
+            st["buf_prot"] = (UC_PROT_READ | UC_PROT_WRITE) if (a2 & 2) else UC_PROT_READ
+            uc.mem_protect(BUF, 0x2000, st["buf_prot"])
             r = BUF
         elif nr in (61, 78, 160, 215, 172, 173, 174, 175, 176, 177):
             r = 0 if nr != 172 else 100
@@ -414,6 +431,17 @@ class Hdmi32S3Tests(unittest.TestCase):
                 out_rb, _ = _run_elf(app, rb, fail_readback_after=k)
                 self.assertEqual(bytes(rb), stock)
                 self.assertTrue("put back" in out_rb or "rolled" in out_rb or "did not stick" in out_rb, out_rb)
+
+        # Verify Unicorn UC_PROT_READ catches guest writes to the read-only DMA buffer
+        probe = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+        probe.mem_map(0x10000000, 0x1000)
+        probe.mem_map(0x30000000, 0x1000, UC_PROT_READ)
+        probe.mem_write(0x10000000, struct.pack("<II", 0x39000020, 0xD65F03C0))  # strb w0, [x1]; ret
+        probe.reg_write(A64.UC_ARM64_REG_X0, 0xEE)
+        probe.reg_write(A64.UC_ARM64_REG_X1, 0x30000000)
+        with self.assertRaises(UcError) as ctx:
+            probe.emu_start(0x10000000, 0x10000008)
+        self.assertEqual(ctx.exception.errno, UC_ERR_WRITE_PROT)
 
     @unittest.skipUnless(HAS_UNICORN, "unicorn not installed")
     def test_arm32_thumb2_cpapp_end_to_end(self):
