@@ -62,6 +62,9 @@ How it got here:
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
 | `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
+| `pal25_hevc422_check.cmd` | **READ-ONLY** check (`p36`) for `pal25_hevc_422_s3_v1`: verifies all 5 `appFw.so` guards (`0x0..0x10` + aligned pre/post guards) and both VPC sites (`0x357ffa0`, `0x35846c0`), zero writes | No |
+| `pal25_hevc422_apply.cmd` | **PAL 25p HEVC 4:2:2 10-bit (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):** `p36` check + `p37` (`appFw.so` `PT_LOAD[0]` volatile COW `mprotect` + I/D-cache sync: `mov w0, #2` -> `mov w0, #7`, VPC `2 -> 7`), turning XAVC S 4K 25p 4:2:2 10-bit 140M into HEVC 4:2:2 10-bit while leaving sibling codecs unchanged. Can also be combined with an open-gate apply via `--pal25-hevc422`. **Card-speed note:** `libmpr.so` `RateCheck::Normal_HEVC_Long_4K` (`0x105794` -> GOT `0x303a80` -> table `0x3109f0`) lists `vq=14` (140M) rows `[14]`/`[15]` only for `fps_cls=3` (24p), with no stock `fps_cls=2` (25p) row, so 25p 140M returns `rate_class=0` unless the card-speed check is disabled (`cardspeed` step) or `norm_fps` maps `2 -> 3` | **Yes: memory only** |
+| `pal25_hevc422_putback.cmd` | Puts `pal25_hevc_422_s3_v1` back (`p38` restores `appFw.so` VPC `7 -> 2`) | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
