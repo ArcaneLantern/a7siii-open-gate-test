@@ -188,6 +188,20 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "Card-speed check off (offline-emulated)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III 5.01): card-speed check off (cardspeed_off_s3_v1: F18 check, F19 apply; 2 NOPs in libmpr.so). Port of the hardware-proven ZV-E1 (#32) / FX30 step. Independent of open-gate states. If a card cannot keep up, recording stops and the clip can be lost."
+  },
+  {
+   "name": "Put back the card-speed step",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put the two libmpr.so card-speed instructions back to stock (F20)."
   }
  ],
  "boxes": [
