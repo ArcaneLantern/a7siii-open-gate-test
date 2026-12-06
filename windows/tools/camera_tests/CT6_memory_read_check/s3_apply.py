@@ -110,7 +110,10 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
          # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
-         "big6": ("G37",), "big6-putback": ("G38",)}
+         "big6": ("G37",), "big6-putback": ("G38",),
+         # De-Squeeze AF fix & 1.7x anamorphic ratio (OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)
+         "desqueeze-af-check": ("d43",), "desqueeze-af": ("d43", "d44"), "desqueeze-af-putback": ("d45",),
+         "anamorphic-17x-check": ("d46",), "anamorphic-17x": ("d46", "d47"), "anamorphic-17x-putback": ("d48",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -134,6 +137,10 @@ def big6_argv(argv):
     if only and back:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
     return ["big6-putback" if back else "big6"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
+
+
+DSQ_STATES = ("desqueeze-af-check", "desqueeze-af", "desqueeze-af-putback",
+              "anamorphic-17x-check", "anamorphic-17x", "anamorphic-17x-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -337,9 +344,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
-    does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15, d43, d46) skip the generic check so they can run on top of an applied open-gate state;
+    so does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "d43", "d46") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -446,6 +453,8 @@ def main():
                                                         "emulated, NOT RUN ON AN A7S III yet); with a put back, its put back (G38) first")
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
+    ap.add_argument("--desqueeze-af", action="store_true", help="with an open-gate apply/putback: include desqueeze_af_s3_v1 De-Squeeze AF/tracking box fix (d43/d44 apply, d45 putback; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)")
+    ap.add_argument("--anamorphic-17x", action="store_true", help="with an open-gate apply/putback: include anamorphic_17x_s3_v1 1.7x ratio slot 5 (d46/d47 apply, d48 putback; OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -463,11 +472,11 @@ def main():
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
+    if (a.desqueeze_af or a.anamorphic_17x) and not state:
+        raise SystemExit("--desqueeze-af / --anamorphic-17x go with an open-gate apply or put back (use desqueeze-af / anamorphic-17x standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.animal_eye_af or a.big6 or a.desqueeze_af or a.anamorphic_17x) and a.what in ("ddxbase-check", "desqueeze-af-check", "anamorphic-17x-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -475,9 +484,13 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "desqueeze-af", "anamorphic-17x")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.desqueeze_af:
+        steps = steps + STEPS["desqueeze-af"] if a.what in APPLIES else STEPS["desqueeze-af-putback"] + steps
+    if a.anamorphic_17x:
+        steps = steps + STEPS["anamorphic-17x"] if a.what in APPLIES else STEPS["anamorphic-17x-putback"] + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -510,6 +523,10 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "desqueeze-af-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 6 guards and 95 sites of desqueeze_af_s3_v1.")
+    elif a.what == "anamorphic-17x-check":
+        say("This is READ-ONLY (zero memory writes): it checks all 8 guards and 65 sites of anamorphic_17x_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in DDX_STATES or a.ddxbase:
@@ -517,6 +534,9 @@ def main():
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
         say("  Atomic 2-step build in cpapp-b.bin RAM: step 1 writes 39 cave words at 0xae3f40..0xae3fdc (E16), step 2 writes 1 commit word at 0x7abe34 (B16).")
         say("  Putback restores 0x7abe34 first (B17), then zeroes the cave (E17). A 10-second battery pull also restores stock.")
+    if a.what in DSQ_STATES or a.desqueeze_af or a.anamorphic_17x:
+        say("DE-SQUEEZE AF / 1.7X RATIO (desqueeze_af_s3_v1 / anamorphic_17x_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Applies in volatile cpapp-b.bin RAM (caves 0xb79420.. and 0xb796a0..); a 10-second battery pull restores stock.")
     if a.what == "apply4224":
         say("THE 4224x2816 STATE HAS NOT RUN ON AN A7S III YET. Its first kit (output planes D16) froze in movie mode on an FX3 and a ZV-E1,")
         say("  and its dump here never reached the 4K mode: D16 left the HD layout over its memory block. This kit uses N16 instead (the HD")
