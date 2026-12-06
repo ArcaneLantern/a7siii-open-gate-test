@@ -42,6 +42,7 @@ try:
         Uc,
         UC_ARCH_ARM,
         UC_ARCH_ARM64,
+        UC_ERR_FETCH_PROT,
         UC_ERR_WRITE_PROT,
         UC_HOOK_CODE,
         UC_HOOK_INTR,
@@ -255,7 +256,7 @@ def _setup_arm32(ram_bytes):
     for r_lo, r_hi, prot in (
         (fw_start, 0xAE4000, UC_PROT_ALL),
         (0xAE4000, 0xEF8000, UC_PROT_READ),
-        (0xEF8000, fw_end, UC_PROT_ALL),
+        (0xEF8000, fw_end, UC_PROT_READ | UC_PROT_WRITE),
     ):
         a, b = max(r_lo, fw_start), min(r_hi, fw_end)
         if b > a:
@@ -275,6 +276,11 @@ class Hdmi32S3Tests(unittest.TestCase):
         self.assertEqual(len(d_pro["sites"]), 60)
         self.assertEqual(len(d_pro["guards"]), 7)
         self.assertEqual(d_base["artifact_sha256"], d_pro["artifact_sha256"])
+        c0, c1 = (int(x, 16) for x in d_pro["summary"]["cave_range"])
+        self.assertGreaterEqual(c0, 0x00AE2F80)
+        self.assertLessEqual(c1, 0x00AE3180)
+        self.assertLess(c1, 0x00AE4000)
+        self.assertEqual(int(d_pro["guards"][0]["ram_address"], 16), 0x00AE2F70)
 
         for h in ("expected_words_hdmi32_s3_v1.h", "expected_words_hdmi32_pro_s3_v1.h"):
             self.assertTrue((HLP / h).is_file(), h)
@@ -465,6 +471,13 @@ class Hdmi32S3Tests(unittest.TestCase):
         _run_elf(HS3 / s3_run.WRITE_STEPS["m44"][0], ram)
         _run_elf(HS3 / s3_run.WRITE_STEPS["m47"][0], ram)
         patched = bytes(ram)
+
+        # Verify XN=1 enforcement on .rodata (>= 0xae4000) catches any non-.text cave placement
+        for xn_target in (0x00AE4000, 0x00B79210):
+            mu_xn = _setup_arm32(patched)
+            with self.assertRaises(UcError) as ctx:
+                mu_xn.emu_start(xn_target | 1, 0x3000F000, count=10)
+            self.assertEqual(ctx.exception.errno, UC_ERR_FETCH_PROT)
 
         # 1. picture_ratio (0x1e4f64): r1=(h<<16)|w, r2=panel_type, r3=aspect_idx, [sp]=fit, [sp+4]=cfg, [sp+8]=out_rect
         def call_picture_ratio(img, panel_w, panel_h, panel_type, aspect_idx, fit):
