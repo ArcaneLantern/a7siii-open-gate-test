@@ -108,9 +108,9 @@ WRITE_STEPS = {
     "m43": ("libJit_s3_m43.so", "67232f7cc676644b2af85917fa74c51f99dfce0b69f4c75f415bd73313917504", "check hdmi32_s3_v1 (24 sites, 12 guards, read-only; offline-emulated only)"),
     "m44": ("libJit_s3_m44.so", "620f9115313c635fe8e24ed5ab2e7b74c196dbed5452cd8f095712f7e382983a", "apply hdmi32_s3_v1 (24 sites: HDMI 3:2 framing/desqueeze/bars)"),
     "m45": ("libJit_s3_m45.so", "3f487445c8dc0d4158a0e603ce7ad384ffd71ccc88aacc1079beeb5c2da896de", "put back hdmi32_s3_v1 (24 sites back to stock)"),
-    "m46": ("libJit_s3_m46.so", "81bcacf2d3325235384f555ac4a31124f30b1e27daee5b048b04116a70192a09", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
-    "m47": ("libJit_s3_m47.so", "f9baf91a6912c145b24c2d93c7026834daf7f831cfddf36fb07543aafc223fd7", "apply hdmi32_pro_s3_v1 (60 sites: HDMI 3:2 Cinema OSD full-height active/letterbox)"),
-    "m48": ("libJit_s3_m48.so", "bff8e3d28038788231a2f66d445fc663341945a05131525b5f5a5b025fe3cdbf", "put back hdmi32_pro_s3_v1 (60 sites back to stock)"),
+    "m46": ("libJit_s3_m46.so", "1aab9a8498f5168b28ee12fbcbfcace8c466e256048b311bf4890bc7e85abd47", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
+    "m47": ("libJit_s3_m47.so", "4a20281e27485aa329374ada437cbdb0e9e0200f92b7952fd2aaad80d04a9b5e", "apply hdmi32_pro_s3_v1 (60 sites: HDMI 3:2 Cinema OSD full-height active/letterbox)"),
+    "m48": ("libJit_s3_m48.so", "4eeac030b113839a4563b207332a563dcfd50ad8f7f16990128f9c7cad05ae61", "put back hdmi32_pro_s3_v1 (60 sites back to stock)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
