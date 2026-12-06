@@ -188,6 +188,27 @@
     "--big6-putback"
    ],
    "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level check (read-only)",
+   "args": [
+    "xml3x2-check"
+   ],
+   "text": "READ-ONLY check (X36) for xml3x2_s3_v1: inspects all 7 guards and 8 sites in libmpr.so. Zero writes."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level apply (xml3x2, offline-emulated)",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OPTIONAL (OFFLINE-EMULATED ONLY, NOT YET RUN ON A PHYSICAL A7S III): xml3x2_s3_v1 scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (X36 check, X37 cave/level/hook). Fixes M01.XML VideoLayout (real 3840x2560 / 4224x2816, omits bogus 16:9) and Long-GOP AVC avcC level for open gate only; stock 1080p/720p/16:9 untouched."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level putback (xml3x2)",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "Put xml3x2_s3_v1 back to stock (X38 restores hook first, then AVC level and cave)."
   }
  ],
  "boxes": [
@@ -257,6 +278,14 @@
    ],
    "default": false,
    "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+  },
+  {
+   "name": "Scoped 3:2 XML sidecar + AVC level fix (xml3x2, offline-emulated)",
+   "args": [
+    "--xml3x2"
+   ],
+   "default": false,
+   "text": "Combine xml3x2_s3_v1 (X36/X37 apply, X38 put back) with an open-gate apply/put back. Fixes M01.XML VideoLayout and Long-GOP AVC level for open gate only. Offline-emulated only; NOT yet run on a physical A7S III."
   }
  ],
  "extra": [
@@ -268,7 +297,8 @@
   "--lim28-off",
   "--animal-eye-af",
   "--ddxbase",
-  "--big6"
+  "--big6",
+  "--xml3x2"
  ],
  "modes": [
   {
