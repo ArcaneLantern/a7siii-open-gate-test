@@ -62,6 +62,8 @@ How it got here:
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
 | `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
+| `sihevc_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Turns XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840 × 2560 (`Q19`, 44 data sites, 0 code sites; port of hardware-proven ZV-E1 PR #36). Stack after 3840 × 2560 open gate (`L19`) or pass `--sihevc` to `s3_apply.py apply` | **Yes: memory only** |
+| `sihevc_putback.cmd` | Puts HEVC All-Intra XAVC S-I 4K (`Q20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
