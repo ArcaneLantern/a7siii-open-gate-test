@@ -62,6 +62,8 @@ How it got here:
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
 | `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
+| `hbr_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Raises 40 4K Long-GOP profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200 / 300 Mbps (`G19`, 160 `av-cam.bin` data sites, 0 code sites; port of hardware-proven ZV-E1 PR #38). Works standalone or stacked on 3840 × 2560 open gate (`L19`); use `--hbr` with `apply` or run standalone | **Yes: memory only** |
+| `hbr_putback.cmd` | Puts higher bitrates (`G20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
