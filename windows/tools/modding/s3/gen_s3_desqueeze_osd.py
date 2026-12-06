@@ -6,14 +6,15 @@ Ported from ZV-E1 PR #54 (dsq_af + 1.7x ratio):
   1. desqueeze_af_s3_v1 (steps d43 check / d44 apply / d45 putback):
      - Fixes cpActAfWindow (0x12853c) and cpActTrackingFrame (0x129934) focus/tracking frame
        validation under de-squeezed preview and 3:2 HDMI framing (r6 == 2).
-     - Cave at 0x00B79420.. (pre-guard 0x00B79410).
+     - Cave at 0x00AE31A0..0x00AE3400 (pre-guard 0x00AE3190).
   2. anamorphic_17x_s3_v1 (steps d46 check / d47 apply / d48 putback):
      - Verified S3 5.01 cpapp-b.bin stock ALREADY includes 4 ratio slots:
        1=1.3x, 2=1.5x, 3=1.8x, 4=2.0x. Only 1.7x (slot 5) is non-stock.
      - Expands SetDeSqueeze (0x60be74: cmp r1, #5 -> #6) and hooks desqueeze_ratio (0x1e4e74)
        and hdmi_desqueeze_ratio (0x1e5378) to add code 5 = 1.7x (45/136 on 16:9, 20/51 on 3:2,
        90/289 on 17:9) with runtime 3:2/open-gate detection, preserving all 4 stock codes.
-     - Cave at 0x00AE3220.. (pre-guard 0x00AE3210), disjoint from hdmi32_pro_s3_v1 (0xae2f60..0xae3068).
+     - Cave at 0x00AE3420..0x00AE3680 (pre-guard 0x00AE3410), disjoint from hdmi32_pro_s3_v1 (0xae2f70..0xae3180),
+       hfr-fallback (0xae3d00..0xae3e10), and ddxbase (0xae3f40..).
 
 All targets verified against unpacked A7S III 5.01 cpapp-b.bin.
 """
@@ -34,11 +35,11 @@ CP_BASE = 0x108000
 CP_SHA256 = "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843"
 DRV_GLOBAL = 0x012A4BA8
 
-D_PRE_GUARD_VA = 0x00AE3070
-D_CODE_VA = 0x00AE3080
-X_PRE_GUARD_VA = 0x00AE3210
-X_CODE_VA = 0x00AE3220
-CAVE_LIMIT = 0x00AE3500  # strictly inside executable .text dead-zero tail (< 0xae4000 .rodata), disjoint from 0xae2f60..0xae3070 & 0xae3f40..0xae3fdc
+D_PRE_GUARD_VA = 0x00AE3190
+D_CODE_VA = 0x00AE31A0
+X_PRE_GUARD_VA = 0x00AE3410
+X_CODE_VA = 0x00AE3420
+CAVE_LIMIT = 0x00AE3680  # strictly inside executable .text dead-zero tail (< 0xae4000 .rodata & < 0xae3d00 hfr-fallback), disjoint from 0xae2f70..0xae3180 & 0xae3f40..0xae3fdc
 
 REPO = Path(__file__).resolve().parents[4]
 DESIGNS_DIR = REPO / "windows/tools/modding/designs"

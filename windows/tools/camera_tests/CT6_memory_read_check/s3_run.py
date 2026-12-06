@@ -105,12 +105,12 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
-    "d43": ("libJit_s3_d43.so", "0d13c9cb2f1a9a1062be98b4ce78dbd6320a2745d5c5973992ef1adb13df7bf8", "check desqueeze_af_s3_v1 (95 sites, 6 guards, read-only; offline-emulated only)"),
-    "d44": ("libJit_s3_d44.so", "9682612526451a3c409000edea407031408d972fc1fb2695818c9ea9df741568", "apply desqueeze_af_s3_v1 (95 sites: De-Squeeze AF & tracking box fix)"),
-    "d45": ("libJit_s3_d45.so", "652caad9960ba8820c2be4cc1b2659155ac6159fa663d3be90f9b3d2b6b05d8e", "put back desqueeze_af_s3_v1 (95 sites back to stock)"),
-    "d46": ("libJit_s3_d46.so", "ef3a4b02bf9419bad9a48bd8041c65c2c17bbe92a094c0a5879b0a5d8b516862", "check anamorphic_17x_s3_v1 (65 sites, 8 guards, read-only; offline-emulated only)"),
-    "d47": ("libJit_s3_d47.so", "afd229c0db696025c7c93a6696e8f57414a758a7a1abc3e00a02b49faf420a1b", "apply anamorphic_17x_s3_v1 (65 sites: add 1.7x ratio alongside stock 1.3/1.5/1.8/2.0x)"),
-    "d48": ("libJit_s3_d48.so", "a56249d777117636fad1b5f123bc6d25d0b66815187ff068664e9e2a34290b87", "put back anamorphic_17x_s3_v1 (65 sites back to stock)"),
+    "d43": ("libJit_s3_d43.so", "fdc37833a8841add8194b508d883d8f768392348cb7e9242a3d07b8374fdd06a", "check desqueeze_af_s3_v1 (95 sites, 6 guards, read-only; offline-emulated only)"),
+    "d44": ("libJit_s3_d44.so", "b2fb13038ac01f65ab6e0cd19276b04856bf949f9947500a1fcfde0d17adbd70", "apply desqueeze_af_s3_v1 (95 sites: De-Squeeze AF & tracking box fix)"),
+    "d45": ("libJit_s3_d45.so", "ec74df1f273998676d178f198470eddbbae40609bdfcd0cbc0e67c340aec4449", "put back desqueeze_af_s3_v1 (95 sites back to stock)"),
+    "d46": ("libJit_s3_d46.so", "20c7027718f8cf06bef7115fae2b1ecaf0003f240101ea5402e37cd54826ba3d", "check anamorphic_17x_s3_v1 (65 sites, 8 guards, read-only; offline-emulated only)"),
+    "d47": ("libJit_s3_d47.so", "6e62ba3da9e2473897b20956ebe28835a1d714ccbff7c15918b3ce3c77863324", "apply anamorphic_17x_s3_v1 (65 sites: add 1.7x ratio alongside stock 1.3/1.5/1.8/2.0x)"),
+    "d48": ("libJit_s3_d48.so", "3f1795e90b526a9a91e898696d6481067b804cb359e89def8244c7a0fd309479", "put back anamorphic_17x_s3_v1 (65 sites back to stock)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}

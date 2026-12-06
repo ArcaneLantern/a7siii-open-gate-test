@@ -12,8 +12,8 @@
  "persistent_writes": false,
  "ordered": true,
  "cave_range": [
-  "0xae3220",
-  "0xae3318"
+  "0xae3420",
+  "0xae3518"
  ],
  "summary": {
   "sites": 65,
@@ -22,387 +22,387 @@
  },
  "sites": [
   {
-   "ram_address": "0xae3220",
+   "ram_address": "0xae3420",
    "old": "00000000",
    "new": "042805d0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3220"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3420"
   },
   {
-   "ram_address": "0xae3224",
+   "ram_address": "0xae3424",
    "old": "00000000",
    "new": "032800d8",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3224"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3424"
   },
   {
-   "ram_address": "0xae3228",
+   "ram_address": "0xae3428",
    "old": "00000000",
    "new": "704700b0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3228"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3428"
   },
   {
-   "ram_address": "0xae322c",
+   "ram_address": "0xae342c",
    "old": "00000000",
-   "new": "01f7459e",
-   "note": "anamorphic_17x_s3_v1 @ 0xae322c"
+   "new": "01f7459d",
+   "note": "anamorphic_17x_s3_v1 @ 0xae342c"
   },
   {
-   "ram_address": "0xae3230",
+   "ram_address": "0xae3430",
    "old": "00000000",
    "new": "022e09d0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3230"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3430"
   },
   {
-   "ram_address": "0xae3234",
+   "ram_address": "0xae3434",
    "old": "00000000",
    "new": "052e01d0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3234"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3434"
   },
   {
-   "ram_address": "0xae3238",
+   "ram_address": "0xae3438",
    "old": "00000000",
-   "new": "01f73f9e",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3238"
+   "new": "01f73f9d",
+   "note": "anamorphic_17x_s3_v1 @ 0xae3438"
   },
   {
-   "ram_address": "0xae323c",
+   "ram_address": "0xae343c",
    "old": "00000000",
    "new": "4ff05a0a",
-   "note": "anamorphic_17x_s3_v1 @ 0xae323c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae343c"
   },
   {
-   "ram_address": "0xae3240",
+   "ram_address": "0xae3440",
    "old": "00000000",
    "new": "40f22115",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3240"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3440"
   },
   {
-   "ram_address": "0xae3244",
+   "ram_address": "0xae3444",
    "old": "00000000",
-   "new": "01f74f9e",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3244"
+   "new": "01f74f9d",
+   "note": "anamorphic_17x_s3_v1 @ 0xae3444"
   },
   {
-   "ram_address": "0xae3248",
+   "ram_address": "0xae3448",
    "old": "00000000",
    "new": "00f03df8",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3248"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3448"
   },
   {
-   "ram_address": "0xae324c",
+   "ram_address": "0xae344c",
    "old": "00000000",
    "new": "20b94ff0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae324c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae344c"
   },
   {
-   "ram_address": "0xae3250",
+   "ram_address": "0xae3450",
    "old": "00000000",
    "new": "2d0a8825",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3250"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3450"
   },
   {
-   "ram_address": "0xae3254",
+   "ram_address": "0xae3454",
    "old": "00000000",
-   "new": "01f7479e",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3254"
+   "new": "01f7479d",
+   "note": "anamorphic_17x_s3_v1 @ 0xae3454"
   },
   {
-   "ram_address": "0xae3258",
+   "ram_address": "0xae3458",
    "old": "00000000",
    "new": "4ff0140a",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3258"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3458"
   },
   {
-   "ram_address": "0xae325c",
+   "ram_address": "0xae345c",
    "old": "00000000",
    "new": "332501f7",
-   "note": "anamorphic_17x_s3_v1 @ 0xae325c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae345c"
   },
   {
-   "ram_address": "0xae3260",
+   "ram_address": "0xae3460",
    "old": "00000000",
-   "new": "429e00b5",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3260"
+   "new": "429d00b5",
+   "note": "anamorphic_17x_s3_v1 @ 0xae3460"
   },
   {
-   "ram_address": "0xae3264",
+   "ram_address": "0xae3464",
    "old": "00000000",
    "new": "30468847",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3264"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3464"
   },
   {
-   "ram_address": "0xae3268",
+   "ram_address": "0xae3468",
    "old": "00000000",
    "new": "0278052a",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3268"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3468"
   },
   {
-   "ram_address": "0xae326c",
+   "ram_address": "0xae346c",
    "old": "00000000",
    "new": "00d000bd",
-   "note": "anamorphic_17x_s3_v1 @ 0xae326c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae346c"
   },
   {
-   "ram_address": "0xae3270",
+   "ram_address": "0xae3470",
    "old": "00000000",
    "new": "01b03068",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3270"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3470"
   },
   {
-   "ram_address": "0xae3274",
+   "ram_address": "0xae3474",
    "old": "00000000",
    "new": "d0f89014",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3274"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3474"
   },
   {
-   "ram_address": "0xae3278",
+   "ram_address": "0xae3478",
    "old": "00000000",
    "new": "30468847",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3278"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3478"
   },
   {
-   "ram_address": "0xae327c",
+   "ram_address": "0xae347c",
    "old": "00000000",
    "new": "16281dd0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae327c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae347c"
   },
   {
-   "ram_address": "0xae3280",
+   "ram_address": "0xae3480",
    "old": "00000000",
    "new": "072805d8",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3280"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3480"
   },
   {
-   "ram_address": "0xae3284",
+   "ram_address": "0xae3484",
    "old": "00000000",
    "new": "01280ed0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3284"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3484"
   },
   {
-   "ram_address": "0xae3288",
+   "ram_address": "0xae3488",
    "old": "00000000",
    "new": "062817d2",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3288"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3488"
   },
   {
-   "ram_address": "0xae328c",
+   "ram_address": "0xae348c",
    "old": "00000000",
    "new": "032808d3",
-   "note": "anamorphic_17x_s3_v1 @ 0xae328c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae348c"
   },
   {
-   "ram_address": "0xae3290",
+   "ram_address": "0xae3490",
    "old": "00000000",
    "new": "3068d0f8",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3290"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3490"
   },
   {
-   "ram_address": "0xae3294",
+   "ram_address": "0xae3494",
    "old": "00000000",
    "new": "50143046",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3294"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3494"
   },
   {
-   "ram_address": "0xae3298",
+   "ram_address": "0xae3498",
    "old": "00000000",
    "new": "88470528",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3298"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3498"
   },
   {
-   "ram_address": "0xae329c",
+   "ram_address": "0xae349c",
    "old": "00000000",
    "new": "0ed00228",
-   "note": "anamorphic_17x_s3_v1 @ 0xae329c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae349c"
   },
   {
-   "ram_address": "0xae32a0",
+   "ram_address": "0xae34a0",
    "old": "00000000",
    "new": "01d002f7",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32a0"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34a0"
   },
   {
-   "ram_address": "0xae32a4",
+   "ram_address": "0xae34a4",
    "old": "00000000",
-   "new": "009900f0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32a4"
+   "new": "009800f0",
+   "note": "anamorphic_17x_s3_v1 @ 0xae34a4"
   },
   {
-   "ram_address": "0xae32a8",
+   "ram_address": "0xae34a8",
    "old": "00000000",
    "new": "1bf818b9",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32a8"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34a8"
   },
   {
-   "ram_address": "0xae32ac",
+   "ram_address": "0xae34ac",
    "old": "00000000",
    "new": "2d258824",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32ac"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34ac"
   },
   {
-   "ram_address": "0xae32b0",
+   "ram_address": "0xae34b0",
    "old": "00000000",
-   "new": "02f7c998",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32b0"
+   "new": "01f7c99f",
+   "note": "anamorphic_17x_s3_v1 @ 0xae34b0"
   },
   {
-   "ram_address": "0xae32b4",
+   "ram_address": "0xae34b4",
    "old": "00000000",
    "new": "14253324",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32b4"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34b4"
   },
   {
-   "ram_address": "0xae32b8",
+   "ram_address": "0xae34b8",
    "old": "00000000",
-   "new": "02f7c598",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32b8"
+   "new": "01f7c59f",
+   "note": "anamorphic_17x_s3_v1 @ 0xae34b8"
   },
   {
-   "ram_address": "0xae32bc",
+   "ram_address": "0xae34bc",
    "old": "00000000",
    "new": "5a2540f2",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32bc"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34bc"
   },
   {
-   "ram_address": "0xae32c0",
+   "ram_address": "0xae34c0",
    "old": "00000000",
-   "new": "211402f7",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32c0"
+   "new": "211401f7",
+   "note": "anamorphic_17x_s3_v1 @ 0xae34c0"
   },
   {
-   "ram_address": "0xae32c4",
+   "ram_address": "0xae34c4",
    "old": "00000000",
-   "new": "c09800b5",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32c4"
+   "new": "c09f00b5",
+   "note": "anamorphic_17x_s3_v1 @ 0xae34c4"
   },
   {
-   "ram_address": "0xae32c8",
+   "ram_address": "0xae34c8",
    "old": "00000000",
    "new": "44f69a70",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32c8"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34c8"
   },
   {
-   "ram_address": "0xae32cc",
+   "ram_address": "0xae34cc",
    "old": "00000000",
    "new": "c0f21e00",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32cc"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34cc"
   },
   {
-   "ram_address": "0xae32d0",
+   "ram_address": "0xae34d0",
    "old": "00000000",
    "new": "00780228",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32d0"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34d0"
   },
   {
-   "ram_address": "0xae32d4",
+   "ram_address": "0xae34d4",
    "old": "00000000",
    "new": "02d000f0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32d4"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34d4"
   },
   {
-   "ram_address": "0xae32d8",
+   "ram_address": "0xae34d8",
    "old": "00000000",
    "new": "0ff800bd",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32d8"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34d8"
   },
   {
-   "ram_address": "0xae32dc",
+   "ram_address": "0xae34dc",
    "old": "00000000",
    "new": "012000bd",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32dc"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34dc"
   },
   {
-   "ram_address": "0xae32e0",
+   "ram_address": "0xae34e0",
    "old": "00000000",
    "new": "00b544f6",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32e0"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34e0"
   },
   {
-   "ram_address": "0xae32e4",
+   "ram_address": "0xae34e4",
    "old": "00000000",
    "new": "e270c0f2",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32e4"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34e4"
   },
   {
-   "ram_address": "0xae32e8",
+   "ram_address": "0xae34e8",
    "old": "00000000",
    "new": "1e000078",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32e8"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34e8"
   },
   {
-   "ram_address": "0xae32ec",
+   "ram_address": "0xae34ec",
    "old": "00000000",
    "new": "10b900f0",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32ec"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34ec"
   },
   {
-   "ram_address": "0xae32f0",
+   "ram_address": "0xae34f0",
    "old": "00000000",
    "new": "03f800bd",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32f0"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34f0"
   },
   {
-   "ram_address": "0xae32f4",
+   "ram_address": "0xae34f4",
    "old": "00000000",
    "new": "012000bd",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32f4"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34f4"
   },
   {
-   "ram_address": "0xae32f8",
+   "ram_address": "0xae34f8",
    "old": "00000000",
    "new": "44f6a830",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32f8"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34f8"
   },
   {
-   "ram_address": "0xae32fc",
+   "ram_address": "0xae34fc",
    "old": "00000000",
    "new": "c0f22a10",
-   "note": "anamorphic_17x_s3_v1 @ 0xae32fc"
+   "note": "anamorphic_17x_s3_v1 @ 0xae34fc"
   },
   {
-   "ram_address": "0xae3300",
+   "ram_address": "0xae3500",
    "old": "00000000",
    "new": "0088c0f3",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3300"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3500"
   },
   {
-   "ram_address": "0xae3304",
+   "ram_address": "0xae3504",
    "old": "00000000",
    "new": "0c00b0f5",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3304"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3504"
   },
   {
-   "ram_address": "0xae3308",
+   "ram_address": "0xae3508",
    "old": "00000000",
    "new": "0c6f18bf",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3308"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3508"
   },
   {
-   "ram_address": "0xae330c",
+   "ram_address": "0xae350c",
    "old": "00000000",
    "new": "b0f5026f",
-   "note": "anamorphic_17x_s3_v1 @ 0xae330c"
+   "note": "anamorphic_17x_s3_v1 @ 0xae350c"
   },
   {
-   "ram_address": "0xae3310",
+   "ram_address": "0xae3510",
    "old": "00000000",
    "new": "0cbf0120",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3310"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3510"
   },
   {
-   "ram_address": "0xae3314",
+   "ram_address": "0xae3514",
    "old": "00000000",
    "new": "00207047",
-   "note": "anamorphic_17x_s3_v1 @ 0xae3314"
+   "note": "anamorphic_17x_s3_v1 @ 0xae3514"
   },
   {
    "ram_address": "0x1e4e74",
    "old": "032820d8",
-   "new": "fef0d4d9",
+   "new": "fef0d4da",
    "note": "anamorphic_17x_s3_v1 @ 0x1e4e74"
   },
   {
    "ram_address": "0x1e5378",
    "old": "30468847",
-   "new": "fdf073df",
+   "new": "fef073d8",
    "note": "anamorphic_17x_s3_v1 @ 0x1e5378"
   },
   {
@@ -414,12 +414,12 @@
  ],
  "guards": [
   {
-   "ram_address": "0xae3210",
+   "ram_address": "0xae3410",
    "bytes": "00000000000000000000000000000000",
    "note": "zero padding before X cave"
   },
   {
-   "ram_address": "0xae3318",
+   "ram_address": "0xae3518",
    "bytes": "00000000000000000000000000000000",
    "note": "zero padding after X cave"
   },

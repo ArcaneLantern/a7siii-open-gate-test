@@ -42,6 +42,7 @@ try:
         Uc,
         UC_ARCH_ARM,
         UC_ARCH_ARM64,
+        UC_ERR_FETCH_PROT,
         UC_ERR_WRITE_PROT,
         UC_HOOK_CODE,
         UC_HOOK_INTR,
@@ -255,7 +256,7 @@ def _setup_arm32(ram_bytes):
     for r_lo, r_hi, prot in (
         (fw_start, 0xAE4000, UC_PROT_ALL),
         (0xAE4000, 0xEF8000, UC_PROT_READ),
-        (0xEF8000, fw_end, UC_PROT_ALL),
+        (0xEF8000, fw_end, UC_PROT_READ | UC_PROT_WRITE),
     ):
         a, b = max(r_lo, fw_start), min(r_hi, fw_end)
         if b > a:
@@ -294,9 +295,19 @@ class DesqueezeOsdS3Tests(unittest.TestCase):
         af_addrs = {int(s["ram_address"], 16) for s in d_af["sites"]}
         x_addrs = {int(s["ram_address"], 16) for s in d_17x["sites"]}
         self.assertFalse(af_addrs & x_addrs)
-        # Disjoint from hdmi32_pro_s3_v1 cave (0xae2f60..0xae3068), lcdratio32_s3_v1 (0x1e4f98), ddxbase_s3_v1, ogsq_s3_v5
+        af_c0, af_c1 = (int(x, 16) for x in d_af["cave_range"])
+        x_c0, x_c1 = (int(x, 16) for x in d_17x["cave_range"])
+        self.assertGreaterEqual(af_c0, 0x00AE31A0)
+        self.assertLessEqual(af_c1, 0x00AE3400)
+        self.assertEqual(int(d_af["guards"][0]["ram_address"], 16), 0x00AE3190)
+        self.assertGreaterEqual(x_c0, 0x00AE3420)
+        self.assertLessEqual(x_c1, 0x00AE3680)
+        self.assertEqual(int(d_17x["guards"][0]["ram_address"], 16), 0x00AE3410)
+        self.assertLess(x_c1, 0x00AE3D00)
+        self.assertLess(x_c1, 0x00AE4000)
+        # Disjoint from hdmi32_pro_s3_v1 cave (0xae2f70..0xae3180), lcdratio32_s3_v1 (0x1e4f98), hfr-fallback (0xae3d00..0xae3e10), ddxbase_s3_v1, ogsq_s3_v5
         for a in af_addrs | x_addrs:
-            self.assertFalse(0x00AE2F60 <= a < 0x00AE3070, hex(a))
+            self.assertFalse(0x00AE2F70 <= a < 0x00AE3180, hex(a))
         for other in ("ddxbase_s3_cave_v1.json", "ddxbase_s3_commit_v1.json", "ogsq_s3_v5.json"):
             p = DES / other
             if p.is_file():
@@ -470,6 +481,13 @@ class DesqueezeOsdS3Tests(unittest.TestCase):
         _run_elf(HS3 / s3_run.WRITE_STEPS["d44"][0], ram)
         _run_elf(HS3 / s3_run.WRITE_STEPS["d47"][0], ram)
         patched = bytes(ram)
+
+        # Verify XN=1 enforcement on .rodata (>= 0xae4000) catches any non-.text cave placement
+        for xn_target in (0x00AE4000, 0x00B79420, 0x00B796A0):
+            mu_xn = _setup_arm32(patched)
+            with self.assertRaises(UcError) as ctx:
+                mu_xn.emu_start(xn_target | 1, 0x3000F000, count=10)
+            self.assertEqual(ctx.exception.errno, UC_ERR_FETCH_PROT)
 
         # 1. cpActAfWindow hook @ 0x12853c (r0=panel, r1=aspect_enum-1; d8=src_h, d9=h, d10=y1, d0=640.0, d1=w/src_w, d2=x_640)
         def call_af(panel_idx, aspect_enum, x_640, y1, w, h, src_w=1920.0, src_h=1080.0):
