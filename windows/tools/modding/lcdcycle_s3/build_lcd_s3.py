@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Design lcdfill_s3_v1: the A7 IV's lcdfill_v2 (rear screen at 3:2 in the open-gate movie state, with the focus frames; F791, F966,
 F969) ported to the A7S III 5.01 coprocessor image.
 

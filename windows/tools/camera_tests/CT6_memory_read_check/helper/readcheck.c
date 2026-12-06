@@ -106,8 +106,8 @@
 #ifndef LEVEL
 #define LEVEL 1
 #endif
-#if LEVEL < 1 || LEVEL > 39 || LEVEL == 11
-#error "LEVEL must be 1 to 10, or 12 to 39"
+#if LEVEL < 1 || LEVEL > 38 || LEVEL == 11
+#error "LEVEL must be 1 to 10, or 12 to 38"
 #endif
 #if LEVEL >= 3 && defined(HOST_TEST)
 #error "levels 3 to 8 have no PC build: they call three functions of the camera's libsencore.so (see emu_built.py)"
@@ -202,7 +202,7 @@ static i64 sys_write(int fd, const void *b, u64 n) { return sc(NR_write, fd, (i6
 static i64 sys_close(int fd) { return sc(NR_close, fd, 0, 0, 0, 0, 0); }
 static i64 sys_getdents64(int fd, void *b, u64 n) { return sc(NR_getdents64, fd, (i64)b, (i64)n, 0, 0, 0); }
 static i64 sys_geteuid(void) { return sc(NR_geteuid, 0, 0, 0, 0, 0, 0); }
-#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39  /* a level 1 build contains no mapping call at all */
+#if LEVEL == 2 || LEVEL == 3 || (LEVEL >= 7 && LEVEL <= 12) || LEVEL == 15 || LEVEL == 18 || (LEVEL >= 21 && LEVEL <= 28) || LEVEL == 31 || LEVEL == 32 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35  /* a level 1 build contains no mapping call at all */
 static i64 sys_mmap_ro(int fd, u64 len, u64 off)
 {
     i64 r = sc(NR_mmap, 0, (i64)len, 1 /* PROT_READ */, 1 /* MAP_SHARED */, fd, (i64)off);
@@ -789,6 +789,13 @@ static void level5(void)
         const struct cp_site *s = site_at(i);
         say_site("site", s);
         if (site_read(s)) { puts_("!! read failed; nothing is written\n"); goto out; }
+#ifdef SITE_GUARDS                         /* the A9 III kit 0.4 (helper_a9m3/gen_a9m3_write.py): a site whose stock and new bytes are the same array
+                                              is a guard, another sensor step's site that this step does not write: it must hold its stock bytes */
+        if (s->stock == s->changed) {
+            if (site_holds(s, s->stock)) { puts_("guard: stock, as it must be\n"); continue; }
+            puts_("!! guard: holds another sensor step's bytes; nothing is written\n"); goto out;
+        }
+#endif
         if (site_holds(s, FROM(s))) { puts_("as expected\n"); todo++; }
         else if (site_holds(s, TO(s))) puts_("already holds the target bytes\n");
         else { puts_("!! holds neither the stock nor the new bytes; nothing is written\n"); goto out; }
@@ -1190,7 +1197,7 @@ static void level12(void)
 
 /* ------------------------------------------------------------------ level 15: the movie output state, read-only */
 
-#if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39
+#if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35
 /* Level 21 is this same code with its own table of ranges: the raw ports' state (the RDC objects of the device group), read-only.
    The three imports, all from libsencore.so (finding F512). The transfer is used with direction 0 only: coprocessor to buffer. */
 extern u64 cam_dmm_alloc(u32 size, u32 *handle) __asm__("_Z9dmm_allocjPj");
@@ -1289,26 +1296,6 @@ static const struct l15_range out_fixed[] = {
     { 0x0155c000U, 0x3000U, "misc_d" },
     { 0x01562000U, 0x1000U, "misc_e" },
     { 0x01927000U, 0x2000U, "misc_f" },
-    { 0x011d0000U, 0x2000U, "context" },
-};
-#elif LEVEL == 39
-#define L15_N "39"
-#define L15_HEAD "== level 39: the MBL noise-reduction state, read-only\n"
-/* cpapp-b.bin 6.02 (finding F1214, request 90; build/mbl_state.py has the same table): the second movie noise-reduction stage MBL keeps no
-   copy of its registers, so this level copies what job 0x332838 fills them from: the CCNR tables 0x12b6190 to 0x12b7bf8, the COMMON / YKNR /
-   box / KKNR / CP tables 0x149d318 to 0x14a1180 (the on/off byte of each box 0x149d480), the picture calculation's debug flags (flag 0x1e
-   makes the job copy its block to 0x1a4dc58 and its inputs to 0x1a4f318), those debug copies, KKNR's face slots 0x1a53e58, the movie
-   settings block 0x11cf8b8, the word 0x14e84bc, the camera context 0x11de450 and the camera core's context. Nothing is found through a
-   pointer. */
-static const struct l15_range out_fixed[] = {
-    { 0x012b6000U, 0x2000U, "ccnr_tables" },
-    { 0x0149d000U, 0x5000U, "mbl_tables" },
-    { 0x01296000U, 0x1000U, "debug_flags" },
-    { 0x01a4d000U, 0x3000U, "mbl_debug" },
-    { 0x01a53000U, 0x1000U, "face_slots" },
-    { 0x011cf000U, 0x1000U, "seq_settings" },
-    { 0x014e8000U, 0x1000U, "mbl_misc" },
-    { 0x011de000U, 0x1000U, "camera_ctx" },
     { 0x011d0000U, 0x2000U, "context" },
 };
 #else
@@ -1674,7 +1661,11 @@ __attribute__((noinline)) static int word_write(const struct ram_word *s, const 
     u64 base = s->address & ~63UL;
     if (!cp_read(base, 64)) return 1;                               /* the other 60 bytes of the line go back as they are now */
     u8 *at = l16_buf + (s->address - base);
+#ifdef WORDS_MASK
+    for (u32 i = 0; i < 4; i++) if (s->mask[i]) at[i] = bytes[i];
+#else
     for (u32 i = 0; i < 4; i++) at[i] = bytes[i];
+#endif
     return sen_dma_transfer(1, l16_phys, base, 64) != 0;
 }
 /* What a site holds: 0 its FROM bytes, 1 its TO bytes, 2 something else, 3 the read failed. */
@@ -1683,7 +1674,11 @@ static int word_state(const struct ram_word *s)
     const u8 *p = cp_read(s->address, 4);
     if (!p) return 3;
     int from = 1, to = 1;
+#ifdef WORDS_MASK
+    for (u32 i = 0; i < 4; i++) if (s->mask[i]) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
+#else
     for (u32 i = 0; i < 4; i++) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
+#endif
     return to ? 1 : from ? 0 : 2;
 }
 static void say_word(const char *what, const struct ram_word *s) { put32(what, s->address); puts_(": "); }
@@ -3528,7 +3523,11 @@ __attribute__((noinline)) static int pb_block_ok(u64 b)
 }
 
 /* A pointer entry: its line, and PB_STOCK (load base + its stock target), PB_TARGET (a block of ours + its offset), PB_OTHER or PB_UNREAD. */
+#ifdef PB_PTR_VOLATILE            /* a design with one pointer entry: its header makes the table volatile so the compiler keeps it (check_built finds it) */
+static int pb_ptr_state(const volatile struct pb_ptr *p)
+#else
 static int pb_ptr_state(const struct pb_ptr *p)
+#endif
 {
     u64 v = 0;
     puts_("  ptr "); pb_x(p->va); puts_(" ");
@@ -3636,6 +3635,12 @@ static void pb_run(void)
             if (pb_rd(pb_block_at + 16, &dp, 8) && pb_rd(dp, dw, 24)) {
                 puts_(", data "); pb_x(dp); puts_(": staged "); putnum(dw[0]); puts_(" gets "); putnum(dw[1]);
                 puts_(" commits "); putnum(dw[2]); puts_(" last "); putnum(dw[3]); puts_(" label "); putnum(dw[4]); puts_(" id "); pb_x(dw[5]);
+#ifdef PB_DATA_WORDS                    /* a read-only variant that prints the block's whole data page words (a design's own diagnostics) */
+                {
+                    u32 dwx[PB_DATA_WORDS];
+                    if (pb_rd(dp, dwx, sizeof dwx)) { puts_("\ndata words:"); for (u64 i = 0; i < PB_DATA_WORDS; i++) { puts_(" "); pb_x(dwx[i]); } }
+                }
+#endif
             }
             puts_("\n");
         } else puts_("no block in place\n");
@@ -3730,6 +3735,9 @@ static void pb_level(void)
 {
     u64 f; char perms[8];
     puts_("== level " RC_STR(LEVEL) ": " PB_VERB " the sites of " PB_DESIGN " in " PB_LIB "\n");
+#ifdef PB_BUILD                              /* the design's build id (2026-12-05, big6_v1 on): the runner checks it is the design's */
+    puts_("build " PB_BUILD "\n");
+#endif
     if (!pb_maps(1, 0, 0, &pb_lo, &pb_hi, &f, perms)) { puts_("!! " PB_LIB " is not in this process's list of mappings; nothing is written\n"); return; }
     puts_(PB_LIB " mapped at "); pb_x(pb_lo); puts_("-"); pb_x(pb_hi); puts_(" "); puts_(perms); puts_("\n");
     pb_pm = sys_open(TEST_ROOT "/proc/self/mem", LEVEL == 36 ? F_RDONLY : 2, 0);
@@ -3776,7 +3784,7 @@ static void run(void)
 #if LEVEL == 13 || LEVEL == 14
     level13();
 #endif
-#if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35 || LEVEL == 39
+#if LEVEL == 15 || LEVEL == 21 || LEVEL == 28 || LEVEL == 33 || LEVEL == 34 || LEVEL == 35
     level15();
 #endif
 #if LEVEL == 16 || LEVEL == 17

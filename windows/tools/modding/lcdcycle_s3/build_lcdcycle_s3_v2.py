@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Design lcdcycle_s3_v2: the C3 preview cycle for the A7S III 5.01, corrected for this camera's 4:3 rear panel.
 
 lcdcycle_s3_v1 ran on an A7S III on 2026-11-22 (modding/A7S3_PORT.md section 27): the hook, the routine, the transfers and the layout

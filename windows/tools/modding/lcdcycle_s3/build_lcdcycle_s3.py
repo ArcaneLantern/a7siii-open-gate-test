@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Design lcdcycle_s3_v1: the A7 IV's lcdcycle_v6 (C3 steps the rear-screen preview 3:2 -> 2:1 -> 2.4:1 -> 3:2 in movie mode and keeps
 the focus frames; works on that camera, F858, F969) ported to the A7S III 5.01 (appFw.so on the main processor, words in cpapp-b.bin).
 

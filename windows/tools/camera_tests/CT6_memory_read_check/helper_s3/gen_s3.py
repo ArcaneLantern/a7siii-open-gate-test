@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Write s3_expected.h for s3read.c from the A7S III 5.01 files and the three port designs.
 
   work/venv/Scripts/python.exe -I -B gen_s3.py

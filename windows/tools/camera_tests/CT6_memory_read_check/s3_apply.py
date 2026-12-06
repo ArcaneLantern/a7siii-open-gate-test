@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """A7S III (ILCE-7SM3) firmware 5.01: apply, or put back, the open-gate state in the camera's MEMORY.
 
   python s3_apply.py apply    [--no-screen] [--no-meta] [--dry-run]
@@ -7,7 +9,8 @@
   python s3_apply.py putback4224 [--no-screen] [--rate300] [--dry-run]
   python s3_apply.py realrows | realrows-putback [--no-screen] [--no-meta] [--dry-run]  its first half alone, into the proven 3840x2560 file
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
-  every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af (below)
+  python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
+  every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session (one_session.py, the engine the A7 IV
 kit uses; it generalises a contributor's fx2_batch.py, which ran on an FX2): one wait for the camera as a USB drive, then each pinned
@@ -58,6 +61,16 @@ units each need a width that is a multiple of 32).
 The three states share sites: put one back (or pull the battery for 10 seconds) before applying another. A step of one state on a
 camera holding another writes nothing and says so.
 
+BIG 6 HOME SCREEN (kit 1.0, big6_s3_v1; port of the A7 IV's big6_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup >
+Custom Key (movie), a key other than C3 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance,
+iris, picture look); the same key, or the dial on stills, leaves it. Three bytes of appFw.so's custom-key table (G37; G38 puts them back).
+  Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in
+  full). The A7S III's Home opener is the A7 IV's code byte for byte.
+  --big6           one more step at the very end of an apply (after everything else); with a put back, its put back first.
+  --big6-only      the Big 6 step alone (the form big6), standalone or on top of an open-gate state; other open-gate choices are left out.
+  --big6-putback   its put back alone (the form big6-putback). Set the key back to another function first.
+  On this camera the power switch removes the patch, as it does the open-gate steps: after switching off, apply it again.
+
 Rules it keeps:
 - An apply writes nothing unless the read-only check of this kit (s3read_v9) says VERDICT READY: the check in the same USB connection
   (default), or with --replug the newest saved check.
@@ -82,6 +95,11 @@ import ct1_common as c  # noqa: E402
 import s3_run  # noqa: E402
 
 FIRMWARE = s3_run.FIRMWARE
+KIT_NAME = "A7S III open gate test kit"
+KIT_VERSION = "1.0"                              # shown by every launcher; the app's versionName goes with it
+KIT_BUILD = "0a87f0ef7f662a9f6288584e93f0d6e8"   # this kit's build id (also in ct1_common.py: every session manifest records it)
+CREDIT = ["%s %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+          "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
 STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen": ("S16", "C19"), "screen-putback": ("C20", "S17"),
          # the 4224x2816 state (memory first, as the FX6 kit) and its first half alone into the 3840x2560 file
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
@@ -90,11 +108,32 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
-         "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17")}
+         "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
+         # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
+         "big6": ("G37",), "big6-putback": ("G38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
+BIG6_STATES = ("big6", "big6-putback")
+BIG6_STATUS = ["Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.",
+               "The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."]
+BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
+              "In movie, that key opens Sony's Big 6 Home Screen: frame rate, shutter, ISO, white balance, iris and the picture look.",
+              "The same key, or the dial on stills, leaves it. Sony shows a caution where it is not allowed (stills, Direct Rec).",
+              "Three bytes of the camera's custom-key table in main-processor memory; independent of every other step.",
+              "On this camera the power switch removes the patch: after switching off and on, apply it again (a key left on HOME does nothing until then)."]
+
+
+def big6_argv(argv):
+    """--big6-only / --big6-putback (the A7 IV kit's options, and the desktop window's actions): the form big6 / big6-putback alone. Open-gate
+    choices the window adds (a form, its boxes) are left out; --dry-run, --selftest and --replug are kept."""
+    only, back = "--big6-only" in argv, "--big6-putback" in argv
+    if not (only or back):
+        return argv
+    if only and back:
+        raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    return ["big6-putback" if back else "big6"] + [t for t in argv if t in ("--dry-run", "--selftest", "--replug")]
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -298,8 +337,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] != "B15" else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
+    does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
+    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -346,7 +386,8 @@ def one_session_apply(what, plan, applying, new_state):
     with simulated_check():
         libs = osn.libraries(list(plan), ad)
         res = osn.run_live(list(plan), libs, ad, FIRMWARE, first_clear=last_result_sha(),
-                           record={"model": s3_run.MODEL, "form": what, "pc": {"platform": platform.platform(), "python": sys.version.split()[0]}})
+                           record={"model": s3_run.MODEL, "form": what, "kit": "%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+                                   "pc": {"platform": platform.platform(), "python": sys.version.split()[0]}})
     rec = res.get("one_session") or {}
     say()
     for n, e in enumerate(rec.get("steps", []), 1):
@@ -376,6 +417,9 @@ def one_session_apply(what, plan, applying, new_state):
 
 
 def main():
+    for line in CREDIT:                                                     # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
+        say(line)
+    say()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -397,7 +441,12 @@ def main():
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--animal-eye-af", action="store_true", help="enable Animal Eye AF in video (A16/A17 cpapp-b.bin + A19/A20 appFw.so; emulated, not run on a camera yet; dial on stills)")
     ap.add_argument("--ddxbase", action="store_true", help="with an open-gate apply/putback: include ddxbase_s3_v1 open-gate dead/hot-pixel fix (B15/E16/B16 apply, B17/E17 putback; offline-emulated only, NOT yet run on a physical A7S III)")
-    a = ap.parse_args()
+    ap.add_argument("--big6", action="store_true", help="one more step at the very end of an apply: Sony's HOME function on the movie custom keys "
+                                                        "(MENU > Setup > Custom Key, movie), which opens the Big 6 Home Screen (G37, big6_s3_v1; built and "
+                                                        "emulated, NOT RUN ON AN A7S III yet); with a put back, its put back (G38) first")
+    ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
+    ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
+    a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -415,6 +464,8 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if a.big6 and a.what == "ddxbase-check":
+        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
     if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
@@ -424,7 +475,7 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
@@ -435,6 +486,8 @@ def main():
     if a.animal_eye_af and a.what not in ANIMAL_EYE_STATES:
         extra_ae = STEPS["animal-eye-af"] if applying else STEPS["animal-eye-af-putback"]
         steps = steps + extra_ae if applying else extra_ae + steps
+    if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
+        steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
     new_state = a.what in ("apply4224", "realrows")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]
@@ -451,7 +504,7 @@ def main():
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
-    if applying and a.replug and (chk is None or not chk[1]):
+    if applying and a.replug and a.what != "big6" and (chk is None or not chk[1]):
         raise SystemExit("The newest saved read-only check %s. Run the check first and get VERDICT READY (or leave out --replug: the check then "
                          "runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
@@ -474,7 +527,14 @@ def main():
     elif a.what == "realrows":
         say("THIS TEST HAS NOT RUN ON AN A7S III YET (the FX3's own realrows recorded and played on an NTSC FX3). Only its first step (H5) is new:")
         say("  the output size and the encoder side are the default state's.")
-    if a.what == "nr-off":
+    if a.what in BIG6_STATES:
+        say("BIG 6 HOME SCREEN (big6_s3_v1, %s): %s" % ("G38, put back" if a.what == "big6-putback" else "G37", BIG6_STATUS[0]))
+        say("  " + BIG6_STATUS[1])
+        for line in ([] if a.what == "big6-putback" else BIG6_NOTES):
+            say("  - " + line)
+        if a.what == "big6-putback":
+            say("  - Before putting back, set the key back to another function: a key left on HOME does nothing afterwards.")
+    elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
@@ -489,6 +549,9 @@ def main():
         say("It has to follow an apply of this kit.")
     if a.animal_eye_af and a.what != "animal-eye-af":
         say("Animal Eye AF in video (%s) HAS NOT RUN ON A PHYSICAL CAMERA YET (emulated in Unicorn)." % ", ".join(k for k in steps if k.startswith("A")))
+    if a.big6 and a.what not in BIG6_STATES:
+        say("Big 6 Home Screen (%s, big6_s3_v1): %s" % ("G37, the last step" if applying else "G38, put back first", BIG6_STATUS[0]))
+        say("  " + BIG6_STATUS[1])
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. A warm power switch (without pulling the battery) can leave")
     say("the encoder side applied while coprocessor sites reset to stock (Issue #3): so pull the battery for 10 seconds before starting, and")
     say("KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -498,6 +561,8 @@ def main():
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
     elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES:
         say("Before you go on: dial on stills and a charged battery.")
+    elif a.what in BIG6_STATES:
+        say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
     else:
         say("Before you go on: a charged battery." + (" Keep the dial on stills." if a.animal_eye_af else "") + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
@@ -531,6 +596,13 @@ def main():
     if any(k[0] in "VYUZ" for k in steps):
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
+    if "G37" in steps:
+        say("Big 6 Home Screen applied (G37, big6_s3_v1; NOT RUN ON AN A7S III yet):")
+        for line in BIG6_NOTES:
+            say("  - " + line)
+        say("  Please report: does the key list show HOME, does the key open the Big 6 screen in movie, and does each of its six items work.")
+    if "G38" in steps:
+        say("Big 6 Home Screen put back (G38): HOME leaves the movie custom-key lists.")
     if any(k.startswith("A") for k in steps):
         say("Animal Eye AF in video %s: %s (emulated in Unicorn; not run on a physical camera yet). A cold boot (battery out for 10 seconds) or animal-eye-af-putback (with dial on stills) returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k.startswith("A"))))
@@ -567,6 +639,8 @@ def main():
             say("  Please report: does it record; the clip; the live view; and send camera_private. If this works, apply4224 is the next test.")
         say("If the camera stops or restarts: do NOT pull the battery yet. Dial to stills, replug USB and run dump_info, then send camera_private.")
         say("To return to stock: battery out for 10 seconds (a warm power switch alone can leave the encoder side / MP4 headers applied — Issue #3).")
+    say()
+    say("(%s %s, build %s, finished)" % (KIT_NAME, KIT_VERSION, KIT_BUILD))
 
 
 if __name__ == "__main__":

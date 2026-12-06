@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Design lcdcycle_s3_v3: lcdcycle_s3_v2 with a fourth state in the C3 cycle, 2.25:1 for 1.5x anamorphic lenses (the owner's request,
 2026-11-23).
 

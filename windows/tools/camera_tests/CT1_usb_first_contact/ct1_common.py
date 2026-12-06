@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Shared pieces of camera test CT1 (first contact over USB-C, reads only).
 
 Holds the things every stage relies on:
@@ -25,6 +27,12 @@ REPO = MAP_ROOT.parent                        # ...\A7iv Firmware
 CAMERA_RE = MAP_ROOT / "third_party"
 PMCA_ROOT = CAMERA_RE / "sony-pmca-re"
 PMCA_COMMIT = "a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0"
+# This kit and its build id: written into every session's manifest and transcript (and printed by s3_apply.py, which carries the same
+# values), so a session folder always says which kit made it.
+KIT_NAME = "A7S III open gate test kit"
+KIT_VERSION = "1.0"
+KIT_BUILD = "0a87f0ef7f662a9f6288584e93f0d6e8"
+KIT_CREDIT = "Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern. GPL-3.0-only with additional terms (see NOTICE)."
 BK4_DIR = CAMERA_RE / "a7iv" / "sony-a7iv-feature-research" / "scripts"
 PRIVATE_ROOT = REPO / "camera_private"        # outside the map's git repository
 PREDICTIONS = HERE / "predictions.json"
@@ -117,6 +125,7 @@ class Session:
         if write:
             self.dir = Path(root or PRIVATE_ROOT) / ("%s_%s_%s" % (test, stamp, stage))
             self.dir.mkdir(parents=True, exist_ok=False)
+        self.log("kit", kit="%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD), credit=KIT_CREDIT)
 
     def log(self, kind, **fields):
         event = {"t": round(time.monotonic() - self.t0, 4), "kind": kind}
@@ -144,6 +153,8 @@ class Session:
         manifest = {
             "test": self.test,
             "stage": self.stage,
+            "kit": "%s %s build %s" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
+            "credit": KIT_CREDIT,
             "started_utc": self.started_utc,
             "status": status,
             "error": error,

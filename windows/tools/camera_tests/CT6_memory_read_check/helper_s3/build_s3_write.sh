@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Build the A7S III write libraries from the A7 IV helper's source (helper/readcheck.c), with this build's tables and constants.
 # usage: build_s3_write.sh        (writes libJit_s3_<step>.so into this folder; L19/L20 use ogfile2560_hs_s_s3_v2, N19 uses ogfile2560_hs_s_s3_v1)
 # Flags are those of helper/rebuild.sh. Differences from an A7 IV build: the headers of gen_s3_write.py, the A7S III libsencore.so to
@@ -83,6 +84,14 @@ for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_cave_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_E$L.so"
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ddxbase_s3_commit_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_B$L.so"
 done
+# Big 6 Home Screen (big6_s3_v1, 2026-12-06; port of the A7 IV's big6_v1): Sony's HOME function on the movie custom keys, three key-type
+# bytes of appFw.so's custom-key table. Levels 36 (check, read-only), 37 (apply), 38 (put back) of helper/readcheck.c with -DPB_H; the
+# libraries print the design's build id, which s3_run.py checks.
+if [ "${1:-}" != "--only-ddxbase" ]; then
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_s3_v1.h"' readcheck.c -o "$H/libJit_s3_G$L.so"
+done
+fi
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
@@ -91,5 +100,5 @@ if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

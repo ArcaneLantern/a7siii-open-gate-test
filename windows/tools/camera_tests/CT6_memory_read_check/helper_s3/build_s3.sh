@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Build the A7S III read-only helper. usage: build_s3.sh check|dump <out file>
 # Same pinned flags as helper/rebuild.sh; linked against the A7S III 5.01 libsencore.so for its three imports.
 set -e

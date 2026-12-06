@@ -1,7 +1,12 @@
 {
  "format": 1,
  "kit": "A7S III",
- "title": "A7S III open gate",
+ "title": "A7S III open gate (kit 1.0)",
+ "version": "1.0",
+ "kit_version": "1.0",
+ "kit_name": "A7S III open gate test kit",
+ "kit_build": "0a87f0ef7f662a9f6288584e93f0d6e8",
+ "contributors": "jeromykovatana (MP4 header height, the coherent read-only preflight, JIRITSU mount fallback), Maximapple (dead/hot-pixel fix, session-log privacy), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
  "subtitle": "Firmware 5.01 · memory only: a battery pull (10 seconds) returns the camera to stock; keep it switched on",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/s3_apply.py",
  "sessions": "windows/camera_private",
@@ -169,6 +174,20 @@
     "ddxbase-putback"
    ],
    "text": "Put ddxbase_s3_v1 back to stock (B17 commit word restored first, then E17 cave zeroed)."
+  },
+  {
+   "name": "Big 6 Home Screen only (not run on an A7S III)",
+   "args": [
+    "--big6-only"
+   ],
+   "text": "Standalone memory-only step G37 (big6_s3_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), a key other than C3 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte. On this camera the power switch removes it: apply it again after switching off."
+  },
+  {
+   "name": "Put back Big 6",
+   "args": [
+    "--big6-putback"
+   ],
+   "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
   }
  ],
  "boxes": [
@@ -230,6 +249,14 @@
    ],
    "default": false,
    "text": "Combine ddxbase_s3_v1 (B15/E16/B16 apply, B17/E17 put back) with an open-gate apply/put back. Offline-emulated only; NOT yet run on a physical A7S III."
+  },
+  {
+   "name": "Big 6 Home Screen",
+   "args": [
+    "--big6"
+   ],
+   "default": false,
+   "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
   }
  ],
  "extra": [
@@ -240,7 +267,8 @@
   "--nrs-off",
   "--lim28-off",
   "--animal-eye-af",
-  "--ddxbase"
+  "--ddxbase",
+  "--big6"
  ],
  "modes": [
   {

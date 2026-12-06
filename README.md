@@ -12,6 +12,7 @@ This kit ports the A7 IV open-gate patch (a7iv-open-gate-test) to the Sony A7S I
 - **Two ways to test, smallest first:** `open_gate_test_real_rows` applies only the new first-scaler step with the proven 3840 × 2560 output: the file is 3840 × 2560 as before, made from 4224 × 2816 real pixels. `open_gate_apply_4224x2816` is the whole state. `..._300mbps` records the 100M settings at 300 Mbps (V60 / V90 or CFexpress card); `..._no_meta` leaves the MP4 headers at 3840 × 2160.
 - **What to send back:** whether it records and stops by itself, the clip or MediaInfo's text, the live view, and `camera_private`. If some frames show a band of wrong rows (about 300, top or bottom), say so, and say whether going to stills and back to movie clears it.
 - The three states share memory sites. Put one back, or pull the battery for 10 seconds, before applying another; a step that meets another state's bytes writes nothing and says so.
+- **New in kit 1.0, optional, NOT RUN ON AN A7S III YET: the Big 6 Home Screen on a movie custom key (`big6_s3_v1`).** See [Big 6 Home Screen](#big-6-home-screen-optional-kit-10-not-run-on-an-a7s-iii-yet) below.
 - **New, optional, offline-emulated only (NOT yet run on a physical A7S III): open-gate dead/hot-pixel fix (`ddxbase_s3_v1`).** In open gate (`2848` / `2832` sensor rows), stock 16:9 `0x08c0`/`0x28c0`/`0x0820`/`0x2820` Backup defect-pixel entries (`rect_h = 2408`) mismatch and misplace defect coordinates. `ddxbase` (`B15` read-only check, `E16` 39-word cave in the dead-zero `.text` tail `0xae3f40..0xae3fdc`, `B16` single atomic 4-byte commit word at `0x7abe34`) redirects only mismatched open-gate movie modes to Sony's own full-sensor `0x8000` BASE defect table while stock modes pass through untouched. Run standalone (`ddxbase_apply` / `ddxbase_putback`, or `s3_apply.py ddxbase-check` / `ddxbase` / `ddxbase-putback`) or opt in via `--ddxbase`. The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (`ArcaneLantern/zve1-open-gate-test#34`); this A7S III 5.01 port is offline-emulated only (ARM32 Thumb-2 `cpapp-b.bin` + AArch64 helper ELFs in Unicorn) and has not yet been run on a physical A7S III.
 
 **MP4 headers (L19 v2, matching the A7 IV and ZV-E1): no remux needed.** The encoder step `L19` (`ogfile2560_hs_s_s3_v2`) now also sets the height in the MP4 headers (`tkhd`, the `stsd` sample entry `avc1`/`hvc1`, and Sony's `PROF` box) to `2560`, so editors open clips at 3:2 straight off the card while preserving Sony gyro metadata without an `ffmpeg` remux. Sony's own XML (`M01.XML` beside the clip and the XML inside it) still says 3840 × 2160, 16:9. `--no-meta` (`N19`, or the `open_gate_apply_no_meta` launcher) uses `ogfile2560_hs_s_s3_v1` to keep 3840 × 2160 headers. `L20` puts back either `v2` or `v1`.
@@ -59,6 +60,8 @@ How it got here:
 | `animal_eye_af_putback.cmd` | Puts the Animal Eye AF steps back (`A20`, `A17`) while the dial is on stills | Yes: memory only |
 | `ddxbase_apply.cmd` | **Optional, offline-emulated only (NOT yet run on a physical A7S III).** Open-gate dead/hot-pixel fix (`ddxbase_s3_v1`: `B15` check, `E16` cave, `B16` commit word). Can also be combined via `--ddxbase` | **Yes: memory only** |
 | `ddxbase_putback.cmd` | Puts `ddxbase_s3_v1` back (`B17` commit word first, then `E17` cave zeroed) | Yes: memory only |
+| `big6_apply.cmd` | **New in kit 1.0, built and emulated, NOT RUN ON AN A7S III yet.** The Big 6 Home Screen key (`G37`, `big6_s3_v1`) alone, standalone or on top of an open-gate state; `--big6` adds it as the last step of any apply | **Yes: memory only** |
+| `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
@@ -87,6 +90,8 @@ Each live run asks for your Mac password: macOS keeps its own driver on the came
 If macOS refuses to open a .command file ("unidentified developer" or "could not verify"), open System Settings > Privacy & Security, scroll down and click "Open Anyway". Or open Terminal, type `bash` and a space, drag the .command file into the window, and press Return.
 
 ## Android (new, not run on a camera yet)
+
+**App 1.0 (kit 1.0, 2026-12-06):** a **Big 6 Home Screen** card: a box that adds the Big 6 key (`--big6`) as the last step of **Apply to camera** (and its put back first in **Put back**), and the buttons **Apply Big 6 only** / **Put back Big 6** (`G37` / `G38`; built and emulated, NOT RUN ON AN A7S III yet). An **About** section under *Tools* shows the kit, its build id, the app version, the licence and the credits.
 
 **App 0.9:** Adds the **Animal Eye AF** switch and standalone **Apply Animal Eye AF only** / **Put back Animal Eye AF** buttons (`A16`, `A17`, `A19`, `A20`; emulated in Unicorn, not run on a camera yet).
 
@@ -204,6 +209,25 @@ So for now: **after every return from stills to movie, start and stop a short re
 
 **To remove only the screen steps:** press C3 until the preview is back at 3:2, turn the dial to stills, and run `windows/screen_putback.cmd`.
 
+## Big 6 Home Screen (optional, kit 1.0, not run on an A7S III yet)
+
+Sony's HOME function on the movie custom keys, so a key opens Sony's **Big 6 Home Screen** (the FX cameras' screen: frame rate,
+shutter, ISO, white balance, iris and the picture look). It is a port of the A7 IV kit's `big6_v1`.
+
+- **What it writes:** three bytes of the camera's custom-key table in `appFw.so`'s memory (`0x3f0ee8e`, `0x3f0ee8f`, `0x3f0ee93`: the
+  A7S III's column 6, movie key types `0xe`, `0xf` and `0x13`), one step `G37` (design `big6_s3_v1`). `G38` puts them back, `G36` only
+  reads them. Each library checks the old value of every byte first and refuses anything else, and reports its build id, which the
+  runner checks.
+- **Where it stands:** built and emulated (30/30 on the A7S III's own firmware); **NOT RUN ON AN A7S III yet.** The same three bytes
+  work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte.
+- **How to use it:** run `big6_apply.cmd` (alone, or on top of an applied open-gate state), or tick `--big6` on any apply (it is the
+  last step). Then **MENU > Setup > Custom Key (movie)**, a key other than C3 > **HOME**. In movie that key opens the Big 6 screen; the
+  same key, or the dial on stills, leaves it. Sony shows a caution where it is not allowed (stills, Direct Rec).
+- **On this camera the power switch removes the patch**, as it removes the open-gate steps: after switching off and on, apply it again.
+  A key left on HOME does nothing until then. A battery pull (10 seconds) also returns the camera to stock.
+- `big6_putback.cmd` puts it back: set the key to another function first.
+- Please report: does the key list show HOME, does the key open the Big 6 screen in movie, and does each of its six items work.
+
 ## If something stops
 
 Every stop prints a reason and "Nothing was sent" or what was sent. Please send that text. Common ones:
@@ -215,10 +239,25 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 
 ## What is in here
 
-- `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files, their source, the five patch designs, and the C3 routine's source in `tools/modding/lcdcycle_s3`).
+- `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files, their source, the patch designs, and the C3 routine's source in `tools/modding/lcdcycle_s3`).
 - `macos/`: `setup.command` and one `.command` launcher per Windows launcher; they run `windows/tools`.
 - `android/A7SIII-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
 - `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
 - `PORT_NOTES.md`: how the A7 IV patch maps onto the A7S III, what is verified and what is not.
+- `LICENSE`, `NOTICE`: the licence and its additional terms (below).
+
+## Licence and credit
+
+Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
+
+Licensed under the GNU General Public License, version 3 only (GPL-3.0-only), with additional terms under section 7. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+If you use this work, or anything taken from it (code, designs, patch sites and values, helper libraries, findings), including a port to another camera:
+
+- keep the copyright line and the link above, and the LICENSE and NOTICE files;
+- credit **Arcane Lantern** with a link to https://github.com/ArcaneLantern, in your source, your README and where your program shows its legal notices;
+- mark your changes, and don't present this work, or a work based on it, as your own original work or claim copyright in it.
+
+Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
 
 Built on [Sony-PMCA-RE](https://github.com/ma1co/Sony-PMCA-RE) (vendored under `windows/tools/third_party`, MIT licence).

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 """Write the three headers the A7 IV helper (helper/readcheck.c) needs to carry the A7S III 5.01 designs.
 
   work/venv/Scripts/python.exe -I -B gen_s3_write.py
