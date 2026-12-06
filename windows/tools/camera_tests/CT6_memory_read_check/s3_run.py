@@ -105,11 +105,15 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    # w36 / w37 / w38: Focus Magnifier during Bright Monitoring (brightmag_s3_v1; offline-emulated only, not yet tested on physical hardware)
+    "w36": ("libJit_s3_w36.so", "e735083725531f1647ca57b1c5292962f3303be96287a7097c4797ee4b19cbbf", "check (read-only) brightmag_s3_v1: appFw.so guards and FM-bright-mag site, no write"),
+    "w37": ("libJit_s3_w37.so", "05feb95ffe714e1de49fb0a8c91ad1e5bf793bacc16c4fcb4f12a0b31dc0ec94", "apply brightmag_s3_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; volatile RAM only)"),
+    "w38": ("libJit_s3_w38.so", "5d4cc94c7d4a9a151cdafffa82158dac5dff04258036991767bf47c2cc9c908b", "put back brightmag_s3_v1 (restore Bright Monitoring exclusion in appFw.so)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "w": 3600}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
