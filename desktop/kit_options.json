@@ -216,6 +216,27 @@
     "ibis-roll-lock-putback"
    ],
    "text": "Put the 4-Axis IBIS Roll Lock words back to stock 5-axis IBIS (r17)."
+  },
+  {
+   "name": "Shutter Angle check (read-only)",
+   "args": [
+    "shutterangle3-check"
+   ],
+   "text": "READ-ONLY check (u36) for shutterangle3_s3_v1: inspects guard, RX cave (0x01696000) and all 14 hooks. Zero writes."
+  },
+  {
+   "name": "Shutter Angle 3 apply (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "shutterangle3"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE: shutterangle3_s3_v1 (u36 check, u37 apply). Centered dual-plane 180-deg OSD, NTSC 23.98p w3=w4=0 fix, PAL/NTSC/S&Q/Flex-Exp sync, C1 toggle."
+  },
+  {
+   "name": "Shutter Angle 3 putback",
+   "args": [
+    "shutterangle3-putback"
+   ],
+   "text": "Put shutterangle3_s3_v1 back to stock (u38: restores all 14 hooks first, then zeroes the RX cave)."
   }
  ],
  "boxes": [
@@ -293,6 +314,14 @@
    ],
    "default": false,
    "text": "With an open-gate or screen apply/putback: also lock IBIS Roll axis (r16/r17, 4-axis Pitch/Yaw/X/Y only). OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Shutter Angle 3 (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "--shutterangle3"
+   ],
+   "default": false,
+   "text": "Combine shutterangle3_s3_v1 (u36/u37 apply, u38 put back) with an open-gate apply/put back. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -305,7 +334,8 @@
   "--animal-eye-af",
   "--ddxbase",
   "--big6",
-  "--ibis-roll-lock"
+  "--ibis-roll-lock",
+  "--shutterangle3"
  ],
  "modes": [
   {
