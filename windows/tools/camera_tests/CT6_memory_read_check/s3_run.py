@@ -114,11 +114,17 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    "m43": ("libJit_s3_m43.so", "063f4a5319703498ef9a17d2dcbbd8e084cab32aad1aedb9596617c7394823b3", "check hdmi32_s3_v1 (24 sites, 12 guards, read-only; offline-emulated only)"),
+    "m44": ("libJit_s3_m44.so", "4f041eed9ad8c349c101298573e41a3055f44f9f48a153f1cf41d8d3da268c9c", "apply hdmi32_s3_v1 (24 sites / 25 ordered writes: HDMI 3:2 framing/desqueeze/bars)"),
+    "m45": ("libJit_s3_m45.so", "444ebcfe6fec27c091f13a5446d16a8cc08a4226a716afc038a9d4071d504b92", "put back hdmi32_s3_v1 (24 sites / 25 ordered writes back to stock)"),
+    "m46": ("libJit_s3_m46.so", "ea261ddcf23c09a694dbf1698966be362f8a17fa33745f7d89fc63d3def85bd3", "check hdmi32_pro_s3_v1 (60 sites, 7 guards, read-only; offline-emulated only)"),
+    "m47": ("libJit_s3_m47.so", "ffffdc19ec4968e03bd323d71f4059840464e89fad3540fbb5281cd5fdc905e3", "apply hdmi32_pro_s3_v1 (60 sites: HDMI 3:2 Cinema OSD full-height active/letterbox)"),
+    "m48": ("libJit_s3_m48.so", "8f3fca179cffc240ad08e271f1a7984a8ac95dff3b1b804b83aaf029c1e64a77", "put back hdmi32_pro_s3_v1 (60 sites back to stock)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "m": 3200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
