@@ -114,11 +114,15 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # In-camera 3:2 playback fix for 3840x2560 10-bit clips (avdec32_s3_v2: 10 code words across 7 pages + 5 data guards of av-cam.bin;
+    # offline-emulated only, NOT YET RUN ON A PHYSICAL A7S III; identical mechanism hardware-proven on FX3 7.02, FX3A 2.02, and FX30 6.01).
+    "P29": ("libJit_s3_P29.so", "6599a13dceb077f8dfb6d0fd076f41a1b8cf92ba85dc68c9748fef0a37a206e5", "apply in-camera 3:2 playback fix avdec32_s3_v2 (10 code words across 7 pages + 5 data guards of av-cam.bin: 10-bit 5/4 EBC YC in 4K pools + get_aspect_ratio 3840x2560 -> 1; offline-emulated only, not yet run on a physical A7S III)"),
+    "P30": ("libJit_s3_P30.so", "14f60c1b72b2204edc9fafe2bdc693df58c6c3c82b69182140e732fe3afcc2eb", "put back in-camera 3:2 playback fix avdec32_s3_v2"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "P": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
