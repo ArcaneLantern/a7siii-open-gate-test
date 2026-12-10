@@ -1,0 +1,7 @@
+=== Emulation of og_highbitrate_s3_v1 (hbr_s3_v1: libJit_s3_G19.so / libJit_s3_G20.so) ===
+PASS A1 profile check: 40 4K Long-GOP profiles (23.98p, 25p, 29.97p), 160 av-cam.bin data sites (0 code sites), R19 crosscheck 60/60 identical
+PASS B1 (stock): G19 apply (160 sites, 0 libmpr writes), G19 re-apply no-op, G20 putback bit-exact, G20 re-putback no-op
+PASS B1 (with L19 applied): G19 apply (160 sites, 0 libmpr writes), G19 re-apply no-op, G20 putback bit-exact, G20 re-putback no-op
+PASS B2 refusals: K19 & R19 (4224x2816) conflicts + 6 corrupted guard/site cases refused with 0 writes
+PASS B3 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact (apply & putback)
+ALL PASS

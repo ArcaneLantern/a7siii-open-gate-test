@@ -114,6 +114,9 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_s3_v1 / og_highbitrate_s3_v1; offline-emulated only, NOT yet run on physical A7S III hardware; port of hardware-proven ZV-E1 PR #38)
+    "G19": ("libJit_s3_G19.so", "63b84c127c8cd66aeab2e809674ac3ed0efd6a38c27deaea8bcd5623a07e0844", "apply higher bitrates hbr_s3_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites; offline-emulated only)"),
+    "G20": ("libJit_s3_G20.so", "07ebecfba3a660df6c08917268425809c81adb0e5f9a7e1218cf4adda626e43d", "put back higher bitrates hbr_s3_v1"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}

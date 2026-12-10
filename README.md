@@ -65,6 +65,8 @@ How it got here:
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 | `ibis_roll_lock_apply.cmd` | **Optional (`ibisroll_s3_v1`, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).** 4-Axis Anamorphic IBIS Roll Lock (`r16`: disables Roll axis, preserves Pitch/Yaw/X/Y). Can also be combined via `--ibis-roll-lock` | **Yes: memory only** |
 | `ibis_roll_lock_putback.cmd` | Puts `ibisroll_s3_v1` back to stock 5-axis IBIS (`r17`) | Yes: memory only |
+| `hbr_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Raises 40 4K Long-GOP profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200 / 300 Mbps (`G19`, 160 `av-cam.bin` data sites, 0 code sites; port of hardware-proven ZV-E1 PR #38). Works standalone or stacked on 3840 × 2560 open gate (`L19`); use `--hbr` with `apply` or run standalone | **Yes: memory only** |
+| `hbr_putback.cmd` | Puts higher bitrates (`G20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
