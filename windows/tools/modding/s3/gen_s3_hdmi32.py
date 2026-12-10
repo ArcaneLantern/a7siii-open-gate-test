@@ -192,9 +192,9 @@ def build_hdmi32_s3_v1(img: bytes):
     assert_disasm_full(rd(0x1E4F6C, 4), 0x1E4F6C, ["cmp r3, #5", "bhi #0x1e4fe2"])
     assert_disasm_full(rd(0x1E4FB8, 4), 0x1E4FB8, ["cmp r3, #2", "bne #0x1e4fe2"])
     assert_disasm_full(
-        rd(0x1E5022, 14),
+        rd(0x1E5022, 20),
         0x1E5022,
-        ["movs r2, #0", "strh.w r2, [ip]", "strh.w r2, [ip, #2]", "strh.w r1, [ip, #4]"],
+        ["movs r2, #0", "strh.w r2, [ip]", "strh.w r2, [ip, #2]", "strh.w r1, [ip, #4]", "strh.w r0, [ip, #6]", "pop {r7, pc}"],
     )
 
     new_pict = (
@@ -229,7 +229,9 @@ def build_hdmi32_s3_v1(img: bytes):
         ],
     )
     check_no_straddling_32bit(new_pict, 0x1E4FD8)
-    pict_order = [0x1E4FD8, 0x1E4FDC, 0x1E4FE4, 0x1E4FE8, 0x1E4FEC, 0x1E4FE0]
+    phase1_fe4 = bytes.fromhex("080c") + encode_thumb_b(0x1E4FE6, 0x1E5022)
+    assert len(phase1_fe4) == 4
+    assert_disasm_full(phase1_fe4, 0x1E4FE4, ["lsrs r0, r1, #0x10", "b #0x1e5022"])
 
     # 2. hdmi_desqueeze_ratio (0x1e5364) — stock S3 codes 1=1.3x, 2=1.5x, 3=1.8x, 4=2.0x:
     #    1.5x (code 2): 0x1e53b4..0x1e53c0 (3 aligned words; keep 0x1e53be `tbb`) + 0x1e5418
@@ -319,25 +321,48 @@ def build_hdmi32_s3_v1(img: bytes):
     assert_disasm_full(new_c2, 0x612320, ["b #0x6123ea", "cmp r0, #5"])
 
     sites = []
-    for a in pict_order:
+    fe4_off = 0x1E4FE4 - 0x1E4FD8
+    stock_fe4 = stock_pict[fe4_off : fe4_off + 4]
+    final_fe4 = new_pict[fe4_off : fe4_off + 4]
+    sites.append({
+        "ram_address": "0x1e4fe4",
+        "old": stock_fe4.hex(),
+        "new": phase1_fe4.hex(),
+        "note": "picture_ratio phase 1 @ 0x1e4fe4: lsrs r0, r1, #16; b 0x1e5022 (safe bypass before dead-window edits)",
+    })
+    for a in (0x1E4FD8, 0x1E4FDC, 0x1E4FE8, 0x1E4FEC, 0x1E4FE0):
         off = a - 0x1E4FD8
         sites.append({
             "ram_address": hex(a),
             "old": stock_pict[off : off + 4].hex(),
             "new": new_pict[off : off + 4].hex(),
-            "note": f"picture_ratio 3:2 HDMI pillarbox word @ {a:#x} (4B aligned, 0x1e4fe0 last)",
+            "note": f"picture_ratio 3:2 HDMI pillarbox word @ {a:#x} (4B aligned, dead-window / guarded by phase 1)",
         })
-    for base, stock_b, new_b, label in (
-        (0x1E53B4, stock_hd15, new_hd15, "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB"),
-        (0x1E5418, stock_hd15b, new_hd15b, "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9"),
-        (0x1E5424, stock_hd20, new_hd20, "hdmi_desqueeze_ratio 2.0x (code 4) 3/8 -> 1/3"),
-        (0x1E54AC, stock_hd13_18, new_hd13_18, "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27"),
-        (0x1E4E78, stock_dsq20, new_dsq20, "desqueeze_ratio 2.0x 3/8 -> 1/3"),
-        (0x1E4ED0, stock_dsq16, new_dsq16, "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27"),
-        (0x6122EC, stock_c1, new_c1, "desqueeze 2.0x 4:3 centre crop path 1 disabled (cmp r0,#4->#5)"),
-        (0x612320, stock_c2, new_c2, "desqueeze 2.0x 4:3 centre crop path 2 disabled (cmp r0,#4->#5)"),
+    sites.append({
+        "ram_address": "0x1e4fe4",
+        "old": phase1_fe4.hex(),
+        "new": final_fe4.hex(),
+        "note": "picture_ratio phase 2 @ 0x1e4fe4: bne 0x1e4fda; cmp r3, #0 (activates 3:2 HDMI pillarbox)",
+    })
+    # Emit 0x1e53bc -> 0x1e53b8 -> 0x1e53b4 so bhi moves to 0x1e53bc before cmp leaves 0x1e53b6 (safe in apply & putback).
+    for off in (8, 4, 0):
+        a = 0x1E53B4 + off
+        sites.append({
+            "ram_address": hex(a),
+            "old": stock_hd15[off : off + 4].hex(),
+            "new": new_hd15[off : off + 4].hex(),
+            "note": f"hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB (bhi-first order) @ {a:#x}",
+        })
+    for base, stock_b, new_b, label, offs in (
+        (0x1E5418, stock_hd15b, new_hd15b, "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9", (0,)),
+        (0x1E5424, stock_hd20, new_hd20, "hdmi_desqueeze_ratio 2.0x (code 4) 3/8 -> 1/3", (0,)),
+        (0x1E54AC, stock_hd13_18, new_hd13_18, "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27", (0, 8, 4)),
+        (0x1E4E78, stock_dsq20, new_dsq20, "desqueeze_ratio 2.0x 3/8 -> 1/3", (0, 4)),
+        (0x1E4ED0, stock_dsq16, new_dsq16, "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27", (0, 4, 8, 12, 20, 16)),
+        (0x6122EC, stock_c1, new_c1, "desqueeze 2.0x 4:3 centre crop path 1 disabled (cmp r0,#4->#5)", (0,)),
+        (0x612320, stock_c2, new_c2, "desqueeze 2.0x 4:3 centre crop path 2 disabled (cmp r0,#4->#5)", (0,)),
     ):
-        for off in range(0, len(stock_b), 4):
+        for off in offs:
             a = base + off
             sites.append({
                 "ram_address": hex(a),
@@ -361,6 +386,8 @@ def build_hdmi32_s3_v1(img: bytes):
         (0x612324, "desqueeze 2.0x crop path 2 after 0x612320"),
     ]
     guards = [{"ram_address": hex(a), "bytes": rd(a, 16).hex(), "note": note} for a, note in guard_specs]
+
+    n_unique = assert_site_chain(sites, img)
 
     return {
         "schema_version": 1,
@@ -389,12 +416,33 @@ def build_hdmi32_s3_v1(img: bytes):
         ],
         "summary": {
             "sites": len(sites),
-            "bytes": len(sites) * 4,
+            "unique_sites": n_unique,
+            "bytes": n_unique * 4,
             "guards": len(guards),
         },
         "sites": sites,
         "guards": guards,
     }
+
+
+def assert_site_chain(sites: list, img: bytes = None) -> int:
+    """Verify every ordered site entry is 4B-aligned, non-noop, and repeated addresses form a strict S_0 -> S_1 -> ... chain."""
+    cur = {}
+    for idx, s in enumerate(sites):
+        a = int(s["ram_address"], 16)
+        old_b, new_b = bytes.fromhex(s["old"]), bytes.fromhex(s["new"])
+        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4, f"site[{idx}] {a:#x}: invalid alignment/length"
+        assert old_b != new_b, f"site[{idx}] {a:#x}: old == new ({old_b.hex()})"
+        if a not in cur:
+            if img is not None:
+                stock = img[a - CP_BASE : a - CP_BASE + 4]
+                assert old_b == stock, f"site[{idx}] {a:#x}: old {old_b.hex()} != cpapp stock {stock.hex()}"
+        else:
+            assert old_b == cur[a], (
+                f"site[{idx}] {a:#x}: broken two-phase chain: old {old_b.hex()} != prior new {cur[a].hex()}"
+            )
+        cur[a] = new_b
+    return len(cur)
 
 
 def build_hdmi32_pro_s3_v1(img: bytes, zig_cc):
@@ -569,6 +617,8 @@ is_open_gate_drive_mode:
     ]
     guards = [{"ram_address": hex(a), "bytes": rd(a, 16).hex(), "note": note} for a, note in guard_specs]
 
+    n_unique = assert_site_chain(sites, img)
+
     return {
         "schema_version": 1,
         "design": "hdmi32_pro_s3_v1",
@@ -596,7 +646,8 @@ is_open_gate_drive_mode:
         ],
         "summary": {
             "sites": len(sites),
-            "bytes": len(sites) * 4,
+            "unique_sites": n_unique,
+            "bytes": n_unique * 4,
             "guards": len(guards),
             "cave_range": [hex(cave_addr), hex(cave_addr + len(cave))],
             "cave_bytes": len(cave),
@@ -609,13 +660,14 @@ is_open_gate_drive_mode:
 
 
 def write_expected_header(design: dict, out_path: Path):
+    assert_site_chain(design["sites"])
     name = design["design"]
     lines = [
         f"/* Auto-generated by {design['generated_by']} for {name}. DO NOT EDIT. */",
         f"/* Status: {design['status']} */",
         "",
         f'#define WORDS_DESIGN "{name}"',
-        "#define WORDS_ORDERED 1",
+        *(["#define WORDS_ORDERED 1"] if design.get("ordered") else []),
         "",
         "struct ram_word { u32 address; u8 stock[4]; u8 changed[4]; };",
         "struct ram_guard { u32 address; u32 len; u8 bytes[16]; };",
