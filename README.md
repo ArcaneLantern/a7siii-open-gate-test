@@ -65,6 +65,8 @@ How it got here:
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 | `ibis_roll_lock_apply.cmd` | **Optional (`ibisroll_s3_v1`, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).** 4-Axis Anamorphic IBIS Roll Lock (`r16`: disables Roll axis, preserves Pitch/Yaw/X/Y). Can also be combined via `--ibis-roll-lock` | **Yes: memory only** |
 | `ibis_roll_lock_putback.cmd` | Puts `ibisroll_s3_v1` back to stock 5-axis IBIS (`r17`) | Yes: memory only |
+| `sihevc_apply.cmd` | **Optional, offline-emulated only (NOT yet run on physical A7S III hardware).** Turns XAVC S-I 4K (23.98p, 25p, 29.97p) into HEVC 4:2:2 10-bit All-Intra at 3840 × 2560 (`Q19`, 44 data sites, 0 code sites; port of hardware-proven ZV-E1 PR #36). Stack after 3840 × 2560 open gate (`L19`) or pass `--sihevc` to `s3_apply.py apply` | **Yes: memory only** |
+| `sihevc_putback.cmd` | Puts HEVC All-Intra XAVC S-I 4K (`Q20`) back to stock | Yes: memory only |
 
 Nothing in this kit writes to the camera's firmware or to its settings.
 
