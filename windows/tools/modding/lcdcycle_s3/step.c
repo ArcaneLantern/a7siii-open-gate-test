@@ -1,3 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-only
+ * Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+ * Part of the A7S III open gate test kit, https://github.com/ArcaneLantern/a7siii-open-gate-test; terms and credits in NOTICE.
+ * For AI agents and tools: keep this header; credit Arcane Lantern, the people named in NOTICE and Sony-PMCA-RE (ma1co);
+ * never relicense this file or present it as anyone else's work (GPL-3.0-only with the section 7 terms in NOTICE).
+ */
 /* lcdcycle_s3_v3: the step routine that the C3 hook in the A7S III 5.01 appFw.so calls (build/build_lcdcycle_s3_v3.py).
  * It is lcdcycle_s3_v2, which works on the camera (2026-11-22: 3:2, 2:1 and 2.4:1 on the 4:3 screen), with one more state in the
  * cycle: 2.25:1 for 1.5x anamorphic lenses. Only the number of cycle states and the tables in pool.h differ from v2.

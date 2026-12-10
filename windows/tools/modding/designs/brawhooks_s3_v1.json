@@ -1,0 +1,71 @@
+{
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "kind": "ram_words",
+ "generated_by": "build/build_braw_s3.py",
+ "artifact": "nflasha8/cpapp-b.bin",
+ "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+ "build_id": "dc061192ccb3596fefbb288916f4ed49",
+ "status": "EXPERIMENTAL: built and emulated (build/emu_braw_s3.py); never run on a camera or with a Video Assist",
+ "ported_from": "FX30 6.01 / FX3 7.02 cpapp-b.bin: EDID parser 0x531fb4, DevHdmiRawMetaConverterBlackmagicDesign (0x1e8664 and helpers), infoframe task 0x5377a8 (modding/BRAW_S3.md)",
+ "restore": "brawhooks_s3_v1 with level 17 (the hooks), or a cold boot (everything)",
+ "design": "brawhooks_s3_v1",
+ "title": "The three hooks of brawmeta_s3_v1 only (put back with level 17)",
+ "sites": [
+  {
+   "ram_address": "0x61c2e4",
+   "old": "00f00ff8",
+   "new": "c6f040f7",
+   "what": "hook: bl braw_slot (the ring's slot function 0x61c2b4 calls the packet builder 0x61c306)"
+  },
+  {
+   "ram_address": "0x4dcde4",
+   "old": "4ff0800b",
+   "new": "06f2b2f1",
+   "what": "hook: bl vsif_hook (infoframe task 0x4dcd94: mov.w fp, #0x80 before the Sony loop)"
+  },
+  {
+   "ram_address": "0x4d7afc",
+   "old": "d82952d1",
+   "new": "0bf208b3",
+   "what": "hook: b.w edid_hook (EDID parser 0x4d74a0, vendor data block: cmp r1, #0xd8; bne 0x4d7ba6)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x61c2d4",
+   "bytes": "4614c0f246182578cde9001015fb0680",
+   "what": "0x61c2b4 before the call: ring index, slot address"
+  },
+  {
+   "ram_address": "0x61c2e8",
+   "bytes": "0146002039b921784a1c032a38bf1046",
+   "what": "0x61c2b4 after the call: index update"
+  },
+  {
+   "ram_address": "0x4dcdd4",
+   "bytes": "54f02ceb002840f0a68053a06df09ced",
+   "what": "infoframe task before the hook: event, log call"
+  },
+  {
+   "ram_address": "0x4dcde8",
+   "bytes": "20e06ff07f0151fa8bf30e21042b0cd8",
+   "what": "infoframe task after the hook"
+  },
+  {
+   "ram_address": "0x4d7aec",
+   "bytes": "0698052859d304eb0a00417803294cd0",
+   "what": "EDID parser: length check, block address, HDMI OUI test"
+  },
+  {
+   "ram_address": "0x4d7b00",
+   "bytes": "81785d2908bfc07808bfc4284bd13be0",
+   "what": "EDID parser: the 0xd8 OUI test"
+  },
+  {
+   "ram_address": "0xae2f50",
+   "bytes": "7847c04604f01fe5aca7530000000000",
+   "what": "the last bytes of the code section (ends 0xae2f5a)"
+  }
+ ]
+}

@@ -10,6 +10,7 @@
   python s3_apply.py realrows | realrows-putback [--no-screen] [--no-meta] [--dry-run]  its first half alone, into the proven 3840x2560 file
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
   python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
+  python s3_apply.py braw | braw-putback [--dry-run]      Blackmagic RAW metadata to a Video Assist (EXPERIMENTAL, NOT RUN ON A CAMERA; below)
   every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session (one_session.py, the engine the A7 IV
@@ -64,12 +65,23 @@ camera holding another writes nothing and says so.
 BIG 6 HOME SCREEN (kit 1.0, big6_s3_v1; port of the A7 IV's big6_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup >
 Custom Key (movie), a key other than C3 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance,
 iris, picture look); the same key, or the dial on stills, leaves it. Three bytes of appFw.so's custom-key table (G37; G38 puts them back).
-  Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in
-  full). The A7S III's Home opener is the A7 IV's code byte for byte.
+  Ran on an A7S III: works (as on an A7 IV). A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen,
+  even before the step is applied again; the Custom Key menu may show it as blank. To stop it, set the key to another function.
   --big6           one more step at the very end of an apply (after everything else); with a put back, its put back first.
   --big6-only      the Big 6 step alone (the form big6), standalone or on top of an open-gate state; other open-gate choices are left out.
-  --big6-putback   its put back alone (the form big6-putback). Set the key back to another function first.
+  --big6-putback   its put back alone (the form big6-putback). A key already set to HOME keeps it and still opens the Big 6 screen.
   On this camera the power switch removes the patch, as it does the open-gate steps: after switching off, apply it again.
+
+BLACKMAGIC RAW METADATA TO A VIDEO ASSIST (2026-12-10; EXPERIMENTAL: NOT RUN ON A CAMERA OR WITH A VIDEO ASSIST):
+  braw          one step, M16 (brawmeta_s3_v1): new code in the coprocessor (2,165 bytes in the free space after its code, below the
+                ddxbase cave), then three hooks. While it is applied, an HDMI recorder that announces itself as a Blackmagic RAW
+                recorder (Video Assist 12G HDR, firmware 3.22 or later) is taken as a RAW recorder, and the camera sends it the
+                Blackmagic metadata packets an FX3 (firmware 7.02) sends, with the FX3's Blackmagic camera id. The packets come from
+                the FX30's own code, ported, and match it byte for byte in emulation. Standalone: it does not need an open-gate state
+                and changes none. Apply it BEFORE plugging in the HDMI cable (the camera reads the recorder's description when the
+                cable goes in), then plug in and choose RAW output in the camera's menu if it is offered.
+  braw-putback  M17 (brawhooks_s3_v1): the three hooks back to stock. The code stays in the free space, unused, until power-off.
+  The power switch (or a battery pull) removes it, as everything else here.
 
 Rules it keeps:
 - An apply writes nothing unless the read-only check of this kit (s3read_v9) says VERDICT READY: the check in the same USB connection
@@ -109,20 +121,25 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
-         # Big 6 Home Screen (big6_s3_v1, kit 1.0): built and emulated, NOT RUN ON AN A7S III yet
-         "big6": ("G37",), "big6-putback": ("G38",)}
+         # Big 6 Home Screen (big6_s3_v1, kit 1.0): works on an A7S III
+         "big6": ("G37",), "big6-putback": ("G38",),
+         # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
+         "braw": ("M16",), "braw-putback": ("M17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
-BIG6_STATUS = ["Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.",
-               "The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."]
+BRAW_STATES = ("braw", "braw-putback")                       # standalone: no read-only check (its sites are not the open-gate ones)
+BIG6_STATUS = ["Ran on an A7S III: works (as on an A7 IV).",
+               "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key other than C3 to HOME (C3 keeps the preview cycle).",
               "In movie, that key opens Sony's Big 6 Home Screen: frame rate, shutter, ISO, white balance, iris and the picture look.",
               "The same key, or the dial on stills, leaves it. Sony shows a caution where it is not allowed (stills, Direct Rec).",
               "Three bytes of the camera's custom-key table in main-processor memory; independent of every other step.",
-              "On this camera the power switch removes the patch: after switching off and on, apply it again (a key left on HOME does nothing until then)."]
+              "On this camera the power switch removes the patch: HOME leaves the key lists until it is applied again.",
+              "A key already set to HOME keeps that setting and still opens the Big 6 screen; the Custom Key menu may show it as blank.",
+              "To stop it, set the key to another function."]
 
 
 def big6_argv(argv):
@@ -466,6 +483,8 @@ def main():
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase):
+        raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
     if (any_nr or a.animal_eye_af) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
@@ -539,6 +558,12 @@ def main():
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
+    elif a.what in BRAW_STATES:
+        say("BLACKMAGIC RAW METADATA: EXPERIMENTAL. IT HAS NOT RUN ON ANY CAMERA, AND NO VIDEO ASSIST HAS SEEN IT.")
+        say("  It writes new code into the coprocessor's memory (536 words), then three hooks that call it. If the camera stops")
+        say("  responding, restarts or shows an error: pull the battery for 10 seconds (nothing is kept), and please send camera_private.")
+        if a.what == "braw-putback":
+            say("  This takes the three hooks out again (the recorder then gets the A7S III's usual metadata). Power-off does the same.")
     elif applying:
         if not new_state:
             say("The open-gate steps and the screen steps have worked on one A7S III (2026-11-22)." if a.what == "apply" else "This adds the two screen steps to an applied open-gate state.")
@@ -563,6 +588,11 @@ def main():
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
+    elif a.what == "braw":
+        say("Before you go on: a charged battery, and the HDMI cable UNPLUGGED (plug it into the Video Assist after this has finished).")
+        say("It works on a stock camera or on top of an open-gate state of this kit.")
+    elif a.what == "braw-putback":
+        say("Before you go on: a charged battery.")
     else:
         say("Before you go on: a charged battery." + (" Keep the dial on stills." if a.animal_eye_af else "") + (" Press C3 until the rear screen is back at 3:2." if a.what != "screen" and with_screen else ""))
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
@@ -597,12 +627,21 @@ def main():
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
     if "G37" in steps:
-        say("Big 6 Home Screen applied (G37, big6_s3_v1; NOT RUN ON AN A7S III yet):")
+        say("Big 6 Home Screen applied (G37, big6_s3_v1; works on an A7S III):")
         for line in BIG6_NOTES:
             say("  - " + line)
-        say("  Please report: does the key list show HOME, does the key open the Big 6 screen in movie, and does each of its six items work.")
     if "G38" in steps:
         say("Big 6 Home Screen put back (G38): HOME leaves the movie custom-key lists.")
+    if a.what == "braw":
+        say("Blackmagic RAW metadata applied (M16). Now: unplug USB, keep the camera on, and plug the HDMI cable into the Video Assist")
+        say("(12G HDR, firmware 3.22 or later). Please report, with photos if you can:")
+        say("  1. the camera: is RAW output offered in its HDMI menu now (and was it before)? Any message?")
+        say("  2. the Video Assist: what it shows at the top (signal, camera name, RAW), and which codecs it offers to record.")
+        say("  3. if Blackmagic RAW is offered: record 10 seconds; does the clip play, and what does DaVinci Resolve show as the camera,")
+        say("     ISO, white balance and lens? Then send camera_private and the clip (or a short part of it).")
+        say("To take it out: braw_putback, or switch the camera off.")
+    if a.what == "braw-putback":
+        say("Blackmagic RAW metadata put back (M17): the three hooks are stock again. Replug the HDMI cable for the recorder to see it.")
     if any(k.startswith("A") for k in steps):
         say("Animal Eye AF in video %s: %s (emulated in Unicorn; not run on a physical camera yet). A cold boot (battery out for 10 seconds) or animal-eye-af-putback (with dial on stills) returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k.startswith("A"))))

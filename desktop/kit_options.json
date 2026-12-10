@@ -176,18 +176,32 @@
    "text": "Put ddxbase_s3_v1 back to stock (B17 commit word restored first, then E17 cave zeroed)."
   },
   {
-   "name": "Big 6 Home Screen only (not run on an A7S III)",
+   "name": "Big 6 Home Screen only",
    "args": [
     "--big6-only"
    ],
-   "text": "Standalone memory-only step G37 (big6_s3_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), a key other than C3 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte. On this camera the power switch removes it: apply it again after switching off."
+   "text": "Standalone memory-only step G37 (big6_s3_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), a key other than C3 > HOME: in movie that key opens Sony's Big 6 Home Screen (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state. Ran on an A7S III: works. On this camera the power switch also takes HOME off the key lists: apply the step again to choose HOME for a key. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
   },
   {
    "name": "Put back Big 6",
    "args": [
     "--big6-putback"
    ],
-   "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists. Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same."
+   "text": "Put back the Big 6 step (G38, big6_s3_v1): HOME leaves the movie custom-key lists; a battery pull (10 seconds) or the power switch does the same. A key already set to HOME keeps that setting and still opens the Big 6 screen (the Custom Key menu may show it as blank): set it to another function to stop that."
+  },
+  {
+   "name": "Blackmagic RAW metadata (EXPERIMENTAL, not run)",
+   "args": [
+    "braw"
+   ],
+   "text": "EXPERIMENTAL, NOT RUN ON A CAMERA OR WITH A VIDEO ASSIST: step M16 (brawmeta_s3_v1) sends a Blackmagic Video Assist 12G HDR (firmware 3.22 or later) the Blackmagic RAW metadata an FX3 sends, so it may offer Blackmagic RAW recording. New coprocessor code, then three hooks. Apply with the HDMI cable unplugged, then plug it in. A battery pull or the power switch returns it to stock."
+  },
+  {
+   "name": "Put back Blackmagic RAW metadata",
+   "args": [
+    "braw-putback"
+   ],
+   "text": "Put back the three hooks of the Blackmagic RAW metadata step (M17, brawhooks_s3_v1). The unused code stays until power-off."
   }
  ],
  "boxes": [
@@ -256,7 +270,7 @@
     "--big6"
    ],
    "default": false,
-   "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet. The same three bytes work on an A7 IV (confirmed in full). The A7S III's Home opener is the A7 IV's code byte for byte."
+   "text": "One more step at the very end of an apply (G37), or its put back first (G38): Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, a key other than C3 > HOME). In movie that key opens Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Three bytes of the custom-key table; works with every state. Ran on an A7S III: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
   }
  ],
  "extra": [

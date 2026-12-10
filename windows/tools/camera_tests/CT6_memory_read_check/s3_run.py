@@ -105,11 +105,17 @@ WRITE_STEPS = {
     "G36": ("libJit_s3_G36.so", "798b154fe8554dcafc897675d14b0357a9ce216a7434761cb4ff2f1967435b48", "check (read-only) the Big 6 Home Screen key big6_s3_v1 (three custom-key bytes); no write"),
     "G37": ("libJit_s3_G37.so", "7c321880efcda55928dd32a3424bf586c4405f78d424b683d793b239745f4ad1", "apply the Big 6 Home Screen key big6_s3_v1 (Sony's HOME function on the movie custom keys: three custom-key bytes)"),
     "G38": ("libJit_s3_G38.so", "89ab999477909c6860cc51a72de726e74ed1097173bad39f3be3663a4252c56c", "put back the Big 6 Home Screen key big6_s3_v1 (HOME leaves the movie custom-key lists)"),
+    # M16 / M17 (2026-12-10; EXPERIMENTAL, NOT RUN ON A CAMERA OR WITH A VIDEO ASSIST): Blackmagic RAW metadata to a Blackmagic Video Assist,
+    # as the FX3 sends it. M16 = level 16 with brawmeta_s3_v1: new coprocessor code (2,165 bytes in the code section's padding at 0xae3100,
+    # below ddxbase's cave), then three hooks (packet builder, infoframe task, EDID parser); a failed write is undone hooks first.
+    # M17 = level 17 with brawhooks_s3_v1: the three hooks only (the unused code stays until power-off).
+    "M16": ("libJit_s3_M16.so", "b348583ddb367ae3ee28bda1447453a18d489b4bfb7a3fa0674d7baeabe82e0c", "apply the Blackmagic RAW metadata brawmeta_s3_v1 (EXPERIMENTAL: 536 words of new coprocessor code, then 3 hooks)"),
+    "M17": ("libJit_s3_M17.so", "3047993a73872c98c038fd7b6bb07cd3450fd3f3b74f3df7558c39042dde117d", "put back the 3 hooks of brawmeta_s3_v1 (brawhooks_s3_v1; the unused code stays until power-off)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -643,7 +649,7 @@ def main():
     ap.add_argument("--remove-only", action="store_true")
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
-    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L5, L6, L16, L17, L19, L20, N19, S16, S17, C19, C20, the 4224x2816 state's H, D, K, J, R steps, and G37 / G38): it changes the running camera's memory")
+    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L5, L6, L16, L17, L19, L20, N19, S16, S17, C19, C20, the 4224x2816 state's H, D, K, J, R steps, G37 / G38, and M16 / M17): it changes the running camera's memory")
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use s3_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))

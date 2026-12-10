@@ -92,6 +92,12 @@ for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_s3_v1.h"' readcheck.c -o "$H/libJit_s3_G$L.so"
 done
 fi
+# M16 / M17 (2026-12-10; EXPERIMENTAL, NOT RUN): Blackmagic RAW metadata to a Video Assist. M16 writes new coprocessor code into the code
+# section's padding and then three hook words (brawmeta_s3_v1; its undo runs backwards, WORDS_UNDO_REVERSE); M17 puts back the hooks only.
+if [ "${1:-}" != "--only-ddxbase" ]; then
+"${CC[@]}" -DLEVEL=16 '-DWORDS_H="expected_words_brawmeta_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M16.so"
+"${CC[@]}" -DLEVEL=17 '-DWORDS_H="expected_words_brawhooks_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_M17.so"
+fi
 cd "$H"
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
@@ -100,5 +106,5 @@ if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

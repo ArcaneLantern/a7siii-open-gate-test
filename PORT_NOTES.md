@@ -282,3 +282,75 @@ Asked for: the sensor's whole 4240 × 2832 picture in the file, as the A7 IV kit
 
 **The real-rows test** (`realrows`: `H5`, `L16`, `L19`) puts the new sensor side into the proven 3840 × 2560 file: the second scaler takes the same 4224 × 2816 and reduces it 1.1 times both ways. Only `H5` is new in it, so a failure there points at the records and not at the planes or the encoder.
 
+## Blackmagic RAW metadata to a Video Assist (2026-12-10): built and emulated, not run
+
+**The request.** The FX3 (from 7.00) and FX30 (from 6.00) send RAW over HDMI to a Video Assist 12G HDR (from 3.22) as Blackmagic RAW.
+The A7S III's 5.01 firmware lacks all three parts the FX bodies added, so changing a model id alone would do nothing:
+
+| Part | FX30 6.01 (same code in FX3 7.02) | A7S III 5.01 |
+|---|---|---|
+| EDID: Blackmagic data block (OUI 7C-2E-0D) sets raw-sink vendor 2 | `0x531fb4` | `0x4d74a0`: Sony's block (2C-97-ED) only |
+| Packet: 121-byte Blackmagic packet, camera id from the model name (FX6 `0x500`, FX3 `0x501`, FX30 `0x502`) | builder `0x1e8664` and helpers `0x66e98e`-`0x66edba` | only the 110-byte Atomos packet (`0x61c306`) |
+| Sending: four Blackmagic infoframes (+ Sony's fifth) | task `0x5377a8` | task `0x4dcd94`: Sony/Atomos infoframes only |
+
+**The step** (`brawmeta_s3_v1`, `M16`; `brawhooks_s3_v1`, `M17`). It is all in `cpapp-b.bin` (base `0x108000`, Thumb-2). Source:
+`windows/tools/modding/braw_s3/` (C and assembly, linked at `0xae3100`).
+
+| Where | Stock | Changed | What for |
+|---|---|---|---|
+| `0xae3100`-`0xae3975` (2,165 bytes; reserved to `0xae3f00`) | zero (free space after the code, which ends at `0xae2f5a`) | the new code; build id first | everything below |
+| `0x61c2e4` | `bl 0x61c306` (`00f0 0ff8`) | `bl braw_slot` (`c6f0 40f7`) | packet: the stock Atomos builder runs first. If the recorder is Blackmagic and the slot holds a raw-info packet (`[0x2a]` = 4), the 121-byte Blackmagic packet is built from the camera's own records (kinds 0 and 5). It is packed into the 110-byte ring slot: magic `42 4d` at 0, `a5` at `0x63`, three bytes at `0x60`-`0x62`. |
+| `0x4dcde4` | `mov.w fp,#0x80` (`4ff0 800b`) | `bl vsif_hook` (`06f2 b2f1`) | sending: a packed Blackmagic slot goes out as four infoframes with the Blackmagic OUI, 24 bytes each, lengths `0x19`/`0x1a`/`0x1a`/`0x1a` or `0x1b`. Sony's fifth goes out when the task word has `0x30000000`. The task then resumes at `0x4dcf18`. An Atomos packet falls through to the stock path. |
+| `0x4d7afc` | `cmp r1,#0xd8; bne 0x4d7ba6` (`d829 52d1`) | `b.w edid_hook` (`0bf2 08b3`) | EDID: a Blackmagic data block with byte 5 = 1 sets the raw-sink flags (`0x11bf9f6`-`0x11bf9f8`) and the mark `0xb5` in the unused byte `0x11bf9f9`. Every other block goes on as stock. |
+
+- **Identity:**
+  - Blackmagic camera id `0x501` (FX3).
+  - Version word `0x00070002` (FX3 7.02; a guess, since no FX3 packet has been captured).
+  - The serial is the camera's own, sent as the FX3 sends it.
+- **Field map** (the FX30's record offsets → the A7S III's, record kind 5):
+  - The flags at `0x2f`, `0x33`, `0x36` and `0x45`-`0x48` are at the same places. `0x52` → `0x50`; `0x78`-`0x7b` → `0x76`-`0x79`.
+  - Values:
+
+    | Value | FX30 | A7S III |
+    |---|---|---|
+    | aperture | `0x112` | `0x10a` |
+    | decimal values | `0x120`, `0x126` | `0x118`, `0x11e` |
+    | lens | `0x198`-`0x19d` | `0x190`-`0x195` |
+    | ISO | `0x1a0` | `0x198` |
+    | white balance | `0x1c0` | `0x1b0` |
+    | gamut | `0x318` | `0x308` |
+    | matrix | `0x320` | `0x310` |
+    | slot `0x5c` | `0x344` | `0x334` |
+    | slot `0x64` | `0x346` | `0x336` |
+
+  - The state flag at vtable slot `0x768` (FX30 `0x720`).
+  - The A7S III has no frame-rate or shutter record, so the float ratio is sent as 0.0 and the shutter as 0.
+- **Order and undo:**
+  - `M16` writes the code first and the hooks last, the EDID hook last of all.
+  - If a write fails, its undo runs backwards (`WORDS_UNDO_REVERSE` in `helper/readcheck.c`), so the hooks go back before the code
+    they call.
+  - Guards: 16 bytes on each side of each hook, the end of the stock code (`0xae2f50`-`0xae2f60`), and the blob's own zero words.
+  - `M17` puts back the hooks only. The code stays, unused, until power-off.
+  - Each hook's four bytes lie in one 64-byte line, so no hook can be half-written.
+
+**Checked offline** (`a7iv_map/build/emu_braw_s3.py`, Unicorn, the A7S III's own image):
+- EDID blocks: Blackmagic with and without RAW, HDMI Forum, other vendors and a near miss. The non-Blackmagic blocks end exactly as
+  stock.
+- The Atomos path is unchanged without the mark.
+- 12 packet variants and the empty packet are byte-identical to the FX30's own builder run on the same records: three record sets,
+  ring slots 0-2, and the `0x6f` flag on and off.
+- The infoframes match the FX30's task logic for task words `0x30000000` and `0x10000000`. An Atomos packet goes back to the stock
+  path with the registers kept.
+- The libraries (`helper_s3/emu_s3_write.py`, 56 cases with the rest of the kit):
+  - apply, apply again, and put back;
+  - each of the 13 guards wrong, and foreign bytes in the free space: nothing written;
+  - lost writes, put back in the right order.
+
+**Not known before a camera and a Video Assist say:**
+- Whether the coprocessor runs the new code at once. The hooks and code are written to RAM by DMA, and a stale instruction-cache line
+  could delay a hook or, for the code, run stale bytes.
+- What the Video Assist checks beyond the packet: the version, the fifth infoframe, timing. The type-1/type-2 cadence follows the ring
+  slot, not the FX30's one-second rule.
+- Whether the A7S III's RAW output setting turns on with the Video Assist attached once the sink is recognised. The camera's raw
+  picture itself is unchanged.
+- The lens offsets `0x192`/`0x194` are inferred from the layout, not seen being written.

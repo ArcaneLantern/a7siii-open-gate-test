@@ -1,0 +1,3350 @@
+{
+ "build": "a7s3_501",
+ "camera": "ILCE-7SM3 (A7S III), firmware 5.01",
+ "kind": "ram_words",
+ "generated_by": "build/build_braw_s3.py",
+ "artifact": "nflasha8/cpapp-b.bin",
+ "artifact_sha256": "63122fceaeed8934258dba414bb215e4fc48631860eb6537e1b0c84cbe5d6843",
+ "build_id": "dc061192ccb3596fefbb288916f4ed49",
+ "status": "EXPERIMENTAL: built and emulated (build/emu_braw_s3.py); never run on a camera or with a Video Assist",
+ "ported_from": "FX30 6.01 / FX3 7.02 cpapp-b.bin: EDID parser 0x531fb4, DevHdmiRawMetaConverterBlackmagicDesign (0x1e8664 and helpers), infoframe task 0x5377a8 (modding/BRAW_S3.md)",
+ "restore": "brawhooks_s3_v1 with level 17 (the hooks), or a cold boot (everything)",
+ "design": "brawmeta_s3_v1",
+ "title": "Blackmagic RAW metadata for a Video Assist: EDID recognition, the 121-byte Blackmagic packet, Blackmagic infoframes",
+ "blob": {
+  "address": "0xae3100",
+  "bytes": 2165,
+  "sha256": "a701114c9d3ef11d8fd94fc4de83c9db6d095415f9346ce0f14a8a5a01fae4c4",
+  "symbols": {
+   "braw_build_id": "0xae3100",
+   "edid_hook": "0xae3111",
+   "vsif_hook": "0xae314d",
+   "braw_slot": "0xae3169",
+   "find_rec": "0xae34e5",
+   "bmd_empty": "0xae3513",
+   "braw_vsif": "0xae355d",
+   "unpack": "0xae3611",
+   "hdmi_status": "0xae3683",
+   "send_frame": "0xae36d1",
+   "dec_value": "0xae3789",
+   "fnum_table": "0xae3870",
+   ".L__const.send_frame.w": "0xae3950"
+  }
+ },
+ "firmware_calls": [
+  "0x1e4db4 record map (call through a pointer)",
+  "0x4aa604 lock take (call through a pointer)",
+  "0x4aa870 lock give (call through a pointer)",
+  "0x4ad28c lock init (call through a pointer)",
+  "0x4d7b00 EDID 0xd8 check (branch)",
+  "0x4d7ba6 EDID other vendor (branch)",
+  "0x4d7baa EDID next block (branch)",
+  "0x61c306 packet builder (call through a pointer)",
+  "0xaa01d0 wait (call through a pointer)"
+ ],
+ "sites": [
+  {
+   "ram_address": "0xae3100",
+   "old": "00000000",
+   "new": "dc061192",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3104",
+   "old": "00000000",
+   "new": "ccb3596f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3108",
+   "old": "00000000",
+   "new": "efbb2889",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae310c",
+   "old": "00000000",
+   "new": "16f4ed49",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3110",
+   "old": "00000000",
+   "new": "d82901d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3114",
+   "old": "00000000",
+   "new": "f4f5f4b4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3118",
+   "old": "00000000",
+   "new": "0d2914d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae311c",
+   "old": "00000000",
+   "new": "81782e29",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3120",
+   "old": "00000000",
+   "new": "11d1c178",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3124",
+   "old": "00000000",
+   "new": "7c290ed1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3128",
+   "old": "00000000",
+   "new": "012184f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae312c",
+   "old": "00000000",
+   "new": "261384f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3130",
+   "old": "00000000",
+   "new": "27134179",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3134",
+   "old": "00000000",
+   "new": "012904d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3138",
+   "old": "00000000",
+   "new": "84f82813",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae313c",
+   "old": "00000000",
+   "new": "b52184f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3140",
+   "old": "00000000",
+   "new": "2913f4f5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3144",
+   "old": "00000000",
+   "new": "32b5f4f5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3148",
+   "old": "00000000",
+   "new": "2eb50000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae314c",
+   "old": "00000000",
+   "new": "10b500f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3150",
+   "old": "00000000",
+   "new": "05fabde8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3154",
+   "old": "00000000",
+   "new": "10404ff0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3158",
+   "old": "00000000",
+   "new": "800b08b1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae315c",
+   "old": "00000000",
+   "new": "dff804e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3160",
+   "old": "00000000",
+   "new": "70470000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3164",
+   "old": "00000000",
+   "new": "19cf4d00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3168",
+   "old": "00000000",
+   "new": "2de9f04f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae316c",
+   "old": "00000000",
+   "new": "a5b04cf2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3170",
+   "old": "00000000",
+   "new": "07350446",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3174",
+   "old": "00000000",
+   "new": "dde92e09",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3178",
+   "old": "00000000",
+   "new": "c0f26105",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae317c",
+   "old": "00000000",
+   "new": "cde90009",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3180",
+   "old": "00000000",
+   "new": "20461f46",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3184",
+   "old": "00000000",
+   "new": "1646a847",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3188",
+   "old": "00000000",
+   "new": "82460028",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae318c",
+   "old": "00000000",
+   "new": "40f0a680",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3190",
+   "old": "00000000",
+   "new": "4ff6f910",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3194",
+   "old": "00000000",
+   "new": "c0f21b10",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3198",
+   "old": "00000000",
+   "new": "0078b528",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae319c",
+   "old": "00000000",
+   "new": "40f09e80",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31a0",
+   "old": "00000000",
+   "new": "0df11808",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31a4",
+   "old": "00000000",
+   "new": "57ea0600",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31a8",
+   "old": "00000000",
+   "new": "74d094f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31ac",
+   "old": "00000000",
+   "new": "2a000428",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31b0",
+   "old": "00000000",
+   "new": "70d10020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31b4",
+   "old": "00000000",
+   "new": "44f6b55c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31b8",
+   "old": "00000000",
+   "new": "cde90400",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31bc",
+   "old": "00000000",
+   "new": "04a8c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31c0",
+   "old": "00000000",
+   "new": "1e0c0021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31c4",
+   "old": "00000000",
+   "new": "32463b46",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31c8",
+   "old": "00000000",
+   "new": "e047059e",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31cc",
+   "old": "00000000",
+   "new": "00213046",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31d0",
+   "old": "00000000",
+   "new": "00f088f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31d4",
+   "old": "00000000",
+   "new": "00285dd0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31d8",
+   "old": "00000000",
+   "new": "30460521",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31dc",
+   "old": "00000000",
+   "new": "00f082f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31e0",
+   "old": "00000000",
+   "new": "002857d0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31e4",
+   "old": "00000000",
+   "new": "074606a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31e8",
+   "old": "00000000",
+   "new": "00f093f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31ec",
+   "old": "00000000",
+   "new": "42f6ca3b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31f0",
+   "old": "00000000",
+   "new": "40f20152",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31f4",
+   "old": "00000000",
+   "new": "c0f2461b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31f8",
+   "old": "00000000",
+   "new": "b4eb0b00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae31fc",
+   "old": "00000000",
+   "new": "18bf0120",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3200",
+   "old": "00000000",
+   "new": "8df89000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3204",
+   "old": "00000000",
+   "new": "00205c45",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3208",
+   "old": "00000000",
+   "new": "8df86400",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae320c",
+   "old": "00000000",
+   "new": "1fbf40f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3210",
+   "old": "00000000",
+   "new": "f011c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3214",
+   "old": "00000000",
+   "new": "05111291",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3218",
+   "old": "00000000",
+   "new": "022118bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae321c",
+   "old": "00000000",
+   "new": "8df86310",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3220",
+   "old": "00000000",
+   "new": "adf81a20",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3224",
+   "old": "00000000",
+   "new": "97f87650",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3228",
+   "old": "00000000",
+   "new": "07f54272",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae322c",
+   "old": "00000000",
+   "new": "97f84810",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3230",
+   "old": "00000000",
+   "new": "04238df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3234",
+   "old": "00000000",
+   "new": "1c00002d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3238",
+   "old": "00000000",
+   "new": "08bf04f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae323c",
+   "old": "00000000",
+   "new": "53021278",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3240",
+   "old": "00000000",
+   "new": "08bf4223",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3244",
+   "old": "00000000",
+   "new": "a2eb0302",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3248",
+   "old": "00000000",
+   "new": "b2fa82f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae324c",
+   "old": "00000000",
+   "new": "4fea5212",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3250",
+   "old": "00000000",
+   "new": "8df81d20",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3254",
+   "old": "00000000",
+   "new": "09b1d7f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3258",
+   "old": "00000000",
+   "new": "980197f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae325c",
+   "old": "00000000",
+   "new": "781094f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3260",
+   "old": "00000000",
+   "new": "44c094f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3264",
+   "old": "00000000",
+   "new": "452094f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3268",
+   "old": "00000000",
+   "new": "463094f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae326c",
+   "old": "00000000",
+   "new": "4760cdf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3270",
+   "old": "00000000",
+   "new": "22008df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3274",
+   "old": "00000000",
+   "new": "26208df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3278",
+   "old": "00000000",
+   "new": "27c08df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae327c",
+   "old": "00000000",
+   "new": "28608df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3280",
+   "old": "00000000",
+   "new": "293079b3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3284",
+   "old": "00000000",
+   "new": "97f83513",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3288",
+   "old": "00000000",
+   "new": "97f83403",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae328c",
+   "old": "00000000",
+   "new": "490241ea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3290",
+   "old": "00000000",
+   "new": "40002ae0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3294",
+   "old": "00000000",
+   "new": "06a800f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3298",
+   "old": "00000000",
+   "new": "3cf90220",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae329c",
+   "old": "00000000",
+   "new": "18f80010",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32a0",
+   "old": "00000000",
+   "new": "21540130",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32a4",
+   "old": "00000000",
+   "new": "6e28f9d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32a8",
+   "old": "00000000",
+   "new": "9df88600",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32ac",
+   "old": "00000000",
+   "new": "44f64257",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32b0",
+   "old": "00000000",
+   "new": "9df88710",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32b4",
+   "old": "00000000",
+   "new": "9df89030",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32b8",
+   "old": "00000000",
+   "new": "9df88920",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32bc",
+   "old": "00000000",
+   "new": "002984f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32c0",
+   "old": "00000000",
+   "new": "60004ff0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32c4",
+   "old": "00000000",
+   "new": "a5002780",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32c8",
+   "old": "00000000",
+   "new": "84f86120",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32cc",
+   "old": "00000000",
+   "new": "84f86300",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32d0",
+   "old": "00000000",
+   "new": "18bf0121",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32d4",
+   "old": "00000000",
+   "new": "43ea4100",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32d8",
+   "old": "00000000",
+   "new": "84f86200",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32dc",
+   "old": "00000000",
+   "new": "504625b0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32e0",
+   "old": "00000000",
+   "new": "bde8f08f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32e4",
+   "old": "00000000",
+   "new": "b4f84800",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32e8",
+   "old": "00000000",
+   "new": "40ba97f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32ec",
+   "old": "00000000",
+   "new": "7910adf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32f0",
+   "old": "00000000",
+   "new": "2a0039b1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32f4",
+   "old": "00000000",
+   "new": "97f83713",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32f8",
+   "old": "00000000",
+   "new": "97f83603",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae32fc",
+   "old": "00000000",
+   "new": "490241ea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3300",
+   "old": "00000000",
+   "new": "400002e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3304",
+   "old": "00000000",
+   "new": "b4f84a00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3308",
+   "old": "00000000",
+   "new": "40ba97f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae330c",
+   "old": "00000000",
+   "new": "4710adf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3310",
+   "old": "00000000",
+   "new": "2c000129",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3314",
+   "old": "00000000",
+   "new": "0ad197f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3318",
+   "old": "00000000",
+   "new": "95014106",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae331c",
+   "old": "00000000",
+   "new": "06d497f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3320",
+   "old": "00000000",
+   "new": "941141ea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3324",
+   "old": "00000000",
+   "new": "002000f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3328",
+   "old": "00000000",
+   "new": "004009e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae332c",
+   "old": "00000000",
+   "new": "97f84600",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3330",
+   "old": "00000000",
+   "new": "012804d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3334",
+   "old": "00000000",
+   "new": "b7f89201",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3338",
+   "old": "00000000",
+   "new": "32214843",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae333c",
+   "old": "00000000",
+   "new": "00e00020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3340",
+   "old": "00000000",
+   "new": "cdf83500",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3344",
+   "old": "00000000",
+   "new": "97f82f00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3348",
+   "old": "00000000",
+   "new": "88b143f6",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae334c",
+   "old": "00000000",
+   "new": "7002b7f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3350",
+   "old": "00000000",
+   "new": "0a110020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3354",
+   "old": "00000000",
+   "new": "c0f2ae02",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3358",
+   "old": "00000000",
+   "new": "dc2808d0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae335c",
+   "old": "00000000",
+   "new": "13180430",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3360",
+   "old": "00000000",
+   "new": "db889942",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3364",
+   "old": "00000000",
+   "new": "f8d91044",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3368",
+   "old": "00000000",
+   "new": "30f8040c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae336c",
+   "old": "00000000",
+   "new": "00e00020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3370",
+   "old": "00000000",
+   "new": "0a218df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3374",
+   "old": "00000000",
+   "new": "3900adf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3378",
+   "old": "00000000",
+   "new": "3b10000a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae337c",
+   "old": "00000000",
+   "new": "97f83610",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3380",
+   "old": "00000000",
+   "new": "8df83a00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3384",
+   "old": "00000000",
+   "new": "21b1b7f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3388",
+   "old": "00000000",
+   "new": "1e0100f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae338c",
+   "old": "00000000",
+   "new": "fdf900e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3390",
+   "old": "00000000",
+   "new": "0020adf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3394",
+   "old": "00000000",
+   "new": "3d0097f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3398",
+   "old": "00000000",
+   "new": "330020b1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae339c",
+   "old": "00000000",
+   "new": "b7f81801",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33a0",
+   "old": "00000000",
+   "new": "00f0f2f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33a4",
+   "old": "00000000",
+   "new": "00e00020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33a8",
+   "old": "00000000",
+   "new": "08f1640c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33ac",
+   "old": "00000000",
+   "new": "04f1010e",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33b0",
+   "old": "00000000",
+   "new": "40f20271",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33b4",
+   "old": "00000000",
+   "new": "5c458df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33b8",
+   "old": "00000000",
+   "new": "41008df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33bc",
+   "old": "00000000",
+   "new": "3f004fea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33c0",
+   "old": "00000000",
+   "new": "1020cdf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33c4",
+   "old": "00000000",
+   "new": "43108df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33c8",
+   "old": "00000000",
+   "new": "42008df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33cc",
+   "old": "00000000",
+   "new": "400028d0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33d0",
+   "old": "00000000",
+   "new": "a07d002d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33d4",
+   "old": "00000000",
+   "new": "8df86500",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33d8",
+   "old": "00000000",
+   "new": "06a800f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33dc",
+   "old": "00000000",
+   "new": "300be17d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33e0",
+   "old": "00000000",
+   "new": "8df86410",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33e4",
+   "old": "00000000",
+   "new": "47d097f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33e8",
+   "old": "00000000",
+   "new": "77100029",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33ec",
+   "old": "00000000",
+   "new": "43d000f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33f0",
+   "old": "00000000",
+   "new": "4f0207f5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33f4",
+   "old": "00000000",
+   "new": "44770026",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33f8",
+   "old": "00000000",
+   "new": "00211346",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae33fc",
+   "old": "00000000",
+   "new": "57f82100",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3400",
+   "old": "00000000",
+   "new": "01310329",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3404",
+   "old": "00000000",
+   "new": "4fea5015",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3408",
+   "old": "00000000",
+   "new": "4fea5030",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae340c",
+   "old": "00000000",
+   "new": "03f8065b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3410",
+   "old": "00000000",
+   "new": "03f8070c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3414",
+   "old": "00000000",
+   "new": "f2d10136",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3418",
+   "old": "00000000",
+   "new": "02320c37",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae341c",
+   "old": "00000000",
+   "new": "032eebd1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3420",
+   "old": "00000000",
+   "new": "29e0d9f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3424",
+   "old": "00000000",
+   "new": "10000127",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3428",
+   "old": "00000000",
+   "new": "c16f06a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae342c",
+   "old": "00000000",
+   "new": "00f13105",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3430",
+   "old": "00000000",
+   "new": "0bba102b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3434",
+   "old": "00000000",
+   "new": "06d31946",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3438",
+   "old": "00000000",
+   "new": "01370a09",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae343c",
+   "old": "00000000",
+   "new": "b1f5807f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3440",
+   "old": "00000000",
+   "new": "1146f9d2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3444",
+   "old": "00000000",
+   "new": "072f98bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3448",
+   "old": "00000000",
+   "new": "0727012f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae344c",
+   "old": "00000000",
+   "new": "0edb06a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3450",
+   "old": "00000000",
+   "new": "43f66412",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3454",
+   "old": "00000000",
+   "new": "00f13001",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3458",
+   "old": "00000000",
+   "new": "c0f2ae02",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae345c",
+   "old": "00000000",
+   "new": "3e4603f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3460",
+   "old": "00000000",
+   "new": "0f001b09",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3464",
+   "old": "00000000",
+   "new": "105c8855",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3468",
+   "old": "00000000",
+   "new": "013ef8d8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae346c",
+   "old": "00000000",
+   "new": "0020e855",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3470",
+   "old": "00000000",
+   "new": "06a800f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3474",
+   "old": "00000000",
+   "new": "480b0bf1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3478",
+   "old": "00000000",
+   "new": "05000021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae347c",
+   "old": "00000000",
+   "new": "8bf80410",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3480",
+   "old": "00000000",
+   "new": "621892f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3484",
+   "old": "00000000",
+   "new": "5a204254",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3488",
+   "old": "00000000",
+   "new": "01311229",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae348c",
+   "old": "00000000",
+   "new": "f8d1def8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3490",
+   "old": "00000000",
+   "new": "0000def8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3494",
+   "old": "00000000",
+   "new": "04100290",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3498",
+   "old": "00000000",
+   "new": "02a8e0f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae349c",
+   "old": "00000000",
+   "new": "3f0803a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34a0",
+   "old": "00000000",
+   "new": "c8ff302a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34a4",
+   "old": "00000000",
+   "new": "0391e0f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34a8",
+   "old": "00000000",
+   "new": "3f18d9f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34ac",
+   "old": "00000000",
+   "new": "0000c8ff",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34b0",
+   "old": "00000000",
+   "new": "310af2ff",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34b4",
+   "old": "00000000",
+   "new": "2421d0f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34b8",
+   "old": "00000000",
+   "new": "68170cf1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34bc",
+   "old": "00000000",
+   "new": "0700f2ff",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34c0",
+   "old": "00000000",
+   "new": "2401ccf9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34c4",
+   "old": "00000000",
+   "new": "0f28c0f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34c8",
+   "old": "00000000",
+   "new": "0f084846",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34cc",
+   "old": "00000000",
+   "new": "88470028",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34d0",
+   "old": "00000000",
+   "new": "3ff4e3ae",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34d4",
+   "old": "00000000",
+   "new": "20784ff4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34d8",
+   "old": "00000000",
+   "new": "0171adf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34dc",
+   "old": "00000000",
+   "new": "87108df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34e0",
+   "old": "00000000",
+   "new": "8900dae6",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34e4",
+   "old": "00000000",
+   "new": "d0f80cc0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34e8",
+   "old": "00000000",
+   "new": "acf10103",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34ec",
+   "old": "00000000",
+   "new": "3f2b0bd8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34f0",
+   "old": "00000000",
+   "new": "00f11003",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34f4",
+   "old": "00000000",
+   "new": "1b680344",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34f8",
+   "old": "00000000",
+   "new": "5a688a42",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae34fc",
+   "old": "00000000",
+   "new": "06d0bcf1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3500",
+   "old": "00000000",
+   "new": "010c03f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3504",
+   "old": "00000000",
+   "new": "1403f5d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3508",
+   "old": "00000000",
+   "new": "00207047",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae350c",
+   "old": "00000000",
+   "new": "d9680844",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3510",
+   "old": "00000000",
+   "new": "70470021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3514",
+   "old": "00000000",
+   "new": "00228154",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3518",
+   "old": "00000000",
+   "new": "0132792a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae351c",
+   "old": "00000000",
+   "new": "fbd11421",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3520",
+   "old": "00000000",
+   "new": "80f86a10",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3524",
+   "old": "00000000",
+   "new": "40f20251",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3528",
+   "old": "00000000",
+   "new": "a0f86810",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae352c",
+   "old": "00000000",
+   "new": "052180f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3530",
+   "old": "00000000",
+   "new": "621040f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3534",
+   "old": "00000000",
+   "new": "0111a0f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3538",
+   "old": "00000000",
+   "new": "60108021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae353c",
+   "old": "00000000",
+   "new": "80f84c10",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3540",
+   "old": "00000000",
+   "new": "40f2f011",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3544",
+   "old": "00000000",
+   "new": "c0f20511",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3548",
+   "old": "00000000",
+   "new": "81640321",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae354c",
+   "old": "00000000",
+   "new": "80f83010",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3550",
+   "old": "00000000",
+   "new": "02210176",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3554",
+   "old": "00000000",
+   "new": "40f20121",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3558",
+   "old": "00000000",
+   "new": "01807047",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae355c",
+   "old": "00000000",
+   "new": "2de9f041",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3560",
+   "old": "00000000",
+   "new": "a0b041f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3564",
+   "old": "00000000",
+   "new": "c82501a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3568",
+   "old": "00000000",
+   "new": "c0f24215",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae356c",
+   "old": "00000000",
+   "new": "296800f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3570",
+   "old": "00000000",
+   "new": "4ff80028",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3574",
+   "old": "00000000",
+   "new": "48d001af",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3578",
+   "old": "00000000",
+   "new": "00264ff0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae357c",
+   "old": "00000000",
+   "new": "1a083c46",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3580",
+   "old": "00000000",
+   "new": "00f07ff8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3584",
+   "old": "00000000",
+   "new": "c0000fd5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3588",
+   "old": "00000000",
+   "new": "29683846",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae358c",
+   "old": "00000000",
+   "new": "00f040f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3590",
+   "old": "00000000",
+   "new": "50b166b1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3594",
+   "old": "00000000",
+   "new": "9df87c00",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3598",
+   "old": "00000000",
+   "new": "1a210028",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae359c",
+   "old": "00000000",
+   "new": "18bf1b21",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35a0",
+   "old": "00000000",
+   "new": "032e18bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35a4",
+   "old": "00000000",
+   "new": "414603e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35a8",
+   "old": "00000000",
+   "new": "022e0ad9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35ac",
+   "old": "00000000",
+   "new": "0ce01921",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35b0",
+   "old": "00000000",
+   "new": "0d202e22",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35b4",
+   "old": "00000000",
+   "new": "7c230094",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35b8",
+   "old": "00000000",
+   "new": "00f08af8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35bc",
+   "old": "00000000",
+   "new": "20b1032e",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35c0",
+   "old": "00000000",
+   "new": "02d21834",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35c4",
+   "old": "00000000",
+   "new": "0136dbe7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35c8",
+   "old": "00000000",
+   "new": "00f05bf8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35cc",
+   "old": "00000000",
+   "new": "00f04050",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35d0",
+   "old": "00000000",
+   "new": "b0f1405f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35d4",
+   "old": "00000000",
+   "new": "16d101ac",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35d8",
+   "old": "00000000",
+   "new": "29682046",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35dc",
+   "old": "00000000",
+   "new": "00f018f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35e0",
+   "old": "00000000",
+   "new": "80b19df8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35e4",
+   "old": "00000000",
+   "new": "730004f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35e8",
+   "old": "00000000",
+   "new": "60010091",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35ec",
+   "old": "00000000",
+   "new": "16210028",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35f0",
+   "old": "00000000",
+   "new": "4ff04600",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35f4",
+   "old": "00000000",
+   "new": "4ff00002",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35f8",
+   "old": "00000000",
+   "new": "4ff00803",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae35fc",
+   "old": "00000000",
+   "new": "08bf1221",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3600",
+   "old": "00000000",
+   "new": "00f066f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3604",
+   "old": "00000000",
+   "new": "012000e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3608",
+   "old": "00000000",
+   "new": "002020b0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae360c",
+   "old": "00000000",
+   "new": "bde8f081",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3610",
+   "old": "00000000",
+   "new": "49b10a78",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3614",
+   "old": "00000000",
+   "new": "422a06d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3618",
+   "old": "00000000",
+   "new": "4a784d2a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae361c",
+   "old": "00000000",
+   "new": "04bf91f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3620",
+   "old": "00000000",
+   "new": "6320a52a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3624",
+   "old": "00000000",
+   "new": "01d00020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3628",
+   "old": "00000000",
+   "new": "70470222",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae362c",
+   "old": "00000000",
+   "new": "8b5c8354",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3630",
+   "old": "00000000",
+   "new": "01326e2a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3634",
+   "old": "00000000",
+   "new": "fad16e22",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3638",
+   "old": "00000000",
+   "new": "00238354",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae363c",
+   "old": "00000000",
+   "new": "0132792a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3640",
+   "old": "00000000",
+   "new": "fbd140f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3644",
+   "old": "00000000",
+   "new": "0112c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3648",
+   "old": "00000000",
+   "new": "05020266",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae364c",
+   "old": "00000000",
+   "new": "40f20122",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3650",
+   "old": "00000000",
+   "new": "028091f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3654",
+   "old": "00000000",
+   "new": "602080f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3658",
+   "old": "00000000",
+   "new": "6e2091f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae365c",
+   "old": "00000000",
+   "new": "612080f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3660",
+   "old": "00000000",
+   "new": "712091f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3664",
+   "old": "00000000",
+   "new": "622002f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3668",
+   "old": "00000000",
+   "new": "010280f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae366c",
+   "old": "00000000",
+   "new": "782091f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3670",
+   "old": "00000000",
+   "new": "62108907",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3674",
+   "old": "00000000",
+   "new": "44bf4ff4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3678",
+   "old": "00000000",
+   "new": "0171a0f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae367c",
+   "old": "00000000",
+   "new": "6f100120",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3680",
+   "old": "00000000",
+   "new": "7047b0b5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3684",
+   "old": "00000000",
+   "new": "41f2bc24",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3688",
+   "old": "00000000",
+   "new": "c0f24214",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae368c",
+   "old": "00000000",
+   "new": "20680068",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3690",
+   "old": "00000000",
+   "new": "006850b9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3694",
+   "old": "00000000",
+   "new": "4df28d22",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3698",
+   "old": "00000000",
+   "new": "3220c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae369c",
+   "old": "00000000",
+   "new": "4a029b21",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36a0",
+   "old": "00000000",
+   "new": "90472068",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36a4",
+   "old": "00000000",
+   "new": "01680868",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36a8",
+   "old": "00000000",
+   "new": "78b14af2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36ac",
+   "old": "00000000",
+   "new": "05654ff0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36b0",
+   "old": "00000000",
+   "new": "ff31c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36b4",
+   "old": "00000000",
+   "new": "4a05a847",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36b8",
+   "old": "00000000",
+   "new": "20680068",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36bc",
+   "old": "00000000",
+   "new": "d0e90004",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36c0",
+   "old": "00000000",
+   "new": "20b105f5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36c4",
+   "old": "00000000",
+   "new": "1b718847",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36c8",
+   "old": "00000000",
+   "new": "00e04c68",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36cc",
+   "old": "00000000",
+   "new": "2046b0bd",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36d0",
+   "old": "00000000",
+   "new": "2de9f041",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36d4",
+   "old": "00000000",
+   "new": "86b041f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36d8",
+   "old": "00000000",
+   "new": "bc27c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36dc",
+   "old": "00000000",
+   "new": "42173f68",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36e0",
+   "old": "00000000",
+   "new": "7e680c9f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36e4",
+   "old": "00000000",
+   "new": "306006f1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36e8",
+   "old": "00000000",
+   "new": "24007160",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36ec",
+   "old": "00000000",
+   "new": "0021f261",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36f0",
+   "old": "00000000",
+   "new": "33627a5c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36f4",
+   "old": "00000000",
+   "new": "40f82120",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36f8",
+   "old": "00000000",
+   "new": "01311829",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae36fc",
+   "old": "00000000",
+   "new": "f9d144f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3700",
+   "old": "00000000",
+   "new": "d82043f6",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3704",
+   "old": "00000000",
+   "new": "5016cff2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3708",
+   "old": "00000000",
+   "new": "28100821",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae370c",
+   "old": "00000000",
+   "new": "c0f2ae06",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3710",
+   "old": "00000000",
+   "new": "01603046",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3714",
+   "old": "00000000",
+   "new": "40f2d117",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3718",
+   "old": "00000000",
+   "new": "60f9cd0a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae371c",
+   "old": "00000000",
+   "new": "6c46c0f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3720",
+   "old": "00000000",
+   "new": "aa070068",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3724",
+   "old": "00000000",
+   "new": "44f9cf0a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3728",
+   "old": "00000000",
+   "new": "04902046",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae372c",
+   "old": "00000000",
+   "new": "b84740f2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3730",
+   "old": "00000000",
+   "new": "0448cff2",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3734",
+   "old": "00000000",
+   "new": "2818d8f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3738",
+   "old": "00000000",
+   "new": "000010f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae373c",
+   "old": "00000000",
+   "new": "100117d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3740",
+   "old": "00000000",
+   "new": "4ff0ff35",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3744",
+   "old": "00000000",
+   "new": "012d17d0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3748",
+   "old": "00000000",
+   "new": "304660f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae374c",
+   "old": "00000000",
+   "new": "cd0a0068",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3750",
+   "old": "00000000",
+   "new": "44f9cf0a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3754",
+   "old": "00000000",
+   "new": "04902046",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3758",
+   "old": "00000000",
+   "new": "b847d8f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae375c",
+   "old": "00000000",
+   "new": "00000135",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3760",
+   "old": "00000000",
+   "new": "10f01001",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3764",
+   "old": "00000000",
+   "new": "eed00020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3768",
+   "old": "00000000",
+   "new": "022d38bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae376c",
+   "old": "00000000",
+   "new": "012000e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3770",
+   "old": "00000000",
+   "new": "0120c8f8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3774",
+   "old": "00000000",
+   "new": "001004e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3778",
+   "old": "00000000",
+   "new": "691c0020",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae377c",
+   "old": "00000000",
+   "new": "022938bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3780",
+   "old": "00000000",
+   "new": "012006b0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3784",
+   "old": "00000000",
+   "new": "bde8f081",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3788",
+   "old": "00000000",
+   "new": "b0b51021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae378c",
+   "old": "00000000",
+   "new": "a1eb1033",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3790",
+   "old": "00000000",
+   "new": "010458bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3794",
+   "old": "00000000",
+   "new": "030b2bb3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3798",
+   "old": "00000000",
+   "new": "da1c013b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae379c",
+   "old": "00000000",
+   "new": "c0ef5100",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37a0",
+   "old": "00000000",
+   "new": "22f00302",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37a4",
+   "old": "00000000",
+   "new": "c0ef5a60",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37a8",
+   "old": "00000000",
+   "new": "a2ee903b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37ac",
+   "old": "00000000",
+   "new": "002360ef",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37b0",
+   "old": "00000000",
+   "new": "f0410433",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37b4",
+   "old": "00000000",
+   "new": "60eff609",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37b8",
+   "old": "00000000",
+   "new": "9a42f8d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37bc",
+   "old": "00000000",
+   "new": "28a262f9",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37c0",
+   "old": "00000000",
+   "new": "cf6a1a1f",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37c4",
+   "old": "00000000",
+   "new": "a8ee902b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37c8",
+   "old": "00000000",
+   "new": "68eff661",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37cc",
+   "old": "00000000",
+   "new": "66ffe223",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37d0",
+   "old": "00000000",
+   "new": "64fff201",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37d4",
+   "old": "00000000",
+   "new": "60efb109",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37d8",
+   "old": "00000000",
+   "new": "30ee902b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37dc",
+   "old": "00000000",
+   "new": "10ee903b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37e0",
+   "old": "00000000",
+   "new": "5a4300e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37e4",
+   "old": "00000000",
+   "new": "01226ff3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37e8",
+   "old": "00000000",
+   "new": "1f300029",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37ec",
+   "old": "00000000",
+   "new": "04d45043",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37f0",
+   "old": "00000000",
+   "new": "4ff47a71",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37f4",
+   "old": "00000000",
+   "new": "41432ce0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37f8",
+   "old": "00000000",
+   "new": "42f21071",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae37fc",
+   "old": "00000000",
+   "new": "1f2300fb",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3800",
+   "old": "00000000",
+   "new": "01fe0021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3804",
+   "old": "00000000",
+   "new": "4ff0010c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3808",
+   "old": "00000000",
+   "new": "00202efa",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae380c",
+   "old": "00000000",
+   "new": "03f50cfa",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3810",
+   "old": "00000000",
+   "new": "03f405f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3814",
+   "old": "00000000",
+   "new": "0105013b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3818",
+   "old": "00000000",
+   "new": "45ea4101",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae381c",
+   "old": "00000000",
+   "new": "914224bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3820",
+   "old": "00000000",
+   "new": "2043891a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3824",
+   "old": "00000000",
+   "new": "5c1cf0d1",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3828",
+   "old": "00000000",
+   "new": "05300022",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae382c",
+   "old": "00000000",
+   "new": "1f234ff0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3830",
+   "old": "00000000",
+   "new": "010c0021",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3834",
+   "old": "00000000",
+   "new": "20fa03f4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3838",
+   "old": "00000000",
+   "new": "0cfa03f5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae383c",
+   "old": "00000000",
+   "new": "04f00104",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3840",
+   "old": "00000000",
+   "new": "013b44ea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3844",
+   "old": "00000000",
+   "new": "42020a2a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3848",
+   "old": "00000000",
+   "new": "24bf2943",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae384c",
+   "old": "00000000",
+   "new": "0a3a5d1c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3850",
+   "old": "00000000",
+   "new": "f0d14ff6",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3854",
+   "old": "00000000",
+   "new": "ff708142",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3858",
+   "old": "00000000",
+   "new": "38bf0846",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae385c",
+   "old": "00000000",
+   "new": "b0bd00bf",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3864",
+   "old": "00000000",
+   "new": "01000000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3868",
+   "old": "00000000",
+   "new": "02000000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae386c",
+   "old": "00000000",
+   "new": "03000000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3870",
+   "old": "00000000",
+   "new": "0a00ffff",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3874",
+   "old": "00000000",
+   "new": "0b009afb",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3878",
+   "old": "00000000",
+   "new": "0c0095f7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae387c",
+   "old": "00000000",
+   "new": "0d00e3f3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3880",
+   "old": "00000000",
+   "new": "0e0077f0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3884",
+   "old": "00000000",
+   "new": "10004dea",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3888",
+   "old": "00000000",
+   "new": "110080e7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae388c",
+   "old": "00000000",
+   "new": "1200dde4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3890",
+   "old": "00000000",
+   "new": "140000e0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3894",
+   "old": "00000000",
+   "new": "16009adb",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3898",
+   "old": "00000000",
+   "new": "180095d7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae389c",
+   "old": "00000000",
+   "new": "1900b3d5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38a0",
+   "old": "00000000",
+   "new": "1a00e3d3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38a4",
+   "old": "00000000",
+   "new": "1c0077d0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38a8",
+   "old": "00000000",
+   "new": "1f00c4cb",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38ac",
+   "old": "00000000",
+   "new": "20004dca",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38b0",
+   "old": "00000000",
+   "new": "220081c7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38b4",
+   "old": "00000000",
+   "new": "23002ac6",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38b8",
+   "old": "00000000",
+   "new": "250099c3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38bc",
+   "old": "00000000",
+   "new": "280000c0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38c0",
+   "old": "00000000",
+   "new": "2c009abb",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38c4",
+   "old": "00000000",
+   "new": "2d0090ba",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38c8",
+   "old": "00000000",
+   "new": "300095b7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38cc",
+   "old": "00000000",
+   "new": "3200b3b5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38d0",
+   "old": "00000000",
+   "new": "3400e3b3",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38d4",
+   "old": "00000000",
+   "new": "380077b0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38d8",
+   "old": "00000000",
+   "new": "3e00c4ab",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38dc",
+   "old": "00000000",
+   "new": "3f0007ab",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38e0",
+   "old": "00000000",
+   "new": "430030a8",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38e4",
+   "old": "00000000",
+   "new": "440081a7",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38e8",
+   "old": "00000000",
+   "new": "470083a5",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38ec",
+   "old": "00000000",
+   "new": "49003aa4",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38f0",
+   "old": "00000000",
+   "new": "500000a0",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38f4",
+   "old": "00000000",
+   "new": "5700219c",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38f8",
+   "old": "00000000",
+   "new": "5a00909a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae38fc",
+   "old": "00000000",
+   "new": "5f001198",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3900",
+   "old": "00000000",
+   "new": "60009597",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3904",
+   "old": "00000000",
+   "new": "6400b395",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3908",
+   "old": "00000000",
+   "new": "6e004c91",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae390c",
+   "old": "00000000",
+   "new": "7800488d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3910",
+   "old": "00000000",
+   "new": "82009689",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3914",
+   "old": "00000000",
+   "new": "8c002a86",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3918",
+   "old": "00000000",
+   "new": "9600fb82",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae391c",
+   "old": "00000000",
+   "new": "a0000080",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3920",
+   "old": "00000000",
+   "new": "aa00347d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3924",
+   "old": "00000000",
+   "new": "b400907a",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3928",
+   "old": "00000000",
+   "new": "be001178",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae392c",
+   "old": "00000000",
+   "new": "c800b375",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3930",
+   "old": "00000000",
+   "new": "dc004c71",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3934",
+   "old": "00000000",
+   "new": "f000486d",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3938",
+   "old": "00000000",
+   "new": "fa00666b",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae393c",
+   "old": "00000000",
+   "new": "04019669",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3940",
+   "old": "00000000",
+   "new": "0e01d867",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3944",
+   "old": "00000000",
+   "new": "18012a66",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3948",
+   "old": "00000000",
+   "new": "22018b64",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae394c",
+   "old": "00000000",
+   "new": "40010060",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3958",
+   "old": "00000000",
+   "new": "14000000",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3964",
+   "old": "00000000",
+   "new": "30313233",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3968",
+   "old": "00000000",
+   "new": "34353637",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae396c",
+   "old": "00000000",
+   "new": "38394142",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0xae3970",
+   "old": "00000000",
+   "new": "43444546",
+   "what": "blob"
+  },
+  {
+   "ram_address": "0x61c2e4",
+   "old": "00f00ff8",
+   "new": "c6f040f7",
+   "what": "hook: bl braw_slot (the ring's slot function 0x61c2b4 calls the packet builder 0x61c306)"
+  },
+  {
+   "ram_address": "0x4dcde4",
+   "old": "4ff0800b",
+   "new": "06f2b2f1",
+   "what": "hook: bl vsif_hook (infoframe task 0x4dcd94: mov.w fp, #0x80 before the Sony loop)"
+  },
+  {
+   "ram_address": "0x4d7afc",
+   "old": "d82952d1",
+   "new": "0bf208b3",
+   "what": "hook: b.w edid_hook (EDID parser 0x4d74a0, vendor data block: cmp r1, #0xd8; bne 0x4d7ba6)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x61c2d4",
+   "bytes": "4614c0f246182578cde9001015fb0680",
+   "what": "0x61c2b4 before the call: ring index, slot address"
+  },
+  {
+   "ram_address": "0x61c2e8",
+   "bytes": "0146002039b921784a1c032a38bf1046",
+   "what": "0x61c2b4 after the call: index update"
+  },
+  {
+   "ram_address": "0x4dcdd4",
+   "bytes": "54f02ceb002840f0a68053a06df09ced",
+   "what": "infoframe task before the hook: event, log call"
+  },
+  {
+   "ram_address": "0x4dcde8",
+   "bytes": "20e06ff07f0151fa8bf30e21042b0cd8",
+   "what": "infoframe task after the hook"
+  },
+  {
+   "ram_address": "0x4d7aec",
+   "bytes": "0698052859d304eb0a00417803294cd0",
+   "what": "EDID parser: length check, block address, HDMI OUI test"
+  },
+  {
+   "ram_address": "0x4d7b00",
+   "bytes": "81785d2908bfc07808bfc4284bd13be0",
+   "what": "EDID parser: the 0xd8 OUI test"
+  },
+  {
+   "ram_address": "0xae2f50",
+   "bytes": "7847c04604f01fe5aca7530000000000",
+   "what": "the last bytes of the code section (ends 0xae2f5a)"
+  },
+  {
+   "ram_address": "0xae3860",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  },
+  {
+   "ram_address": "0xae3950",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  },
+  {
+   "ram_address": "0xae3954",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  },
+  {
+   "ram_address": "0xae395c",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  },
+  {
+   "ram_address": "0xae3960",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  },
+  {
+   "ram_address": "0xae3974",
+   "bytes": "00000000",
+   "what": "a zero word inside the blob, not written"
+  }
+ ],
+ "undo_reverse": true,
+ "order": "the blob's words first, the hooks last (the EDID hook last of all): level 16 writes in table order; its undo after a failed write runs backwards (WORDS_UNDO_REVERSE), so the hooks go before the code they branch to"
+}
