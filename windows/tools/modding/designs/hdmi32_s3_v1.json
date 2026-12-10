@@ -24,64 +24,71 @@
   "hdmi32_pro_s3_v1"
  ],
  "summary": {
-  "sites": 24,
+  "sites": 25,
+  "unique_sites": 24,
   "bytes": 96,
   "guards": 12
  },
  "sites": [
   {
+   "ram_address": "0x1e4fe4",
+   "old": "acf80000",
+   "new": "080c1ce0",
+   "note": "picture_ratio phase 1 @ 0x1e4fe4: lsrs r0, r1, #16; b 0x1e5022 (safe bypass before dead-window edits)"
+  },
+  {
    "ram_address": "0x1e4fd8",
    "old": "2dd20020",
    "new": "2dd2080c",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fd8 (4B aligned, 0x1e4fe0 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fd8 (4B aligned, dead-window / guarded by phase 1)"
   },
   {
    "ram_address": "0x1e4fdc",
    "old": "acf80410",
    "new": "21e00320",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fdc (4B aligned, 0x1e4fe0 last)"
-  },
-  {
-   "ram_address": "0x1e4fe4",
-   "old": "acf80000",
-   "new": "f9d1002b",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fe4 (4B aligned, 0x1e4fe0 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fdc (4B aligned, dead-window / guarded by phase 1)"
   },
   {
    "ram_address": "0x1e4fe8",
    "old": "acf80200",
    "new": "4ff0020e",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fe8 (4B aligned, 0x1e4fe0 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fe8 (4B aligned, dead-window / guarded by phase 1)"
   },
   {
    "ram_address": "0x1e4fec",
    "old": "080c1de0",
    "new": "f7d0f4e7",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fec (4B aligned, 0x1e4fe0 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fec (4B aligned, dead-window / guarded by phase 1)"
   },
   {
    "ram_address": "0x1e4fe0",
    "old": "2de00020",
    "new": "ece7022a",
-   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fe0 (4B aligned, 0x1e4fe0 last)"
+   "note": "picture_ratio 3:2 HDMI pillarbox word @ 0x1e4fe0 (4B aligned, dead-window / guarded by phase 1)"
   },
   {
-   "ram_address": "0x1e53b4",
-   "old": "88470728",
-   "new": "88470425",
-   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1e53b4"
-  },
-  {
-   "ram_address": "0x1e53b8",
-   "old": "26d80325",
-   "new": "09240728",
-   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1e53b8"
+   "ram_address": "0x1e4fe4",
+   "old": "080c1ce0",
+   "new": "f9d1002b",
+   "note": "picture_ratio phase 2 @ 0x1e4fe4: bne 0x1e4fda; cmp r3, #0 (activates 3:2 HDMI pillarbox)"
   },
   {
    "ram_address": "0x1e53bc",
    "old": "0824dfe8",
    "new": "24d8dfe8",
-   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1e53bc"
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB (bhi-first order) @ 0x1e53bc"
+  },
+  {
+   "ram_address": "0x1e53b8",
+   "old": "26d80325",
+   "new": "09240728",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB (bhi-first order) @ 0x1e53b8"
+  },
+  {
+   "ram_address": "0x1e53b4",
+   "old": "88470728",
+   "new": "88470425",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB (bhi-first order) @ 0x1e53b4"
   },
   {
    "ram_address": "0x1e5418",
@@ -102,16 +109,16 @@
    "note": "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27 @ 0x1e54ac"
   },
   {
-   "ram_address": "0x1e54b0",
-   "old": "c9e70525",
-   "new": "c9e70a25",
-   "note": "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27 @ 0x1e54b0"
-  },
-  {
    "ram_address": "0x1e54b4",
    "old": "1024c6e7",
    "new": "1b24c6e7",
    "note": "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27 @ 0x1e54b4"
+  },
+  {
+   "ram_address": "0x1e54b0",
+   "old": "c9e70525",
+   "new": "c9e70a25",
+   "note": "hdmi_desqueeze_ratio 1.3x 20/39 & stock 1.8x 10/27 @ 0x1e54b0"
   },
   {
    "ram_address": "0x1e4e78",
@@ -150,16 +157,16 @@
    "note": "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27 @ 0x1e4edc"
   },
   {
-   "ram_address": "0x1e4ee0",
-   "old": "4ff0050a",
-   "new": "4ff00a0a",
-   "note": "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27 @ 0x1e4ee0"
-  },
-  {
    "ram_address": "0x1e4ee4",
    "old": "1025b869",
    "new": "1b25b869",
    "note": "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27 @ 0x1e4ee4"
+  },
+  {
+   "ram_address": "0x1e4ee0",
+   "old": "4ff0050a",
+   "new": "4ff00a0a",
+   "note": "desqueeze_ratio 1.3x 20/39, 1.5x 4/9, stock 1.8x 10/27 @ 0x1e4ee0"
   },
   {
    "ram_address": "0x6122ec",

@@ -1686,19 +1686,68 @@ __attribute__((noinline)) static int word_write(const struct ram_word *s, const 
     return sen_dma_transfer(1, l16_phys, base, 64) != 0;
 }
 #endif
+static int word_eq(const struct ram_word *s, const u8 *p, const u8 *want)
+{
+#ifdef WORDS_MASK
+    for (u32 i = 0; i < 4; i++) if (s->mask[i] && p[i] != want[i]) return 0;
+#else
+    (void)s;
+    for (u32 i = 0; i < 4; i++) if (p[i] != want[i]) return 0;
+#endif
+    return 1;
+}
+#if !WORDS_IS_CHECK || !defined(WORDS_ORDERED)
 /* What a site holds: 0 its FROM bytes, 1 its TO bytes, 2 something else, 3 the read failed. */
 static int word_state(const struct ram_word *s)
 {
     const u8 *p = cp_read(s->address, 4);
     if (!p) return 3;
-    int from = 1, to = 1;
-#ifdef WORDS_MASK
-    for (u32 i = 0; i < 4; i++) if (s->mask[i]) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
-#else
-    for (u32 i = 0; i < 4; i++) { if (p[i] != FROM(s)[i]) from = 0; if (p[i] != TO(s)[i]) to = 0; }
-#endif
+    int from = word_eq(s, p, FROM(s));
+    int to = word_eq(s, p, TO(s));
     return to ? 1 : from ? 0 : 2;
 }
+#endif
+#if defined(WORDS_ORDERED) && !WORDS_IS_CHECK
+static int is_later_step(u64 j, u64 i)
+{
+    return WORDS_IS_PUTBACK ? (j < i) : (j > i);
+}
+static int has_later_same(const struct ram_word *words, u64 i)
+{
+    for (u64 j = 0; j < N_WORDS; j++)
+        if (j != i && words[j].address == words[i].address && is_later_step(j, i))
+            return 1;
+    return 0;
+}
+/* Ordered-write state for entry i:
+ *   0 = holds FROM(i) (*at_from_now=1) or holds FROM(earlier) (*at_from_now=0)
+ *   1 = holds TO(i) (*later_match=(u64)-1) or holds TO(later) (*later_match=later_index)
+ *   2 = unexpected bytes, 3 = read failed. */
+static int word_state_ordered(const struct ram_word *words, u64 i, int *at_from_now, u64 *later_match)
+{
+    const struct ram_word *s = &words[i];
+    const u8 *p = cp_read(s->address, 4);
+    if (at_from_now) *at_from_now = 0;
+    if (later_match) *later_match = (u64)-1;
+    if (!p) return 3;
+    if (word_eq(s, p, TO(s))) return 1;
+    for (u64 j = 0; j < N_WORDS; j++) {
+        if (words[j].address == s->address && is_later_step(j, i) && word_eq(&words[j], p, TO(&words[j]))) {
+            if (later_match) *later_match = j;
+            return 1;
+        }
+    }
+    if (word_eq(s, p, FROM(s))) {
+        if (at_from_now) *at_from_now = 1;
+        return 0;
+    }
+    for (u64 j = 0; j < N_WORDS; j++) {
+        if (words[j].address == s->address && is_later_step(i, j) && word_eq(&words[j], p, FROM(&words[j])))
+            return 0;
+    }
+    return 2;
+}
+#endif
 static void say_word(const char *what, const struct ram_word *s) { put32(what, s->address); puts_(": "); }
 
 static void level16(void)
@@ -1739,19 +1788,39 @@ static void level16(void)
         puts_(same ? "SAME\n" : "!! DIFFERS\n");
         if (!same) bad = 1;
     }
-    u32 n_stock = 0, n_target = 0;
+    u32 n_stock = 0, n_target = 0, n_partly = 0;
     for (u64 i = 0; i < N_WORDS; i++) {
         const struct ram_word *s = &words[i];
+#ifdef WORDS_ORDERED
+        int dup = 0;
+        for (u64 j = 0; j < i; j++) if (words[j].address == s->address) { dup = 1; break; }
+        if (dup) continue;
+        u64 last = i;
+        for (u64 j = i + 1; j < N_WORDS; j++) if (words[j].address == s->address) last = j;
+        say_word("site", s);
+        const u8 *p = cp_read(s->address, 4);
+        if (!p) { puts_("!! NOT READ\n"); bad = 1; }
+        else if (word_eq(s, p, s->stock)) { puts_("STOCK\n"); n_stock++; }
+        else if (word_eq(&words[last], p, words[last].changed)) { puts_("TARGET\n"); n_target++; }
+        else {
+            int mid = 0;
+            for (u64 j = i; j < last; j++)
+                if (words[j].address == s->address && word_eq(&words[j], p, words[j].changed)) { mid = 1; break; }
+            if (mid) { puts_("PARTLY\n"); n_partly++; }
+            else { puts_("!! OTHER\n"); bad = 1; }
+        }
+#else
         say_word("site", s);
         int st = word_state(s);
         if (st == 3) { puts_("!! NOT READ\n"); bad = 1; }
         else if (st == 0) { puts_("STOCK\n"); n_stock++; }
         else if (st == 1) { puts_("TARGET\n"); n_target++; }
         else { puts_("!! OTHER\n"); bad = 1; }
+#endif
     }
     if (bad) puts_("== level " RC_STR(LEVEL) " verdict: NOT READY: see the lines above\n");
-    else if (!n_target) puts_("== level " RC_STR(LEVEL) " verdict: READY: every guard is as in the file and every site holds the stock bytes\n");
-    else if (!n_stock) puts_("== level " RC_STR(LEVEL) " verdict: APPLIED: every guard is as in the file and every site holds the design's bytes\n");
+    else if (!n_target && !n_partly) puts_("== level " RC_STR(LEVEL) " verdict: READY: every guard is as in the file and every site holds the stock bytes\n");
+    else if (!n_stock && !n_partly) puts_("== level " RC_STR(LEVEL) " verdict: APPLIED: every guard is as in the file and every site holds the design's bytes\n");
     else puts_("== level " RC_STR(LEVEL) " verdict: PARTLY APPLIED: some sites hold the stock bytes, some the design's\n");
 #else
     i64 fd = sys_open(TEST_ROOT "/dev/mem", F_RDWR_SYNC, 0);
@@ -1772,20 +1841,49 @@ static void level16(void)
     puts_("checks passed: the bytes beside the sites are as expected\n");
     puts_("pass 1: read every site; nothing is written unless all are as expected\n");
     u32 todo = 0;
+#ifdef WORDS_ORDERED
+    u8 todo_step[N_WORDS];
+    u64 sup_step[N_WORDS];
+#endif
     for (u64 k = 0; k < N_WORDS; k++) {
 #ifdef WORDS_ORDERED
-        u64 i = WORDS_IS_PUTBACK ? k : (N_WORDS - 1 - k);
+        u64 i = WORDS_IS_PUTBACK ? (N_WORDS - 1 - k) : k;
+        u64 later_match = (u64)-1;
+        todo_step[k] = 0;
+        sup_step[k] = (u64)-1;
 #else
         u64 i = k;
 #endif
         const struct ram_word *s = &words[i];
         say_word("site", s);
+#ifdef WORDS_ORDERED
+        int st = word_state_ordered(words, i, 0, &later_match);
+#else
         int st = word_state(s);
+#endif
         if (st == 3) { puts_("!! read failed; nothing is written\n"); goto out; }
-        if (st == 0) { puts_("as expected\n"); todo++; }
-        else if (st == 1) puts_("already holds the target bytes\n");
-        else { puts_("!! holds neither the earlier nor the new bytes; nothing is written\n"); goto out; }
+        if (st == 0) {
+            puts_("as expected\n");
+            todo++;
+#ifdef WORDS_ORDERED
+            todo_step[k] = 1;
+#endif
+        } else if (st == 1) {
+            puts_("already holds the target bytes\n");
+#ifdef WORDS_ORDERED
+            if (later_match != (u64)-1)
+                sup_step[k] = WORDS_IS_PUTBACK ? (N_WORDS - 1 - later_match) : later_match;
+#endif
+        } else { puts_("!! holds neither the earlier nor the new bytes; nothing is written\n"); goto out; }
     }
+#ifdef WORDS_ORDERED
+    for (u64 k = 0; k < N_WORDS; k++) {
+        if (sup_step[k] == (u64)-1) continue;
+        for (u64 ms = k + 1; ms < sup_step[k]; ms++) {
+            if (todo_step[ms]) { puts_("!! out-of-order repeated site state; nothing is written\n"); goto out; }
+        }
+    }
+#endif
     if (!todo) { puts_("NOTHING TO DO: every site already holds the target bytes\n"); goto out; }
 
     puts_("pass 2: write, and read each site back\n");
@@ -1793,15 +1891,21 @@ static void level16(void)
     for (u64 k = 0; k < N_WORDS && !failed; k++) {
 #ifdef WORDS_ORDERED
         u64 i = WORDS_IS_PUTBACK ? (N_WORDS - 1 - k) : k;
+        int at_from_now = 0;
+        int st = word_state_ordered(words, i, &at_from_now, 0);
 #else
         u64 i = k;
+        int st = word_state(&words[i]);
 #endif
         const struct ram_word *s = &words[i];
-        int st = word_state(s);
         if (st == 3) { say_word("site", s); puts_("!! read failed\n"); failed = 1; break; }
         if (st == 1) continue;                                      /* was already there in pass 1 */
         say_word("site", s);
+#ifdef WORDS_ORDERED
+        if (st != 0 || !at_from_now) { puts_("!! no longer holds the bytes it held in pass 1\n"); failed = 1; break; }
+#else
         if (st != 0) { puts_("!! no longer holds the bytes it held in pass 1\n"); failed = 1; break; }
+#endif
         done[i] = 1;                                                /* from here on it counts as touched */
         if (word_write(s, TO(s))) { puts_("!! write failed\n"); failed = 1; break; }
         if (word_state(s) != 1) { puts_("!! not as written on read-back\n"); failed = 1; break; }
@@ -1810,6 +1914,9 @@ static void level16(void)
     if (!failed) {
         puts_("pass 3: read every site once more\n");
         for (u64 i = 0; i < N_WORDS; i++) {
+#ifdef WORDS_ORDERED
+            if (has_later_same(words, i)) continue;
+#endif
             const struct ram_word *s = &words[i];
             if (word_state(s) != 1) { say_word("site", s); puts_("!! does not hold the target bytes\n"); failed = 1; }
         }

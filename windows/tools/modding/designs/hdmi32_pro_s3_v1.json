@@ -25,6 +25,7 @@
  ],
  "summary": {
   "sites": 60,
+  "unique_sites": 60,
   "bytes": 240,
   "guards": 7,
   "cave_range": [
