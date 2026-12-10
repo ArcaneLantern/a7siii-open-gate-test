@@ -126,7 +126,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # Blackmagic RAW metadata to a Video Assist (brawmeta_s3_v1; EXPERIMENTAL, NOT RUN on a camera or with a Video Assist)
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
+         "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",),
+         # Focus Magnifier during Bright Monitoring (brightmag_s3_v1; offline-emulated only, NOT yet run on physical hardware)
+         "brightmag-check": ("w36",), "brightmag": ("w36", "w37"), "brightmag-putback": ("w38",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
@@ -156,6 +158,7 @@ def big6_argv(argv):
 
 
 IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
+BRIGHTMAG_STATES = ("brightmag-check", "brightmag", "brightmag-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
@@ -359,9 +362,9 @@ def engine(name="one_session"):
 
 def plan_for(steps, applying):
     """The steps of one session: an apply (or screen) starts with the read-only check, the READY gate in the same connection.
-    Steps that start with their own read-only check (B15) skip the generic check so they can run on top of an applied open-gate state; so
-    does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
-    return (("check",) if applying and steps[0] not in ("B15", "G37") else ()) + tuple(steps)
+    Steps that start with their own read-only check (B15 / w36) skip the generic check so they can run on top of an applied open-gate state;
+    so does the Big 6 step alone (G37 checks its own three bytes and refuses any other value)."""
+    return (("check",) if applying and steps[0] not in ("B15", "G37", "w36") else ()) + tuple(steps)
 
 
 def offline(mode, plan, one):
@@ -469,6 +472,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="the Big 6 step alone (the form big6)")
     ap.add_argument("--big6-putback", action="store_true", help="the Big 6 step's put back alone (the form big6-putback)")
     ap.add_argument("--ibis-roll-lock", action="store_true", help="lock IBIS roll axis (4-axis stabilization: Pitch/Yaw/X/Y only, r16/r17) for anamorphic shooting; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE")
+    ap.add_argument("--bright-mag", action="store_true", help="also unlock Focus Magnifier during Bright Monitoring (w36/w37/w38; offline-emulated only, NOT yet run on physical hardware)")
     a = ap.parse_args(big6_argv(sys.argv[1:]))
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
@@ -487,12 +491,12 @@ def main():
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
-    if a.big6 and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
-    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+    if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock or a.bright_mag):
         raise SystemExit("braw and braw-putback go alone (apply the other steps in their own run). Nothing was sent.")
-    if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
-        raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
+    if (any_nr or a.animal_eye_af or a.bright_mag or a.big6 or a.ibis_roll_lock) and a.what in ("ddxbase-check", "brightmag-check"):
+        raise SystemExit("%s is read-only; write flags apply to write forms only. Nothing was sent." % a.what)
+    if a.bright_mag and a.what in BRIGHTMAG_STATES:
+        raise SystemExit("--bright-mag is redundant with %s. Nothing was sent." % a.what)
     with_screen = state and not a.no_screen
     if state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
@@ -500,9 +504,11 @@ def main():
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
-    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
+    applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock", "brightmag")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
+    if a.bright_mag:
+        steps = steps + ("w36", "w37") if applying else ("w38",) + steps
     if a.what in NR_STATES:
         steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
@@ -537,8 +543,12 @@ def main():
     say()
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
+    elif a.what == "brightmag-check":
+        say("This is READ-ONLY (zero memory writes): it checks all guards and the Bright Monitoring exclusion word of brightmag_s3_v1.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("brightmag", "brightmag-putback") or a.bright_mag:
+        say("BRIGHTMAG STEP (brightmag_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Unlocks Focus Magnifier during Bright Monitoring in appFw.so.")
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -594,7 +604,7 @@ def main():
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES or a.what in BRIGHTMAG_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -658,6 +668,9 @@ def main():
     if any(k in ("r16", "r17") for k in steps):
         say("4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1) %s (%s; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or ibis-roll-lock-putback returns it to stock."
             % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("r16", "r17"))))
+    if any(k in ("w37", "w38") for k in steps):
+        say("Bright Monitoring Focus Magnifier %s: %s (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE). A cold boot (battery out for 10 seconds) or brightmag-putback restores stock."
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k in ("w37", "w38"))))
     if with_screen and applying:
         say("The screen steps: in movie mode the rear screen and the viewfinder should now show the whole picture at 3:2,")
         say("  with thin black bars above and below (the screen is 4:3). A circle should look round.")
