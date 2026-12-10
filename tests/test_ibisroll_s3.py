@@ -1,0 +1,564 @@
+"""Offline verification, AArch64 ELF emulation, and ARM32 Thumb-2 Unicorn tests for 4-Axis Anamorphic IBIS Roll Lock (`ibisroll_s3_v1`, r16 / r17).
+
+OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
+"""
+import hashlib
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from unicorn import UC_ARCH_ARM, UC_ARCH_ARM64, UC_HOOK_CODE, UC_HOOK_INTR, UC_MODE_ARM, UC_MODE_THUMB, Uc
+from unicorn import arm64_const as A64
+from unicorn.arm_const import (
+    UC_ARM_REG_LR,
+    UC_ARM_REG_R0,
+    UC_ARM_REG_R1,
+    UC_ARM_REG_R12,
+    UC_ARM_REG_SP,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
+sys.path.insert(0, str(CT6))
+import ct1_common as c  # noqa: E402
+import s3_apply  # noqa: E402
+import s3_run  # noqa: E402
+
+BASE = 0x108000
+DESIGN_PATH = ROOT / "windows/tools/modding/designs/ibisroll_s3_v1.json"
+HEADER_PATH = CT6 / "helper/expected_words_ibisroll_s3_v1.h"
+
+
+def _find_cpapp():
+    candidates = []
+    if os.environ.get("A7S3_CPAPP_B"):
+        candidates.append(Path(os.environ["A7S3_CPAPP_B"]))
+    if os.environ.get("A7S3_FW_DIR"):
+        fw_dir = Path(os.environ["A7S3_FW_DIR"])
+        candidates.extend([fw_dir / "cpapp-b.bin", fw_dir / "nflasha8/cpapp-b.bin", fw_dir / "nflasha8_unpacked/cpapp-b.bin"])
+    candidates.extend([
+        ROOT / "windows/work/extracted/a7s3_501/0700_part_image/dev/nflasha8/cpapp-b.bin",
+        ROOT / "windows/work/extracted/a7s3_501/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin",
+    ])
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
+def parse_header():
+    text = HEADER_PATH.read_text(encoding="utf8")
+    words_block = text.split("ram_words[] = {")[1].split("};")[0]
+    words = []
+    for m in re.finditer(r"\{\s*(0x[0-9a-fA-F]+),\s*\{([^}]+)\},\s*\{([^}]+)\}\s*\}", words_block):
+        addr = int(m.group(1), 16)
+        stock = bytes(int(x, 16) for x in m.group(2).split(","))
+        changed = bytes(int(x, 16) for x in m.group(3).split(","))
+        words.append((addr, stock, changed))
+    guards_block = text.split("ram_guards[] = {")[1].split("};")[0]
+    guards = []
+    for m in re.finditer(r"\{\s*(0x[0-9a-fA-F]+),\s*(\d+),\s*\{([^}]+)\}\s*\}", guards_block):
+        addr = int(m.group(1), 16)
+        length = int(m.group(2))
+        raw = bytes(int(x, 16) for x in m.group(3).split(","))[:length]
+        guards.append((addr, length, raw))
+    return words, guards
+
+
+def encode_thumb_movw(rd, imm16):
+    imm4 = (imm16 >> 12) & 0xF
+    i = (imm16 >> 11) & 1
+    imm3 = (imm16 >> 8) & 0x7
+    imm8 = imm16 & 0xFF
+    return struct.pack("<HH", 0xF240 | (i << 10) | imm4, (imm3 << 12) | (rd << 8) | imm8)
+
+
+def encode_thumb_bw(from_addr, to_addr):
+    offset = to_addr - (from_addr + 4)
+    imm24 = offset >> 1
+    s = (imm24 >> 23) & 1
+    i1 = (~((imm24 >> 22) & 1) ^ s) & 1
+    i2 = (~((imm24 >> 21) & 1) ^ s) & 1
+    imm10 = (imm24 >> 11) & 0x3FF
+    imm11 = imm24 & 0x7FF
+    hw1 = 0xF000 | (s << 10) | imm10
+    hw2 = 0x9000 | (i1 << 13) | (1 << 12) | (i2 << 11) | imm11
+    return struct.pack("<HH", hw1, hw2)
+
+
+def _elf_needed(so_path):
+    elf = so_path.read_bytes()
+    off, es, num = struct.unpack_from("<Q", elf, 0x20)[0], *struct.unpack_from("<HH", elf, 0x36)
+    ph = [struct.unpack_from("<IIQQQQQQ", elf, off + k * es) for k in range(num)]
+    va2off = lambda va: next(p[2] + va - p[3] for p in ph if p[0] == 1 and p[3] <= va < p[3] + p[5])
+    dyn = next(p for p in ph if p[0] == 2)
+    tags, needed = {}, []
+    for o in range(dyn[2], dyn[2] + dyn[5], 16):
+        t, v = struct.unpack_from("<qQ", elf, o)
+        if t == 0:
+            break
+        needed.append(v) if t == 1 else tags.__setitem__(t, v)
+    cstr = lambda o: elf[o:elf.index(b"\0", o)].decode()
+    return [cstr(va2off(tags[5]) + n) for n in needed]
+
+
+def _load_elf_arm64(so_path):
+    elf = so_path.read_bytes()
+    off, es, num = struct.unpack_from("<Q", elf, 0x20)[0], *struct.unpack_from("<HH", elf, 0x36)
+    ph = [struct.unpack_from("<IIQQQQQQ", elf, off + k * es) for k in range(num)]
+    SOB, STUB, BUF, PHYS, STACK, STOP = 0x10000000, 0x20000000, 0x30000000, 0x410000000, 0x40000000, 0x50000000
+    mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+    mu.reg_write(A64.UC_ARM64_REG_CPACR_EL1, mu.reg_read(A64.UC_ARM64_REG_CPACR_EL1) | (3 << 20))
+    for base, size in ((SOB, 0x100000), (STUB, 0x1000), (BUF, 0x2000), (STACK, 0x100000), (STOP, 0x1000)):
+        mu.mem_map(base, size)
+    for p in ph:
+        if p[0] == 1:
+            mu.mem_write(SOB + p[3], elf[p[2]:p[2] + p[5]])
+    va2off = lambda va: next(p[2] + va - p[3] for p in ph if p[0] == 1 and p[3] <= va < p[3] + p[5])
+    dyn = next(p for p in ph if p[0] == 2)
+    tags, needed = {}, []
+    for o in range(dyn[2], dyn[2] + dyn[5], 16):
+        t, v = struct.unpack_from("<qQ", elf, o)
+        if t == 0:
+            break
+        needed.append(v) if t == 1 else tags.__setitem__(t, v)
+    cstr = lambda o: elf[o:elf.index(b"\0", o)].decode()
+    assert [cstr(va2off(tags[5]) + n) for n in needed] == ["libsencore.so"]
+    name = lambda i: cstr(va2off(tags[5]) + struct.unpack_from("<I", elf, va2off(tags[6]) + 24 * i)[0])
+    stubs = {"_Z9dmm_allocjPj": STUB, "_Z8dmm_freej": STUB + 16, "sen_dma_transfer": STUB + 32}
+    for a in stubs.values():
+        mu.mem_write(a, struct.pack("<I", 0xD65F03C0))
+    for t, s in ((7, 8), (23, 2)):
+        for o in range(va2off(tags[t]), va2off(tags[t]) + tags[s], 24) if t in tags else ():
+            where, info, add = struct.unpack_from("<QQq", elf, o)
+            val = SOB + add if info & 0xFFFFFFFF == 1027 else stubs[name(info >> 32)]
+            mu.mem_write(SOB + where, struct.pack("<Q", val))
+    init = [struct.unpack("<Q", mu.mem_read(SOB + tags[25] + o, 8))[0] for o in range(0, tags[27], 8)]
+    return mu, SOB, STUB, BUF, PHYS, STACK, STOP, init
+
+
+def _run_write_elf(so_path, ram, fail_readback_after=None):
+    mu, _SOB, STUB, BUF, PHYS, STACK, STOP, init = _load_elf_arm64(so_path)
+    st = {"out": bytearray(), "writes": [], "alloc": 0, "n_writes": 0, "corrupt_next_read": False, "fds": {}}
+    X = lambda n: getattr(A64, "UC_ARM64_REG_X%d" % n)
+
+    def hook_code(uc, addr, _sz, _):
+        if addr == STUB:
+            uc.mem_write(uc.reg_read(X(1)), struct.pack("<I", 0x42))
+            uc.reg_write(X(0), PHYS)
+            st["alloc"] += 1
+        elif addr == STUB + 16:
+            assert uc.reg_read(X(0)) == 0x42
+            uc.reg_write(X(0), 0)
+            st["alloc"] -= 1
+        elif addr == STUB + 32:
+            d, src, dst, n = (uc.reg_read(X(i)) for i in range(4))
+            if d == 0:
+                assert dst == PHYS and src >= BASE and src + n <= BASE + len(ram)
+                data = bytearray(ram[src - BASE:src - BASE + n])
+                if st["corrupt_next_read"]:
+                    for i in range(len(data)):
+                        data[i] ^= 0x55
+                    st["corrupt_next_read"] = False
+                uc.mem_write(BUF, bytes(data))
+            elif d == 1:
+                assert src == PHYS and n == 64 and (dst & 63) == 0
+                old_line = bytes(ram[dst - BASE:dst - BASE + 64])
+                new_line = bytes(uc.mem_read(BUF, 64))
+                diffs = [i for i in range(64) if old_line[i] != new_line[i]]
+                ram[dst - BASE:dst - BASE + 64] = new_line
+                st["writes"].append((dst, diffs))
+                st["n_writes"] += 1
+                if fail_readback_after is not None and st["n_writes"] == fail_readback_after:
+                    st["corrupt_next_read"] = True
+            else:
+                raise AssertionError("bad DMA dir %d" % d)
+            uc.reg_write(X(0), 0)
+
+    def hook_svc(uc, _i, _):
+        nr, a0, a1, a2, _a3, a4, a5 = (uc.reg_read(X(i)) for i in (8, 0, 1, 2, 3, 4, 5))
+        if nr == 56:
+            raw = uc.mem_read(a1, 128)
+            path = raw[:raw.index(0)].decode()
+            if path == "/dev/mem":
+                r = 4
+            elif path.endswith("readcheck_result.txt"):
+                r = 3
+            elif path.startswith("/proc/"):
+                r = 5
+                st["fds"][5] = [b"im.elf\x00", 0]
+            else:
+                r = -2
+        elif nr == 63:
+            if a0 in st["fds"]:
+                buf, pos = st["fds"][a0]
+                chunk = buf[pos:pos + a2]
+                if chunk:
+                    uc.mem_write(a1, chunk)
+                st["fds"][a0][1] = pos + len(chunk)
+                r = len(chunk)
+            else:
+                r = 0
+        elif nr == 64:
+            if a0 == 3:
+                st["out"].extend(uc.mem_read(a1, a2))
+            r = a2
+        elif nr == 57:
+            st["fds"].pop(a0, None)
+            r = 0
+        elif nr == 222:
+            assert a4 == 4 and a5 == PHYS
+            r = BUF
+        elif nr in (61, 78, 160, 215, 172, 173, 174, 175, 176, 177):
+            r = 0 if nr != 172 else 100
+        else:
+            raise AssertionError("unexpected syscall %d" % nr)
+        uc.reg_write(X(0), r & 0xFFFFFFFFFFFFFFFF)
+
+    mu.hook_add(UC_HOOK_CODE, hook_code, begin=STUB, end=STUB + 64)
+    mu.hook_add(UC_HOOK_INTR, hook_svc)
+    for fn in init:
+        mu.reg_write(A64.UC_ARM64_REG_SP, STACK + 0xF0000)
+        mu.reg_write(A64.UC_ARM64_REG_X30, STOP)
+        mu.emu_start(fn, STOP)
+    assert st["alloc"] == 0
+    return st["out"].decode(), st
+
+
+class IbisRollS3Test(unittest.TestCase):
+    def test_libraries_are_present_and_pinned(self):
+        for step in ("r16", "r17"):
+            name, sha, _ = s3_run.WRITE_STEPS[step]
+            path = s3_run.S3 / name
+            self.assertTrue(path.is_file(), f"missing {path}")
+            self.assertEqual(c.sha256(path.read_bytes()), sha, step)
+            self.assertEqual(_elf_needed(path), ["libsencore.so"])
+            self.assertIn(b"ibisroll_s3_v1", path.read_bytes())
+
+    def test_level_numbers_and_step_ids_do_not_collide(self):
+        self.assertEqual(s3_run.LEVELS["r16"], 3116)
+        self.assertEqual(s3_run.LEVELS["r17"], 3117)
+        vals = [s3_run.LEVELS[k] for k in s3_run.WRITE_STEPS]
+        self.assertEqual(len(set(vals)), len(vals))
+        lower_keys = [k.lower() for k in s3_run.WRITE_STEPS]
+        self.assertEqual(len(set(lower_keys)), len(lower_keys))
+
+    def test_design_header_alignment_and_no_overlap(self):
+        design = json.loads(DESIGN_PATH.read_text(encoding="utf8"))
+        words, guards = parse_header()
+        self.assertEqual(len(words), 5)
+        self.assertEqual(len(design["sites"]), 5)
+        self.assertEqual(len(guards), 7)
+        self.assertEqual(len(design["guards"]), 7)
+        for s, (wa, ws, wc) in zip(design["sites"], words):
+            sa = int(s["ram_address"], 16)
+            self.assertEqual(sa, wa)
+            self.assertEqual(sa % 4, 0)
+            self.assertLessEqual(sa & 63, 60)
+            self.assertEqual(bytes.fromhex(s["old"]), ws)
+            self.assertEqual(bytes.fromhex(s["new"]), wc)
+            self.assertNotEqual(ws, wc)
+        for g, (ga, gl, gb) in zip(design["guards"], guards):
+            self.assertEqual(int(g["ram_address"], 16), ga)
+            self.assertTrue(0 < gl <= 16)
+            self.assertEqual(bytes.fromhex(g["bytes"]), gb)
+            for wa, _, _ in words:
+                self.assertFalse(ga < wa + 4 and wa < ga + gl)
+        my_spans = [(wa, wa + 4) for wa, _, _ in words]
+        for other_path in sorted((ROOT / "windows/tools/modding/designs").glob("*.json")):
+            if other_path == DESIGN_PATH:
+                continue
+            other = json.loads(other_path.read_text(encoding="utf8"))
+            for item in other.get("sites", []):
+                if "ram_address" in item:
+                    oa = int(item["ram_address"], 16)
+                    on = len(item.get("old", "")) // 2
+                    for a0, a1 in my_spans:
+                        self.assertFalse(oa < a1 and a0 < oa + on, f"overlap with {other_path.name} at {oa:#x}")
+
+    def test_forms_flags_launchers_and_desktop_options(self):
+        self.assertEqual(s3_apply.STEPS["ibis-roll-lock"], ("r16",))
+        self.assertEqual(s3_apply.STEPS["ibis-roll-lock-putback"], ("r17",))
+        for name in ("ibis_roll_lock_apply", "ibis_roll_lock_putback"):
+            self.assertTrue((ROOT / "macos" / f"{name}.command").is_file(), name)
+            self.assertTrue((ROOT / "windows" / f"{name}.cmd").is_file(), name)
+        opts = json.loads((ROOT / "desktop/kit_options.json").read_text(encoding="utf8"))
+        actions = [tuple(a["args"]) for a in opts["actions"]]
+        self.assertIn(("ibis-roll-lock",), actions)
+        self.assertIn(("ibis-roll-lock-putback",), actions)
+        self.assertIn("--ibis-roll-lock", opts["extra"])
+        box_args = [tuple(b["args"]) for b in opts["boxes"]]
+        self.assertIn(("--ibis-roll-lock",), box_args)
+
+        run = lambda *args: subprocess.run(
+            [sys.executable, "-I", "-B", str(CT6 / "s3_apply.py"), *args, "--dry-run"],
+            capture_output=True, text=True, encoding="utf8", errors="replace",
+        )
+        for what, step in (
+            ("apply", "r16"), ("putback", "r17"),
+            ("apply4224", "r16"), ("putback4224", "r17"),
+            ("realrows", "r16"), ("realrows-putback", "r17"),
+        ):
+            r = run(what, "--ibis-roll-lock")
+            self.assertEqual(r.returncode, 0, (what, r.stdout[-300:], r.stderr[-300:]))
+            order = [ln.split()[1] for ln in r.stdout.splitlines() if ln[:4].strip().rstrip(".").isdigit() and len(ln.split()) > 1]
+            if step == "r16":
+                self.assertEqual(order[-1], "r16", order)
+            else:
+                self.assertEqual(order[0], "r17", order)
+        self.assertNotEqual(run("ddxbase-check", "--ibis-roll-lock").returncode, 0)
+
+    def test_selftest_dry_run_and_header_ok(self):
+        for what in ("ibis-roll-lock", "ibis-roll-lock-putback"):
+            for mode in ("--selftest", "--dry-run"):
+                r = subprocess.run(
+                    [sys.executable, "-I", "-B", str(CT6 / "s3_apply.py"), what, mode],
+                    capture_output=True, text=True, encoding="utf8", errors="replace",
+                )
+                self.assertEqual(r.returncode, 0, (what, mode, r.stdout[-400:], r.stderr[-400:]))
+                if mode == "--selftest":
+                    self.assertIn("every check passed", r.stdout)
+
+        with patch.object(s3_run, "WHICH", "r16"):
+            res16 = s3_run.write_result(b"readcheck 1 level 16\neuid 0\n== level 16: apply the words of ibisroll_s3_v1\nDONE: every site holds the target bytes (apply)\n== done, bytes written before this line: 90\n")
+            self.assertTrue(res16["header_ok"])
+            self.assertTrue(res16["s3"]["ok"])
+        with patch.object(s3_run, "WHICH", "r17"):
+            res17 = s3_run.write_result(b"readcheck 1 level 17\neuid 0\n== level 17: put back the words of ibisroll_s3_v1\nDONE: every site holds the target bytes (put back)\n== done, bytes written before this line: 100\n")
+            self.assertTrue(res17["header_ok"])
+            self.assertTrue(res17["s3"]["ok"])
+
+    def test_aarch64_elf_emulation_full_lifecycle(self):
+        design = json.loads(DESIGN_PATH.read_text(encoding="utf8"))
+        cp_path = _find_cpapp()
+        if cp_path is not None:
+            stock = cp_path.read_bytes()
+            self.assertEqual(hashlib.sha256(stock).hexdigest(), design["artifact_sha256"])
+        else:
+            max_end = max(int(e["ram_address"], 16) + 64 for e in design["sites"] + design["guards"])
+            buf = bytearray(((max_end - BASE + 0x1FFF) & ~0xFFF))
+            for s in design["sites"]:
+                a = int(s["ram_address"], 16) - BASE
+                buf[a:a + 4] = bytes.fromhex(s["old"])
+            for g in design["guards"]:
+                a = int(g["ram_address"], 16) - BASE
+                b = bytes.fromhex(g["bytes"])
+                buf[a:a + len(b)] = b
+            stock = bytes(buf)
+
+        r16 = s3_run.S3 / s3_run.WRITE_STEPS["r16"][0]
+        r17 = s3_run.S3 / s3_run.WRITE_STEPS["r17"][0]
+
+        ram = bytearray(stock)
+        # 1. Clean apply (r16) -> 5 cache-line DMA writes
+        out, st = _run_write_elf(r16, ram)
+        self.assertIn("DONE: every site holds the target bytes (apply)", out)
+        self.assertEqual(len(st["writes"]), 5)
+        expected_applied = bytearray(stock)
+        for s in design["sites"]:
+            a = int(s["ram_address"], 16) - BASE
+            expected_applied[a:a + 4] = bytes.fromhex(s["new"])
+        self.assertEqual(bytes(ram), bytes(expected_applied))
+
+        # 2. Idempotency: re-running r16 writes 0 bytes
+        out2, st2 = _run_write_elf(r16, ram)
+        self.assertEqual(len(st2["writes"]), 0)
+        self.assertIn("NOTHING TO DO", out2)
+
+        # 3. Putback (r17) -> 5 cache-line DMA writes, bit-exact stock restored
+        out3, st3 = _run_write_elf(r17, ram)
+        self.assertIn("DONE: every site holds the target bytes (put back)", out3)
+        self.assertEqual(len(st3["writes"]), 5)
+        self.assertEqual(bytes(ram), stock)
+
+        # 4. Guard-flip & foreign-site refusals across both r16 and r17 (0 writes!)
+        for so, base_img in ((r16, stock), (r17, bytes(expected_applied))):
+            for g in design["guards"]:
+                ga = int(g["ram_address"], 16) - BASE
+                gl = len(bytes.fromhex(g["bytes"]))
+                for off in {0, gl // 2, gl - 1}:
+                    bad = bytearray(base_img)
+                    bad[ga + off] ^= 0x01
+                    snap = bytes(bad)
+                    o, s = _run_write_elf(so, bad)
+                    self.assertEqual(len(s["writes"]), 0)
+                    self.assertEqual(bytes(bad), snap)
+                    self.assertIn("nothing is written", o)
+            for s_row in design["sites"]:
+                sa = int(s_row["ram_address"], 16) - BASE
+                bad = bytearray(base_img)
+                bad[sa] ^= 0xFF
+                snap = bytes(bad)
+                o, s = _run_write_elf(so, bad)
+                self.assertEqual(len(s["writes"]), 0)
+                self.assertEqual(bytes(bad), snap)
+                self.assertIn("nothing is written", o)
+
+        # 5. Readback-failure rollbacks restore bit-exact state
+        for so, base_img in ((r16, stock), (r17, bytes(expected_applied))):
+            for fail_k in (1, 3, 5):
+                bad = bytearray(base_img)
+                o, _ = _run_write_elf(so, bad, fail_readback_after=fail_k)
+                self.assertEqual(bytes(bad), base_img)
+                self.assertTrue("put back" in o or "rolled" in o or "did not stick" in o, o)
+
+    def test_arm32_thumb2_roll_lock_and_putback_from_design(self):
+        """ARM32 Thumb-2 Unicorn emulation proving Roll lock disables Roll IBIS & getters while preserving Pitch/Yaw, and putback restores 5-axis stock."""
+        words, guards = parse_header()
+        uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        for base, size in ((0x0097D000, 0x9000), (0x01191000, 0x2000), (0x013BA000, 0x2000), (0x0145D000, 0x1000), (0x02000000, 0x2000)):
+            uc.mem_map(base, size)
+
+        for addr, stock, _ in words:
+            uc.mem_write(addr, stock)
+        for addr, _, raw in guards:
+            uc.mem_write(addr, raw)
+        uc.mem_write(0x0097E954, bytes.fromhex("f0b503af"))          # push {r4..r7, lr}; add r7, sp, #0xc
+        uc.mem_write(0x0097E97C, bytes.fromhex("0880") + encode_thumb_bw(0x0097E97E, 0x0097F24E))  # strh r0,[r1]; b.w 0x97f24e
+        uc.mem_write(0x0097F24E, bytes.fromhex("09b0bde8000ff0bd"))  # add sp,#0x24; pop.w {r8..fp}; pop {r4..r7,pc}
+        uc.mem_write(0x0098547A, bytes.fromhex("00207047"))          # movs r0, #0 (roll enabled); bx lr
+        uc.mem_write(0x0097EA28, encode_thumb_movw(0, 0x5A15) + bytes.fromhex("8446") + encode_thumb_bw(0x0097EA2E, 0x0097F24E))
+        RET = 0x00985F00
+        uc.mem_write(RET, bytes.fromhex("00be"))
+
+        def run_func(pc_addr, r0=0, r1=0):
+            uc.reg_write(UC_ARM_REG_SP, 0x02001800)
+            uc.reg_write(UC_ARM_REG_LR, RET | 1)
+            uc.reg_write(UC_ARM_REG_R0, r0)
+            uc.reg_write(UC_ARM_REG_R1, r1)
+            uc.reg_write(UC_ARM_REG_R12, 0)
+            uc.emu_start(pc_addr | 1, RET)
+            return uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R12)
+
+        def seed_state():
+            uc.mem_write(0x0145D7D2, struct.pack("<HHh", 0x1234, 0x5678, -450))
+            uc.mem_write(0x01192038 + 0x0C, struct.pack("<HH", 0x0ABC, 0x0DEF))
+
+        # 1. Stock (5-axis)
+        seed_state()
+        _, r12 = run_func(0x0097E954)
+        self.assertEqual(r12, 0x5A15)
+        run_func(0x0097F44E, r0=0x01192038 + 0x1C, r1=0x01192038 + 0x1E)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0x1234, 0x5678))
+        r_ang1, _ = run_func(0x0097F468)
+        r_ang2, _ = run_func(0x0097F476)
+        self.assertEqual(struct.unpack("<h", struct.pack("<H", r_ang1 & 0xFFFF))[0], -450)
+        self.assertEqual(struct.unpack("<h", struct.pack("<H", r_ang2 & 0xFFFF))[0], -450)
+
+        # 2. Apply r16
+        for addr, _, changed in words:
+            uc.mem_write(addr, changed)
+        uc.ctl_remove_cache(0x0097D000, 0x00986000)
+        seed_state()
+        _, r12 = run_func(0x0097E954)
+        self.assertEqual(r12, 0)
+        self.assertEqual(struct.unpack("<H", uc.mem_read(0x0145D7D2, 2))[0], 0)
+        run_func(0x0097F44E, r0=0x01192038 + 0x1C, r1=0x01192038 + 0x1E)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0, 0))
+        self.assertEqual((run_func(0x0097F468)[0], run_func(0x0097F476)[0]), (0, 0))
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x0C, 4)), (0x0ABC, 0x0DEF))
+
+        # 3. Putback r17
+        for addr, stock, _ in words:
+            uc.mem_write(addr, stock)
+        uc.ctl_remove_cache(0x0097D000, 0x00986000)
+        seed_state()
+        _, r12 = run_func(0x0097E954)
+        self.assertEqual(r12, 0x5A15)
+        run_func(0x0097F44E, r0=0x01192038 + 0x1C, r1=0x01192038 + 0x1E)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0x1234, 0x5678))
+        r_ang1, _ = run_func(0x0097F468)
+        r_ang2, _ = run_func(0x0097F476)
+        self.assertEqual(struct.unpack("<h", struct.pack("<H", r_ang1 & 0xFFFF))[0], -450)
+        self.assertEqual(struct.unpack("<h", struct.pack("<H", r_ang2 & 0xFFFF))[0], -450)
+
+    def test_arm32_thumb2_full_cpapp_when_present(self):
+        """When A7S III 5.01 cpapp-b.bin is available, patch via compiled r16/r17 AArch64 ELFs and run the real reset block and getters in Unicorn."""
+        cpapp_path = _find_cpapp()
+        if cpapp_path is None:
+            self.skipTest("A7S III 5.01 cpapp-b.bin not present (set A7S3_CPAPP_B to enable real-firmware ARM32 emulation)")
+        stock = cpapp_path.read_bytes()
+        self.assertEqual(hashlib.sha256(stock).hexdigest(), json.loads(DESIGN_PATH.read_text(encoding="utf8"))["artifact_sha256"])
+
+        ram = bytearray(stock)
+        _run_write_elf(s3_run.S3 / s3_run.WRITE_STEPS["r16"][0], ram)
+        applied_bytes = bytes(ram)
+        _run_write_elf(s3_run.S3 / s3_run.WRITE_STEPS["r17"][0], ram)
+        self.assertEqual(bytes(ram), stock)
+
+        uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        for base, size in ((0x0097D000, 0x9000), (0x01191000, 0x2000), (0x013BA000, 0x2000), (0x0145D000, 0x1000), (0x014A2000, 0x1000), (0x02000000, 0x2000)):
+            uc.mem_map(base, size)
+        uc.mem_write(0x0097D000, stock[0x0097D000 - BASE:0x00986000 - BASE])
+
+        uc.mem_write(0x013BAE00, struct.pack("<HH", 0, 0x0042))
+        uc.mem_write(0x013BAE1C, struct.pack("<I", 0x013BAE00))
+        uc.mem_write(0x01191F00 + 0x1C, struct.pack("<I", 0))
+        RET = 0x00985F00
+        uc.mem_write(RET, bytes.fromhex("00be"))
+
+        # Sentinel at 0x0097ea28..0x0097ea32 to observe stock 5-axis integration branch
+        sentinel = encode_thumb_movw(0, 0x5A15) + bytes.fromhex("8446") + encode_thumb_bw(0x0097EA2E, 0x0097F24E)
+        uc.mem_write(0x0097EA28, sentinel)
+
+        def run_fn(addr, r0=0, r1=0):
+            uc.reg_write(UC_ARM_REG_SP, 0x02001800)
+            uc.reg_write(UC_ARM_REG_LR, RET | 1)
+            uc.reg_write(UC_ARM_REG_R0, r0)
+            uc.reg_write(UC_ARM_REG_R1, r1)
+            uc.reg_write(UC_ARM_REG_R12, 0)
+            uc.emu_start(addr | 1, RET)
+            return uc.reg_read(UC_ARM_REG_R0), uc.reg_read(UC_ARM_REG_R12)
+
+        def seed():
+            uc.mem_write(0x0145D7D0, struct.pack("<HHHH", 0x1111, 0x1234, 0x5678, 0xFE3E))
+            uc.mem_write(0x013BA9E4, struct.pack("<4I", 10, 20, 30, 40))
+            uc.mem_write(0x013BA9FC, struct.pack("<5I", 50, 60, 70, 80, 90))
+            uc.mem_write(0x014A2D2E, bytes([0, 7, 8]))
+            uc.mem_write(0x01192038 + 0x0C, struct.pack("<HH", 0x0ABC, 0x0DEF))
+
+        # 1. Stock
+        seed()
+        _, r12 = run_fn(0x0097E954)
+        self.assertEqual(r12, 0x5A15)
+        run_fn(0x0097E294)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0x1234, 0x5678))
+
+        # 2. Applied via ELF r16
+        uc.mem_write(0x0097D000, applied_bytes[0x0097D000 - BASE:0x00986000 - BASE])
+        uc.mem_write(0x0097EA28, sentinel)
+        uc.ctl_remove_cache(0x0097D000, 0x00986000)
+        seed()
+        _, r12 = run_fn(0x0097E954)
+        self.assertEqual(r12, 0)
+        self.assertEqual(struct.unpack("<H", uc.mem_read(0x0145D7D2, 2))[0], 0)
+        self.assertEqual(struct.unpack("<H", uc.mem_read(0x0145D7D6, 2))[0], 0)
+        self.assertEqual(struct.unpack("<H", uc.mem_read(0x0145D7D0, 2))[0], 0)
+        self.assertEqual(struct.unpack("<4I", uc.mem_read(0x013BA9E4, 16)), (0, 0, 0, 0))
+        self.assertEqual(struct.unpack("<5I", uc.mem_read(0x013BA9FC, 20)), (0, 0, 0, 0, 0))
+        self.assertEqual(list(uc.mem_read(0x014A2D2E, 3)), [1, 0, 0])
+        run_fn(0x0097E294)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0, 0))
+        self.assertEqual(run_fn(0x0097F468)[0], 0)
+        self.assertEqual(run_fn(0x0097F476)[0], 0)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x0C, 4)), (0x0ABC, 0x0DEF))
+
+        # 3. Putback via ELF r17
+        uc.mem_write(0x0097D000, stock[0x0097D000 - BASE:0x00986000 - BASE])
+        uc.mem_write(0x0097EA28, sentinel)
+        uc.ctl_remove_cache(0x0097D000, 0x00986000)
+        seed()
+        _, r12 = run_fn(0x0097E954)
+        self.assertEqual(r12, 0x5A15)
+        run_fn(0x0097E294)
+        self.assertEqual(struct.unpack("<HH", uc.mem_read(0x01192038 + 0x1C, 4)), (0x1234, 0x5678))
+
+
+if __name__ == "__main__":
+    unittest.main()

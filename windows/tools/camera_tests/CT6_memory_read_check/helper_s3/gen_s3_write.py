@@ -117,7 +117,10 @@ WORD_REGIONS = {"outsz2560_s3_v1": ((SIZE_TABLE,), ()),
                 # Blackmagic RAW metadata (M16 / M17; EXPERIMENTAL, not run): the code in the code section's padding (below ddxbase's cave at
                 # 0xae3f40) and the three hook words; guards beside each hook and at the end of the code before the padding
                 "brawmeta_s3_v1": (BRAW_SITES, BRAW_GUARDS),
-                "brawhooks_s3_v1": (BRAW_SITES[1:], BRAW_GUARDS)}
+                "brawhooks_s3_v1": (BRAW_SITES[1:], BRAW_GUARDS),
+                # 4-Axis Anamorphic IBIS Roll Lock (0x0097e968 Roll filter reset + 0x0097f454..0x0097f480 Roll getters)
+                "ibisroll_s3_v1": (((0x0097E968, 0x0097E96C), (0x0097F454, 0x0097F458), (0x0097F460, 0x0097F464), (0x0097F470, 0x0097F474), (0x0097F47C, 0x0097F480)),
+                                   ((0x0097E958, 0x0097E97C), (0x0097F444, 0x0097F490)))}
 
 
 def words_header(name="outsz2560_s3_v1"):
@@ -420,3 +423,4 @@ if __name__ == "__main__":
         print("   words header %s:" % n, words_header(n))
     print("   check header, ddxbase:", ddxbase_check_header())
     print("   mp header, Animal Eye AF appFw.so:", mp_appfw_data_header("animaleye_appfw_s3_v1"))
+    print("   words header, IBIS Roll Lock (r16 / r17):", words_header("ibisroll_s3_v1"))
