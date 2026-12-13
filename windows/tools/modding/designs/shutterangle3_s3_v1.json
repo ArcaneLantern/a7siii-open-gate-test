@@ -51,26 +51,26 @@
     "apply_ret": "0x169656c",
     "tramp_set_shut_seq": "0x169658c",
     "hook_set_shut_seq": "0x1696594",
-    "shut_seq_slow": "0x16965f0",
-    "shut_seq_idx_ok": "0x1696638",
-    "shut_seq_add_ok": "0x169664c",
-    "shut_seq_slower": "0x1696660",
-    "shut_seq_sub_ok": "0x1696670",
-    "shut_seq_zero": "0x1696680",
-    "shut_seq_store": "0x1696684",
-    "shut_seq_restore_tramp": "0x169669c",
-    "tramp_movie_fps_sync": "0x16966b4",
-    "hook_movie_fps_sync": "0x16966bc",
-    "movie_fps_sync_ret": "0x16966d8",
-    "tramp_file_format_sync": "0x16966e0",
-    "hook_file_format_sync": "0x16966e8",
-    "file_format_sync_ret": "0x1696704",
-    "tramp_sq_fps_sync": "0x169670c",
-    "hook_sq_fps_sync": "0x1696714",
-    "sq_fps_ret": "0x1696734",
-    "hook_key_remap": "0x1696740",
-    "key_toggled_off": "0x16967c4",
-    "key_consumed": "0x16967cc",
+    "shut_seq_slow": "0x16965ec",
+    "shut_seq_idx_ok": "0x1696634",
+    "shut_seq_add_ok": "0x1696648",
+    "shut_seq_slower": "0x169665c",
+    "shut_seq_sub_ok": "0x169666c",
+    "shut_seq_zero": "0x169667c",
+    "shut_seq_store": "0x1696680",
+    "shut_seq_restore_tramp": "0x1696698",
+    "tramp_movie_fps_sync": "0x16966b0",
+    "hook_movie_fps_sync": "0x16966b8",
+    "movie_fps_sync_ret": "0x16966d4",
+    "tramp_file_format_sync": "0x16966dc",
+    "hook_file_format_sync": "0x16966e4",
+    "file_format_sync_ret": "0x1696700",
+    "tramp_sq_fps_sync": "0x1696708",
+    "hook_sq_fps_sync": "0x1696710",
+    "sq_fps_ret": "0x1696730",
+    "hook_key_remap": "0x169673c",
+    "key_toggled_off": "0x16967c0",
+    "key_consumed": "0x16967c8",
     "key_pass_restore": "0x16967e8",
     "key_pass_fast": "0x1696808",
     "hook_osd_format": "0x169680c",
@@ -992,7 +992,7 @@
       "file_off": "0x1696590",
       "va": "0x1696590",
       "old": "010100003d0200001000000000000000",
-      "new": "5f714314c2ffff35293000b029712991",
+      "new": "5f714314293000b029712991df0309eb",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1002,7 +1002,7 @@
       "file_off": "0x16965a0",
       "va": "0x16965a0",
       "old": "e86f920500000000010100003d020000",
-      "new": "df0309eb40ffff54692600d029612291",
+      "new": "60ffff54692600d029612291df0309eb",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1012,7 +1012,7 @@
       "file_off": "0x16965b0",
       "va": "0x16965b0",
       "old": "1000000000000000f86f920500000000",
-      "new": "df0309ebc0feff54692600d029612591",
+      "new": "e0feff54692600d029612591df0309eb",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1022,7 +1022,7 @@
       "file_off": "0x16965c0",
       "va": "0x16965c0",
       "old": "010100003d0200001000000000000000",
-      "new": "df0309eb40feff5449c003d02a0140b9",
+      "new": "60feff5449c003d02a0140b96b668a52",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1032,7 +1032,7 @@
       "file_off": "0x16965d0",
       "va": "0x16965d0",
       "old": "0870920500000000010100003d020000",
-      "new": "6b668a526b66aa725f010b6ba1000054",
+      "new": "6b66aa725f010b6ba10000542a0d40b9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1042,7 +1042,7 @@
       "file_off": "0x16965e0",
       "va": "0x16965e0",
       "old": "10000000000000003880920500000000",
-      "new": "2a0d40b94afdff352a0540b90afdff34",
+      "new": "6afdff352a0540b92afdff34fd7bbda9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1052,7 +1052,7 @@
       "file_off": "0x16965f0",
       "va": "0x16965f0",
       "old": "010100003d0200001000000000000000",
-      "new": "fd7bbda9fd030091f35301a9e22300b9",
+      "new": "fd030091f35301a9e22300b9f30300aa",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1062,7 +1062,7 @@
       "file_off": "0x1696600",
       "va": "0x1696600",
       "old": "788c920500000000010100003d020000",
-      "new": "f30300aaf403012ad3feff97010c40b9",
+      "new": "f403012ad4feff97010c40b961040035",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1072,7 +1072,7 @@
       "file_off": "0x1696610",
       "va": "0x1696610",
       "old": "1000000000000000888c920500000000",
-      "new": "61040035010440b921040034dcfeff97",
+      "new": "010440b921040034ddfeff97e0030034",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1082,7 +1082,7 @@
       "file_off": "0x1696620",
       "va": "0x1696620",
       "old": "010100003d0200001000000000000000",
-      "new": "e0030034ccfeff97020840b95f480071",
+      "new": "cdfeff97020840b95f48007149000054",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1092,7 +1092,7 @@
       "file_off": "0x1696630",
       "va": "0x1696630",
       "old": "e88c920500000000010100003d020000",
-      "new": "49000054c20080529f0200712b010054",
+      "new": "c20080529f0200712b0100549f4a0071",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1102,7 +1102,7 @@
       "file_off": "0x1696640",
       "va": "0x1696640",
       "old": "1000000000000000f88c920500000000",
-      "new": "9f4a007149000054540280524200140b",
+      "new": "49000054540280524200140b5f480071",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1112,7 +1112,7 @@
       "file_off": "0x1696650",
       "va": "0x1696650",
       "old": "010100003d0200001000000000000000",
-      "new": "5f48007189010054420280520a000014",
+      "new": "89010054420280520a000014f403144b",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1122,7 +1122,7 @@
       "file_off": "0x1696660",
       "va": "0x1696660",
       "old": "a88d920500000000010100003d020000",
-      "new": "f403144b9f4a00714900005454028052",
+      "new": "9f4a007149000054540280525f00146b",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1132,7 +1132,7 @@
       "file_off": "0x1696670",
       "va": "0x1696670",
       "old": "1000000000000000b88d920500000000",
-      "new": "5f00146b630000544200144b02000014",
+      "new": "630000544200144b0200001402008052",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1142,7 +1142,7 @@
       "file_off": "0x1696680",
       "va": "0x1696680",
       "old": "010100003d0200001000000000000000",
-      "new": "02008052020800b91cffff9720008052",
+      "new": "020800b91dffff9720008052f35341a9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1152,7 +1152,7 @@
       "file_off": "0x1696690",
       "va": "0x1696690",
       "old": "c88d920500000000010100003d020000",
-      "new": "f35341a9fd7bc3a8c0035fd6e00313aa",
+      "new": "fd7bc3a8c0035fd6e00313aae103142a",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1162,7 +1162,7 @@
       "file_off": "0x16966a0",
       "va": "0x16966a0",
       "old": "1000000000000000d88d920500000000",
-      "new": "e103142ae22340b9f35341a9fd7bc3a8",
+      "new": "e22340b9f35341a9fd7bc3a8b8ffff17",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1172,7 +1172,7 @@
       "file_off": "0x16966b0",
       "va": "0x16966b0",
       "old": "010100003d0200001000000000000000",
-      "new": "b7ffff17fd7bbaa90dc93d14fd7bbea9",
+      "new": "fd7bbaa90ec93d14fd7bbea9fd030091",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1182,7 +1182,7 @@
       "file_off": "0x16966c0",
       "va": "0x16966c0",
       "old": "8095920500000000010100003d020000",
-      "new": "fd030091fcffff97a3feff97000440b9",
+      "new": "fcffff97a4feff97000440b940000034",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1192,7 +1192,7 @@
       "file_off": "0x16966d0",
       "va": "0x16966d0",
       "old": "1000000000000000b895920500000000",
-      "new": "4000003409ffff97fd7bc2a8c0035fd6",
+      "new": "0affff97fd7bc2a8c0035fd6fd7bbaa9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1202,7 +1202,7 @@
       "file_off": "0x16966e0",
       "va": "0x16966e0",
       "old": "010100003d0200001000000000000000",
-      "new": "fd7bbaa9b8ef3f14fd7bbea9fd030091",
+      "new": "b9ef3f14fd7bbea9fd030091fcffff97",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1212,7 +1212,7 @@
       "file_off": "0x16966f0",
       "va": "0x16966f0",
       "old": "38ae920500000000010100003d020000",
-      "new": "fcffff9798feff97000440b940000034",
+      "new": "99feff97000440b940000034fffeff97",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1222,7 +1222,7 @@
       "file_off": "0x1696700",
       "va": "0x1696700",
       "old": "100000000000000048ae920500000000",
-      "new": "fefeff97fd7bc2a8c0035fd6fd7bb9a9",
+      "new": "fd7bc2a8c0035fd6fd7bb9a9f0cd3e14",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1232,7 +1232,7 @@
       "file_off": "0x1696710",
       "va": "0x1696710",
       "old": "010100003d0200001000000000000000",
-      "new": "efcd3e14fd7bbea9fd030091fcffff97",
+      "new": "fd7bbea9fd030091fcffff97e01300b9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1242,7 +1242,7 @@
       "file_off": "0x1696720",
       "va": "0x1696720",
       "old": "58ae920500000000010100003d020000",
-      "new": "e01300b98cfeff97000440b940000034",
+      "new": "8dfeff97000440b940000034f3feff97",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1252,7 +1252,7 @@
       "file_off": "0x1696730",
       "va": "0x1696730",
       "old": "100000000000000068ae920500000000",
-      "new": "f2feff97e01340b9fd7bc2a8c0035fd6",
+      "new": "e01340b9fd7bc2a8c0035fd6290040b9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1262,7 +1262,7 @@
       "file_off": "0x1696740",
       "va": "0x1696740",
       "old": "010100003d0200001000000000000000",
-      "new": "290040b90a008052aa42a0722b010a4b",
+      "new": "0a008052aa42a0722b010a4b7f090071",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1272,7 +1272,7 @@
       "file_off": "0x1696750",
       "va": "0x1696750",
       "old": "78ae920500000000010100003d020000",
-      "new": "7f090071a8050054fd7bbca9fd030091",
+      "new": "c8050054fd7bbca9fd030091f35301a9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1282,7 +1282,7 @@
       "file_off": "0x1696760",
       "va": "0x1696760",
       "old": "100000000000000088ae920500000000",
-      "new": "f35301a9f55b02a9e43300b9eb3700b9",
+      "new": "f55b02a9e43300b9eb3700b9f30300aa",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1292,7 +1292,7 @@
       "file_off": "0x1696770",
       "va": "0x1696770",
       "old": "010100003d0200001000000000000000",
-      "new": "f30300aaf40301aaf50302aaf60303aa",
+      "new": "f40301aaf50302aaf60303aa84feff97",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1302,7 +1302,7 @@
       "file_off": "0x1696780",
       "va": "0x1696780",
       "old": "98ae920500000000010100003d020000",
-      "new": "83feff9720030034eb3740b90b020035",
+      "new": "40030034eb3740b90b02003572feff97",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1312,7 +1312,7 @@
       "file_off": "0x1696790",
       "va": "0x1696790",
       "old": "1000000000000000a8ae920500000000",
-      "new": "71feff9703008052a342a072033000b9",
+      "new": "03008052a342a072033000b9010440b9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1322,7 +1322,7 @@
       "file_off": "0x16967a0",
       "va": "0x16967a0",
       "old": "010100003d0200001000000000000000",
-      "new": "010440b921000052010400b9022840b9",
+      "new": "21000052010400b9022840b942040011",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1332,7 +1332,7 @@
       "file_off": "0x16967b0",
       "va": "0x16967b0",
       "old": "b8ae920500000000010100003d020000",
-      "new": "42040011022800b961000034cffeff97",
+      "new": "022800b961000034d0feff9703000014",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1342,7 +1342,7 @@
       "file_off": "0x16967c0",
       "va": "0x16967c0",
       "old": "1000000000000000c8ae920500000000",
-      "new": "0300001420738052bc533a9421008052",
+      "new": "20738052bd533a94210080520100a472",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1352,7 +1352,7 @@
       "file_off": "0x16967d0",
       "va": "0x16967d0",
       "old": "010100003d0200001000000000000000",
-      "new": "0100a472810200b9f55b42a9f35341a9",
+      "new": "810200b9a10200b9f55b42a9f35341a9",
       "code": true,
       "note": "code area chunk (dead .rela.dyn ABS64 records)"
     },
@@ -1712,7 +1712,7 @@
       "file_off": "0x2608ae8",
       "va": "0x2608ae8",
       "old": "fd7bbaa9",
-      "new": "f536c217",
+      "new": "f436c217",
       "code": true,
       "note": "hook_movie_fps_sync"
     },
@@ -1722,7 +1722,7 @@
       "file_off": "0x26925c0",
       "va": "0x26925c0",
       "old": "fd7bbaa9",
-      "new": "4a10c017",
+      "new": "4910c017",
       "code": true,
       "note": "hook_file_format_sync"
     },
@@ -1732,7 +1732,7 @@
       "file_off": "0x2649ec8",
       "va": "0x2649ec8",
       "old": "fd7bb9a9",
-      "new": "1332c117",
+      "new": "1232c117",
       "code": true,
       "note": "hook_sq_fps_sync"
     },
@@ -1742,7 +1742,7 @@
       "file_off": "0x1ec54a0",
       "va": "0x1ec54a0",
       "old": "d128e597",
-      "new": "a844df97",
+      "new": "a744df97",
       "code": true,
       "note": "hook_key_remap_bl"
     },
@@ -1837,5 +1837,5 @@
       "note": "hook_footer_touch_shutter"
     }
   ],
-  "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE (built from A7S III 5.01 appFw.so and emulated in Unicorn ARM64)"
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware (built from A7S III 5.01 appFw.so and emulated in Unicorn ARM64)"
 }
