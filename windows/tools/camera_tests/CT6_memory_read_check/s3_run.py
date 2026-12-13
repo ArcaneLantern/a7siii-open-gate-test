@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# (2026-12-13, 29.97p contribution, based on Arcane Lantern's work) The write steps P5 / P6, Q19 / Q20 (the 29.97p state) and T5 / T6,
+# F19 / F20, W19 / W20 (the 4224x2816 state at 29.97p); nothing else changed.
 """A7S III (ILCE-7SM3) firmware 5.01: run one of the two READ-ONLY helper libraries and save what it reports.
 
   python s3_run.py check --dry-run | --selftest
@@ -114,11 +116,35 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
+    # (2026-12-13, 29.97p contribution, based on Arcane Lantern's work) THE 29.97p STATE: drive mode 0x820 (4K 30p; its 59.94 Hz stored
+    # record), on top of the default state. P5 and Q19 ran on one A7S III 5.01, NTSC, on 2026-12-13 (s3_apply.py apply30: XAVC S 4K
+    # 4:2:2 10-bit, 3840 x 2560 at 29.97p); P6 / Q20 are built and emulated, NOT RUN ON A CAMERA (the tester put back by a battery
+    # pull). P = the same level 5/6 code with the 0x820 sites (ogsq30_s3_draft; P5 needs ogsq_s3_v5's two picture records, applied by
+    # L5, and refuses otherwise); Q = the same level 19/20 code with the 29.97p descriptors and profile heights (ogfile2560_30p_s3_draft,
+    # on top of L19's ogfile2560_hs_s_s3_v2). The digits are the level the library reports in its result's first line. Put back Q20 and P6 BEFORE L20 / L6 (s3_apply.py putback30): after L6, P6 cannot run.
+    "P5": ("libJit_s3_P5.so", "f0df925cfb661f2cd1179fa997486d2b5122e7f6cca698657d04ab6a61cccdc7", "apply the 29.97p sensor-side design ogsq30_s3_draft (drive mode 0x820: 21 sites and its stored record; needs L5 first) - 29.97p, ran on one A7S III (XAVC S 4K)"),
+    "P6": ("libJit_s3_P6.so", "c1afeb1e9e6e7eb1867da98fc7d84a3b95f838387b34915e28ed91dd780886bc", "put back the 29.97p sensor-side design ogsq30_s3_draft (before L6) - 29.97p, built and emulated, NOT RUN ON A CAMERA"),
+    "Q19": ("libJit_s3_Q19.so", "5912ea211517488db789a7173d9a231fd0d5be18ce6751d6f5830364eab3f623", "apply the 29.97p encoder-side design ogfile2560_30p_s3_draft (14 descriptors + 34 profile heights, on top of L19) - 29.97p, ran on one A7S III (XAVC S 4K)"),
+    "Q20": ("libJit_s3_Q20.so", "b5dcc2ac7cf56c1ad260f87bd5cc1a30b7af4a1c14ee41da9e3e1aa7a021b676", "put back the 29.97p encoder-side design ogfile2560_30p_s3_draft (L20 does not) - 29.97p, built and emulated, NOT RUN ON A CAMERA"),
+    # THE 4224x2816 STATE AT 29.97p: drive mode 0x820 on top of the 4224x2816 state. T5 and F19 ran on one A7S III 5.01, NTSC, on
+    # 2026-12-13 (s3_apply.py apply4224_30: XAVC S 4K 4:2:2 10-bit, 4224 x 2816 at 29.97p); T6 / F20 and W19 / W20 (the 300 Mbps variant)
+    # are built and emulated, NOT RUN ON A CAMERA. T = the same level 5/6 code with the 0x820 sites (oghx30_s3_draft; T5 needs
+    # ogh2816_s3_v1's two picture records, applied by H5, and refuses otherwise); F = the same level 19/20 code with the 29.97p descriptors
+    # and profiles of ogfile4224_30p_s3_draft, on top of K19 or J19 (first built as U19 / U20; renamed F here because U is the
+    # noise-reduction step U16 / U17); W = the same for the 300 Mbps variant ogfile4224r300_30p_s3_draft, on top of R19 only. The guards
+    # cannot tell the variants apart: s3_apply.py fixes the pairing (K19 / J19 -> F19, R19 -> W19). Put back F20 / W20 and T6 BEFORE
+    # K20 / R20 and H6 (s3_apply.py putback4224_30): after H6, T6 cannot run.
+    "T5": ("libJit_s3_T5.so", "00ebf1cbd0e74027ecf3f40de056051d18b16fa10a5ddad9dcf7cb29013b3c33", "apply the 4224x2816 29.97p sensor-side design oghx30_s3_draft (drive mode 0x820: 19 sites and its stored record; needs H5 first) - 4224x2816 at 29.97p, ran on one A7S III (XAVC S 4K)"),
+    "T6": ("libJit_s3_T6.so", "88ea864cd18a27c585f1ab6edcf1ef06666a0dd28785eff35d2c85404002e647", "put back the 4224x2816 29.97p sensor-side design oghx30_s3_draft (before H6) - 4224x2816 at 29.97p, built and emulated, NOT RUN ON A CAMERA"),
+    "F19": ("libJit_s3_F19.so", "1d025fb1c8142e197691ba607a7a02f37ff97b88e29bdfc28a7a5ea1df57a1fa", "apply the 4224x2816 29.97p encoder-side design ogfile4224_30p_s3_draft (14 descriptors and their profiles, on top of K19 or J19) - 4224x2816 at 29.97p, ran on one A7S III (XAVC S 4K)"),
+    "F20": ("libJit_s3_F20.so", "7b2af57a5a7f6c91979e28ce1295c3144d2edbc057c2bf45e040e49d6eee5e2c", "put back the 4224x2816 29.97p encoder-side design ogfile4224_30p_s3_draft (K20 does not) - 4224x2816 at 29.97p, built and emulated, NOT RUN ON A CAMERA"),
+    "W19": ("libJit_s3_W19.so", "b4a766031e623ce6b35af2a5a1e04435e8ed17ae0a847d6ab3006136cd6a2ccd", "apply the 4224x2816 29.97p encoder-side design ogfile4224r300_30p_s3_draft (as F19, the 100M record settings at 300 Mbps; on top of R19 only) - 4224x2816 at 29.97p, built and emulated, NOT RUN ON A CAMERA"),
+    "W20": ("libJit_s3_W20.so", "45f933c28ef70afa08a443d5811c551aa7e6bf31b31068f8c776d8cbf52000b3", "put back the 4224x2816 29.97p encoder-side design ogfile4224r300_30p_s3_draft (R20 does not) - 4224x2816 at 29.97p, built and emulated, NOT RUN ON A CAMERA"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100, "P": 2000, "Q": 2100, "T": 2200, "F": 2300, "W": 2400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
 
@@ -652,7 +678,7 @@ def main():
     ap.add_argument("--remove-only", action="store_true")
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
-    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L5, L6, L16, L17, L19, L20, N19, S16, S17, C19, C20, the 4224x2816 state's H, D, K, J, R steps, G37 / G38, and M16 / M17): it changes the running camera's memory")
+    ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (L5, L6, L16, L17, L19, L20, N19, S16, S17, C19, C20, the 4224x2816 state's H, D, K, J, R steps, G37 / G38, M16 / M17, the 29.97p state's P5 / P6 and Q19 / Q20, and the 4224x2816 29.97p state's T5 / T6, F19 / F20 and W19 / W20): it changes the running camera's memory")
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use s3_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))

@@ -1,0 +1,43 @@
+{
+ "clip": "20261213_S1603.MP4",
+ "kit_form": "apply4224_30",
+ "state": "4224x2816 at 29.97p (new)",
+ "ffprobe_video": {
+  "codec_name": "h264",
+  "profile": "High 4:2:2",
+  "level": 60,
+  "width": 4224,
+  "height": 2816,
+  "coded_width": 4224,
+  "coded_height": 2816,
+  "pix_fmt": "yuv422p10le",
+  "r_frame_rate": "30000/1001",
+  "avg_frame_rate": "30000/1001",
+  "nb_frames": "450",
+  "bit_rate": "134111545",
+  "duration": "15.015000",
+  "field_order": "progressive",
+  "color_range": "pc"
+ },
+ "ffprobe_audio": [
+  {
+   "codec_name": "pcm_s16be",
+   "sample_rate": "48000",
+   "channels": 2,
+   "bit_rate": "1536000"
+  }
+ ],
+ "ffprobe_format": {
+  "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration": "15.015000",
+  "size": "268714872",
+  "bit_rate": "143171426"
+ },
+ "sony_xml": {
+  "videoCodec": "AVC140_3840_2160_H422P@L51",
+  "captureFps": "29.97p",
+  "layout": "3840x2160",
+  "gamma": "s-log3-cine",
+  "note": "Sony XML is not changed by the kit and still says 3840x2160 16:9"
+ }
+}
