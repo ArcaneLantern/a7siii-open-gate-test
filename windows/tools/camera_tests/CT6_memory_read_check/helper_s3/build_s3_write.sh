@@ -1,7 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Copyright (C) 2026 mlafx (changes for 29.97p: the P, T, Q, F and W steps and --only-30p). Based on Arcane Lantern's work.
 # Build the A7S III write libraries from the A7 IV helper's source (helper/readcheck.c), with this build's tables and constants.
 # usage: build_s3_write.sh        (writes libJit_s3_<step>.so into this folder; L19/L20 use ogfile2560_hs_s_s3_v2, N19 uses ogfile2560_hs_s_s3_v1)
+#        build_s3_write.sh --only-30p   (only the 29.97p steps P, T, Q, F, W)
 # Flags are those of helper/rebuild.sh. Differences from an A7 IV build: the headers of gen_s3_write.py, the A7S III libsencore.so to
 # link against, and for levels 5/6 the sensor object's address and the offset of its drive-parameter pointer (modding/A7S3_PORT.md).
 set -e
@@ -23,6 +25,36 @@ fi
 cd "$H/../helper"
 CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+# The 29.97p state (2026-12-13, 29.97p contribution; generators in modding/s3/, designs in modding/designs/): drive mode 0x820, which is
+# 4K 29.97p in the 59.94 Hz system. The same levels with other tables; the sensor headers define MODE_ID / MODE_TEXT (0x820), so levels
+# 5/6 find 0x820's stored record instead of 0x8c0's. P = sensor side of the 3840 x 2560 state (ogsq30_s3_draft; P5 needs L5's picture
+# records), T = sensor side of the 4224 x 2816 state (oghx30_s3_draft; T5 needs H5's), Q = encoder side at 3840 x 2560 on top of L19
+# (ogfile2560_30p_s3_draft), F = encoder side at 4224 x 2816 on top of K19 or J19 (ogfile4224_30p_s3_draft), W = the same on top of R19,
+# 300 Mbps (ogfile4224r300_30p_s3_draft). On a camera only the apply steps P5, Q19, T5 and F19 ran (XAVC S 4K 4:2:2 10-bit, 59.94 Hz
+# system); the put-back steps P6, Q20, T6, F20 and both W steps have not run on a camera.
+S30=(P5 P6 T5 T6 Q19 Q20 F19 F20 W19 W20)
+build_30p() {
+  for L in 5 6; do
+    "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq30_s3_draft.h"' '-DDESIGN_LABEL="ogsq30_s3_draft"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
+      readcheck.c "$SEN" -o "$H/libJit_s3_P$L.so"
+    "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_oghx30_s3_draft.h"' '-DDESIGN_LABEL="oghx30_s3_draft"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
+      readcheck.c "$SEN" -o "$H/libJit_s3_T$L.so"
+  done
+  for L in 19 20; do
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_30p_s3_draft.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_Q$L.so"
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile4224_30p_s3_draft.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_F$L.so"
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile4224r300_30p_s3_draft.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_W$L.so"
+  done
+}
+if [ "${1:-}" = "--only-30p" ]; then
+  build_30p
+  cd "$H"
+  for N in "${S30[@]}"; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  exit 0
+fi
 if [ "${1:-}" != "--only-ddxbase" ]; then
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogsq_s3_v5.h"' '-DDESIGN_LABEL="ogsq_s3_v5"' -DIMAGER=0x12a41f0UL -DCTRL_DRVPARAM=0x698U \
@@ -76,6 +108,7 @@ done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_animaleye_appfw_s3_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_s3_A$L.so"
 done
+build_30p
 fi
 # Open-gate dead/hot-pixel fix (ddxbase_s3_v1): read-only check (B15), cave (E16/E17), single atomic commit word (B16/B17).
 "${CC[@]}" -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -DDUMP=0 \
@@ -103,12 +136,9 @@ for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_ibisroll_s3_v1.h"' readcheck.c "$SEN" -o "$H/libJit_s3_r$L.so"
 done
 cd "$H"
-hash_file() {
-  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
-}
 if [ "${1:-}" = "--only-ddxbase" ]; then
   for N in B15 E16 E17 B16 B17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 else
   for L in 5 6 16 17 19 20; do echo "$(hash_file libJit_s3_L$L.so) $(wc -c < libJit_s3_L$L.so | tr -d ' ') level $L"; done
-  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
+  for N in S16 S17 C19 C20 N19 H5 H6 D16 D17 K16 K17 K19 K20 J19 R19 R20 N16 N17 V16 V17 Y16 Y17 U16 U17 Z16 Z17 A16 A17 A19 A20 B15 E16 E17 B16 B17 G36 G37 G38 M16 M17 r16 r17 "${S30[@]}"; do echo "$(hash_file libJit_s3_$N.so) $(wc -c < libJit_s3_$N.so | tr -d ' ') step $N"; done
 fi

@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# (2026-12-13, 29.97p contribution, based on Arcane Lantern's work) The forms apply30 / putback30 and apply4224_30 / putback4224_30
+# (the two open-gate states at 29.97p); every other form unchanged.
 """A7S III (ILCE-7SM3) firmware 5.01: apply, or put back, the open-gate state in the camera's MEMORY.
 
   python s3_apply.py apply    [--no-screen] [--no-meta] [--dry-run]
@@ -8,6 +10,10 @@
   python s3_apply.py apply4224   [--no-screen] [--no-meta | --rate300] [--dry-run]     the 4224x2816 state (NOT RUN ON A CAMERA YET)
   python s3_apply.py putback4224 [--no-screen] [--rate300] [--dry-run]
   python s3_apply.py realrows | realrows-putback [--no-screen] [--no-meta] [--dry-run]  its first half alone, into the proven 3840x2560 file
+  python s3_apply.py apply30 [--no-screen] [--no-meta] [--dry-run]    the 29.97p state (ran on one A7S III in XAVC S 4K; below)
+  python s3_apply.py putback30 [--no-screen] [--dry-run]
+  python s3_apply.py apply4224_30   [--no-screen] [--no-meta | --rate300] [--dry-run]  the 4224x2816 state at 29.97p (ran on one A7S III in XAVC S 4K; below)
+  python s3_apply.py putback4224_30 [--no-screen] [--rate300] [--dry-run]
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
   python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
   python s3_apply.py braw | braw-putback [--dry-run]      Blackmagic RAW metadata to a Video Assist (EXPERIMENTAL, NOT RUN ON A CAMERA; below)
@@ -59,6 +65,23 @@ units each need a width that is a multiple of 32).
   realrows   H5, L16, L19 and the screen steps: the new sensor side alone, with the proven 3840x2560 output size and encoder side.
              The file is 3840 x 2560 as in the default state, made from 4224 x 2816 real pixels at scale 1.1 both ways (the default
              state squeezes the rows to 2,392 first). It is the smaller test: only H5 is new in it. realrows-putback undoes it.
+THE TWO STATES AT 29.97p (2026-12-13, 29.97p contribution, based on Arcane Lantern's work): the default state and the 4224x2816 state
+for drive mode 0x820 (4K 30p, NTSC 29.97p; the camera must be set to 4K 30p, NTSC). apply30 and apply4224_30 ran on one A7S III 5.01,
+NTSC, on 2026-12-13: XAVC S 4K 4:2:2 10-bit, 3840 x 2560 and 4224 x 2816 at 29.97p. NOT RUN ON A CAMERA YET: --rate300 at 29.97p
+(W19 / W20), XAVC HS 4K at 29.97p, --no-meta at 29.97p, the put backs putback30 / putback4224_30 (the tester put back by a battery
+pull), and a camera set to PAL.
+  apply30    L5, L16, L19 (N19 with --no-meta), the screen steps S16, C19 (not with --no-screen), then P5 sensor side for 0x820
+             (ogsq30_s3_draft: it needs L5's two picture records and refuses otherwise) and Q19 encoder side 29.97p
+             (ogfile2560_30p_s3_draft, on top of L19).
+  putback30  C20, S17 (not with --no-screen), then Q20 and P6 FIRST, then L20, L17, L6. (After L6, P6 cannot run; L20 does not
+             remove Q19's sites.)
+  apply4224_30    N16, H5, K16, K19 (J19 with --no-meta, R19 with --rate300), the screen steps S16, C19 (not with --no-screen), then
+                  T5 sensor side for 0x820 (oghx30_s3_draft: it needs H5's two picture records and refuses otherwise) and F19 encoder
+                  side 29.97p (ogfile4224_30p_s3_draft, on top of K19 or J19; W19, ogfile4224r300_30p_s3_draft, with --rate300, on top
+                  of R19 only). The guards cannot tell the encoder variants apart: the pairing is fixed here (K19 / J19 -> F19, R19 -> W19).
+  putback4224_30  C20, S17 (not with --no-screen), then F20 (W20 with --rate300) and T6 FIRST, then K20 (R20 with --rate300), K17,
+                  H6, N17. (After H6, T6 cannot run; K20 / R20 do not remove F19's / W19's sites.) Put back with the same --rate300
+                  choice as the apply.
 The three states share sites: put one back (or pull the battery for 10 seconds) before applying another. A step of one state on a
 camera holding another writes nothing and says so.
 
@@ -117,6 +140,13 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
+         # (2026-12-13, 29.97p contribution, based on Arcane Lantern's work) The 29.97p state: the default state's three steps, then
+         # P5 / Q19 (the screen steps go in before P5); put back Q20 and P6 before the default state's put back.
+         "apply30": ("L5", "L16", "L19", "P5", "Q19"), "putback30": ("Q20", "P6", "L20", "L17", "L6"),
+         # The 4224x2816 state at 29.97p: the 4224x2816 state's four steps, then T5 / F19 (the screen steps go in before T5); put back
+         # F20 and T6 before the 4224x2816 state's put back.
+         # --no-meta: J19 (F19 stays); --rate300: R19 / R20 and W19 / W20 (s3_apply.main fixes the pairing).
+         "apply4224_30": ("N16", "H5", "K16", "K19", "T5", "F19"), "putback4224_30": ("F20", "T6", "K20", "K17", "H6", "N17"),
          "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
@@ -127,7 +157,17 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "braw": ("M16",), "braw-putback": ("M17",),
          # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
-APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
+APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback",     # the open-gate states and their put backs
+           "apply30": "putback30", "apply4224_30": "putback4224_30"}
+# (2026-12-13, 29.97p contribution, based on Arcane Lantern's work) The two states at 29.97p.
+STATES_30P = ("apply30", "putback30")
+WARN_30P = ("29.97p open gate: apply30 ran on one A7S III (XAVC S 4K, NTSC); XAVC HS 4K, --no-meta and putback30 have NOT RUN ON A "
+            "CAMERA yet; the camera must be set to 4K 30p (29.97p), NTSC")
+STATES_4224_30 = ("apply4224_30", "putback4224_30")
+WARN_4224_30 = ("4224x2816 at 29.97p: apply4224_30 ran on one A7S III (XAVC S 4K, NTSC); --rate300 (W19 / W20), XAVC HS 4K, --no-meta "
+                "and putback4224_30 have NOT RUN ON A CAMERA yet; camera at 4K 30p (29.97p), NTSC")
+APPLIES_4224 = ("apply4224", "apply4224_30")                                                       # the 4224x2816 applies
+APPLIES_30P = ("apply30", "apply4224_30")                                                          # the 29.97p applies
 NR_STATES = ("nr-off", "nr-putback")
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
@@ -257,7 +297,7 @@ def movie_session(what="apply"):
     say()
     say("=" * 78)
     say("One more session, and it only READS. It is what corrected the glitchy live view after the apply in every test so far.")
-    say(">>> 1. Turn the mode dial to MOVIE (File Format XAVC HS 4K or XAVC S 4K, 24p).")
+    say(">>> 1. Turn the mode dial to MOVIE (File Format XAVC HS 4K or XAVC S 4K, %s)." % ("30p, NTSC" if what in APPLIES_30P else "24p"))
     say(">>> 2. Unplug the USB cable. Look at the rear screen for five seconds and remember it: right, or glitchy?")
     say(">>> 3. Plug the USB cable in again.")
     say(">>> Do NOT switch the camera off: on this camera the power switch removes the patch.")
@@ -279,14 +319,19 @@ def movie_session(what="apply"):
         return
     column = ((f.get("decoded") or {}).get("sensor_registers") or {}).get("closest_column")
     if column != 1:                                  # the open-gate 4K 24p mode runs sensor register column 1
-        say("NOTE: before this session the sensor was not in the open-gate 4K 24p mode (register column %s, not 1)." % column)
-        say("      Was the dial on movie, at 4K 24p? If not: set it, replug, and run dump_info once more.")
-    if what in ("apply4224", "realrows"):
+        rate = "30p" if what in APPLIES_30P else "24p"
+        say("NOTE: before this session the sensor was not in the open-gate 4K %s mode (register column %s, not 1)." % (rate, column))
+        say("      Was the dial on movie, at 4K %s? If not: set it, replug, and run dump_info once more." % rate)
+    if what in ("apply4224", "realrows", "apply4224_30"):
         blk = ((((f.get("decoded") or {}).get("scaler_state") or {}).get("second_scaler_block_0x140043c")) or {}).get("words")
         say("The second scaler's block reads %s; this state as designed: %s (4224 x 2816 from column 8, scale %s)."
-            % (blk, FIT_4224, "1" if what == "apply4224" else "1.1 into 3840 x 2560"))
+            % (blk, FIT_4224, "1" if what in APPLIES_4224 else "1.1 into 3840 x 2560"))
         say("NOT READY in the lines above is expected here: this read-only helper compares with the default state's bytes.")
         say("Each step of the apply checked its own bytes. Before another apply: battery out for 10 seconds, then check_readonly.")
+    if what == "apply30":                           # (2026-12-13, 29.97p contribution)
+        say("The read-only helper does not read the 29.97p sites (P5's 0x820 sites, Q19's descriptors): each of those steps checked its own bytes.")
+    if what == "apply4224_30":
+        say("The read-only helper does not read the 29.97p sites (T5's 0x820 sites, F19's / W19's descriptors): each of those steps checked its own bytes.")
     say(">>> Unplug USB now. The live view should be right.")
     say("    Whenever you come back to movie mode from stills it is glitchy again (purple, lower part black): start and stop a")
     say("    short recording, and it is right until the next visit to stills. We have not found the cause of this yet.")
@@ -391,7 +436,26 @@ def offline(mode, plan, one):
     say(("Dry run only" if mode == "--dry-run" else "Self-test only") + ": nothing was sent to any device.")
 
 
-def one_session_apply(what, plan, applying, new_state):
+SENSOR_30P = {"apply30": ("P5", "P6", "putback"), "apply4224_30": ("T5", "T6", "putback4224")}   # 29.97p sensor step, its put back, the base state's put back
+
+
+def undo_hint(what, seq, k, opts=""):
+    """The line after a stop of a new state's apply at step k of seq: which put back undoes the steps that passed. (2026-12-13, 29.97p
+    contribution, based on Arcane Lantern's work) For apply30 / apply4224_30 stopped BEFORE the 29.97p sensor step (P5 / T5), that step
+    was never applied, so putback30 / putback4224_30 would stop at P6 / T6 ("holds neither", nothing written) and leave the earlier steps
+    applied (seen in emulation): the base state's put back (putback / putback4224) is named instead, with the same choices (opts). Every
+    other form: the text as before."""
+    if what not in SENSOR_30P:
+        return "(To undo the steps that passed without a cold boot: s3_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[what]
+    sensor, sensor_back, base = SENSOR_30P[what]
+    if k in seq and sensor in seq and list(seq).index(k) < list(seq).index(sensor):
+        return ("(%s was never applied, so %s would stop at %s and write nothing. To undo the steps that passed without a cold boot: s3_apply.py %s%s,"
+                " or battery out for 10 seconds; a step with nothing to undo says NOTHING TO DO.)" % (sensor, APPLIES[what], sensor_back, base, opts))
+    return ("(To undo the steps that passed without a cold boot: s3_apply.py %s%s, or battery out for 10 seconds; a step with nothing to undo"
+            " says NOTHING TO DO.)" % (APPLIES[what], opts))
+
+
+def one_session_apply(what, plan, applying, new_state, opts=""):
     """Every step of the plan in ONE USB session. Returns when every step is DONE or NOTHING TO DO; otherwise says what state that leaves
     and stops (exit code 1)."""
     try:
@@ -431,7 +495,7 @@ def one_session_apply(what, plan, applying, new_state):
         say("The %d step(s) before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
             % (written, "applied" if applying else "put back"))
         if new_state:
-            say("(To undo the steps that passed without a cold boot: s3_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[what])
+            say(undo_hint(what, plan, k, opts))
         if n > 1:                                    # (with the check first, the first write is the session's second library)
             say("If the camera does not take a second library in one session: cold boot it and run this again with --replug.")
     say("Please send the newest folders in camera_private.")
@@ -446,8 +510,8 @@ def main():
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with the apply or the put back of a state: only the open-gate steps, without the two screen steps")
-    ap.add_argument("--no-meta", action="store_true", help="with apply or realrows: the encoder step without the MP4 header height (N19); with apply4224: without the MP4 header size (J19). The headers say 3840x2160 as before")
-    ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224: the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
+    ap.add_argument("--no-meta", action="store_true", help="with apply, realrows or apply30: the encoder step without the MP4 header height (N19); with apply4224 or apply4224_30: without the MP4 header size (J19). The headers say 3840x2160 as before")
+    ap.add_argument("--rate300", action="store_true", help="with apply4224 or putback4224 (or apply4224_30 / putback4224_30: also W19 / W20): the encoder step R19 / R20, whose 100M record settings record at 300 Mbps")
     ap.add_argument("--screen", action="store_true", help="accepted and ignored: the screen steps are part of apply and putback now")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
@@ -481,9 +545,9 @@ def main():
     if a.no_screen and not state:
         raise SystemExit("--no-screen goes with the apply or the put back of a state. Nothing was sent.")
     if a.no_meta and a.what not in APPLIES:
-        raise SystemExit("--no-meta goes with apply, apply4224 or realrows (the put back's L20 / K20 puts back either encoder step). Nothing was sent.")
-    if a.rate300 and (a.what not in ("apply4224", "putback4224") or a.no_meta):
-        raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
+        raise SystemExit("--no-meta goes with apply, apply4224, realrows, apply30 or apply4224_30 (the put back's L20 / K20 puts back either encoder step). Nothing was sent.")
+    if a.rate300 and (a.what not in ("apply4224", "putback4224") + STATES_4224_30 or a.no_meta):
+        raise SystemExit("--rate300 goes with apply4224, putback4224, apply4224_30 or putback4224_30, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
     any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
@@ -494,12 +558,24 @@ def main():
     if (any_nr or a.animal_eye_af or a.ibis_roll_lock) and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; write flags apply to write forms only. Nothing was sent.")
     with_screen = state and not a.no_screen
-    if state and with_screen:
+    if state and with_screen and a.what == "apply30":  # (2026-12-13, 29.97p contribution) the screen steps before P5 / Q19 (put back: C20, S17 first)
+        steps = steps[:3] + STEPS["screen"] + steps[3:]
+    elif state and with_screen and a.what == "apply4224_30":  # the screen steps before T5 / F19
+        steps = steps[:4] + STEPS["screen"] + steps[4:]
+    elif state and with_screen:
         steps = steps + STEPS["screen"] if a.what in APPLIES else STEPS["screen-putback"] + steps
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.rate300:
         steps = tuple({"K19": "R19", "K20": "R20"}.get(k, k) for k in steps)
+    if a.what in STATES_4224_30:                     # 4224x2816 at 29.97p: the pairing is fixed here (the guards cannot tell)
+        if a.rate300:
+            steps = tuple({"F19": "W19", "F20": "W20"}.get(k, k) for k in steps)
+        base = [k for k in steps if k in ("K19", "J19", "R19", "K20", "R20")]
+        top = [k for k in steps if k in ("F19", "W19", "F20", "W20")]
+        pairs = {"K19": "F19", "J19": "F19", "R19": "W19", "K20": "F20", "R20": "W20"}
+        if len(base) != 1 or len(top) != 1 or pairs[base[0]] != top[0]:
+            raise SystemExit("The encoder steps %s and %s do not pair (K19 / J19 -> F19, R19 -> W19). Nothing was sent." % (base, top))
     applying = a.what in APPLIES or a.what in ("screen", "nr-off", "animal-eye-af", "ddxbase", "big6", "ibis-roll-lock")
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
@@ -515,7 +591,7 @@ def main():
         steps = steps + ("r16",) if applying else ("r17",) + steps
     if a.big6 and a.what not in BIG6_STATES:         # last of an apply: nothing depends on it; first of a put back
         steps = steps + STEPS["big6"] if applying else STEPS["big6-putback"] + steps
-    new_state = a.what in ("apply4224", "realrows")
+    new_state = a.what in ("apply4224", "realrows", "apply30", "apply4224_30")
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha, _ = s3_run.WRITE_STEPS[k]
         p = s3_run.S3 / name
@@ -528,6 +604,16 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, s3_run.WRITE_STEPS[k][2] if k in s3_run.WRITE_STEPS else CHECK_WHAT, s3_run.PINS[k][1][:16]))
     if closing and movie:
         say("  then one read-only session (dump) with the dial on movie: it corrects the glitchy live view after the apply. Nothing is written in it.")
+    if a.what in STATES_30P:                         # (2026-12-13, 29.97p contribution, based on Arcane Lantern's work)
+        say("WARNING: " + WARN_30P + ".")
+        if a.what == "putback30":
+            say("  Q20 and P6 go first: after L6, P6 cannot run (then only a cold boot, battery out for 10 seconds, returns the camera to stock).")
+    if a.what in STATES_4224_30:
+        say("WARNING: " + WARN_4224_30 + ".")
+        if a.what == "putback4224_30":
+            say("  %s and T6 go first: after H6, T6 cannot run (then only a cold boot, battery out for 10 seconds, returns the camera to stock)."
+                % ("W20" if a.rate300 else "F20"))
+            say("  Put back with the same --rate300 choice as the apply (the guards cannot tell the encoder variants apart).")
     if a.dry_run or a.selftest:
         return offline("--dry-run" if a.dry_run else "--selftest", plan, one=not a.replug)
     chk = last_check()
@@ -551,6 +637,18 @@ def main():
         say("  recorded on an NTSC FX3 in the realrows test. New on this camera: N16, H5, the output size (K16) and the encoder side on both")
         say("  encoder cores (%s). If the camera stops, restarts or shows no picture: that is a result too; see below."
             % ("R19, 300 Mbps" if a.rate300 else "J19" if a.no_meta else "K19"))
+    elif a.what == "apply4224_30":                   # (2026-12-13, 29.97p contribution, based on Arcane Lantern's work)
+        say("THE 4224x2816 STATE AT 29.97p RAN ON ONE A7S III (5.01, NTSC, 2026-12-13): XAVC S 4K 4:2:2 10-bit, 4224 x 2816 at 29.97p.")
+        say("  NOT RUN ON A CAMERA YET: --rate300 (R19 with W19), XAVC HS 4K at 29.97p, --no-meta (J19 with F19), a camera set to PAL.")
+        say("  Set the camera to 4K 30p (29.97p) and NTSC before you start. T5 (drive mode 0x820) needs H5's picture records; %s goes on"
+            % ("W19" if a.rate300 else "F19"))
+        say("  top of %s. If the camera stops, restarts, flickers or shows no picture: that is a result too; see below."
+            % ("R19" if a.rate300 else "J19" if a.no_meta else "K19"))
+    elif a.what == "apply30":
+        say("THE 29.97p STATE RAN ON ONE A7S III (5.01, NTSC, 2026-12-13): XAVC S 4K 4:2:2 10-bit, 3840 x 2560 at 29.97p.")
+        say("  NOT RUN ON A CAMERA YET: XAVC HS 4K at 29.97p, --no-meta (N19 with Q19), a camera set to PAL. Set the camera to 4K 30p")
+        say("  (29.97p) and NTSC before you start. P5 (drive mode 0x820) needs L5's picture records; Q19 goes on top of L19.")
+        say("  If the camera stops, restarts, flickers or shows no picture: that is a result too; see below.")
     elif a.what == "realrows":
         say("THIS TEST HAS NOT RUN ON AN A7S III YET (the FX3's own realrows recorded and played on an NTSC FX3). Only its first step (H5) is new:")
         say("  the output size and the encoder side are the default state's.")
@@ -609,8 +707,9 @@ def main():
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
     if input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
+    undo_opts = (" --rate300" if a.rate300 else "") + (" --no-screen" if a.no_screen else "")   # the put back's choices (29.97p forms only)
     if not a.replug:
-        one_session_apply(a.what, plan, applying, new_state)
+        one_session_apply(a.what, plan, applying, new_state, undo_opts)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
@@ -628,7 +727,7 @@ def main():
             say("STOPPED at step %d (%s): %s" % (n, k, "the session did not finish" if rc or which != k or not f else "outcome " + f["outcome"]))
             say("Steps before it are %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
             if new_state:
-                say("(To undo the steps that passed without a cold boot: s3_apply.py %s; a step with nothing to undo says NOTHING TO DO.)" % APPLIES[a.what])
+                say(undo_hint(a.what, steps, k, undo_opts))
             say("Please send the newest folders in camera_private.")
             raise SystemExit(1)
     say()
@@ -673,7 +772,24 @@ def main():
         else:
             movie_session(a.what)
         say()
-        say("Use only XAVC HS 4K or XAVC S 4K at 24p (23.98p) while it is applied: 60p distorted the picture and crashed the tester's camera.")
+        if a.what == "apply4224_30":                 # (2026-12-13, 29.97p contribution)
+            say("Use only XAVC HS 4K or XAVC S 4K at 30p (29.97p, NTSC) while it is applied: 60p distorted the picture and crashed the tester's camera.")
+            say("THE 4224x2816 STATE AT 29.97p (ran on one A7S III in XAVC S 4K; XAVC HS 4K NOT RUN ON A CAMERA YET). Record a few seconds in XAVC HS 4K")
+            say("  at 30p first, stop, and check that the clip plays on a computer; then XAVC S 4K. Expected: a 4224 x 2816 file at 29.97p,")
+            say("  the central 4224 x 2816 of the sensor pixel for pixel, at the record setting's bit rate%s. The MP4 headers %s."
+                % (" (300 Mbps on the 100M settings)" if a.rate300 else "",
+                   "keep 3840x2160: MediaInfo shows the stream's 4224x2816" if a.no_meta else "say 4224x2816 (3:2); Sony's XML still says 3840x2160 16:9"))
+            say("  Please report: does it record and stop by itself; the clip (or MediaInfo's text); a band of wrong rows at the top or bottom; the")
+            say("  live view (flicker, restarts); anything the camera says. And send camera_private. To undo it: putback4224_30%s, or battery out for 10 seconds."
+                % (" --rate300" if a.rate300 else ""))
+        elif a.what == "apply30":
+            say("Use only XAVC HS 4K or XAVC S 4K at 30p (29.97p, NTSC) while it is applied: 60p distorted the picture and crashed the tester's camera.")
+            say("THE 29.97p STATE (ran on one A7S III in XAVC S 4K; XAVC HS 4K NOT RUN ON A CAMERA YET). Record a few seconds in XAVC HS 4K at 30p,")
+            say("  stop, and check that the clip plays on a computer. Expected: a 3840 x 2560 file at 29.97p. Please report: does it record and")
+            say("  stop by itself; the clip (or MediaInfo's text); the live view (flicker, restarts); anything the camera says. And send")
+            say("  camera_private. To undo it: putback30, or battery out for 10 seconds.")
+        else:
+            say("Use only XAVC HS 4K or XAVC S 4K at 24p (23.98p) while it is applied: 60p distorted the picture and crashed the tester's camera.")
         if "L19" in steps:
             say("The MP4 headers say 3840x2560 (editors open the file at 3:2 without a remux, keeping Sony gyro metadata); Sony's XML still says 3840x2160 16:9.")
         if a.what == "apply4224":

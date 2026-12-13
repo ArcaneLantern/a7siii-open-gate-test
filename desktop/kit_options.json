@@ -109,6 +109,58 @@
    "text": "Put the real-rows test back to stock (press C3 until the screen is at 3:2 first)."
   },
   {
+   "name": "Apply 29.97p open gate",
+   "args": [
+    "apply30"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Ran on one A7S III 5.01, NTSC (2026-12-13): XAVC S 4K 4:2:2 10-bit, 3840 x 2560 at 29.97p. NOT RUN ON A CAMERA YET: XAVC HS 4K at 29.97p, --no-meta, a camera set to PAL. Set the camera to 4K 30p (29.97p), NTSC first. The default state (L5, L16, L19, the screen steps) plus P5 (sensor side, drive mode 0x820) and Q19 (encoder side 29.97p). Put back with open_gate_putback_30p."
+  },
+  {
+   "name": "Put back 29.97p open gate (not run)",
+   "args": [
+    "putback30"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Built and emulated, NOT RUN ON A CAMERA YET (the tester put back by a battery pull). Put the 29.97p state back to stock: C20, S17, then Q20 and P6 first, then L20, L17, L6 (press C3 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "Apply 4224 x 2816 at 29.97p",
+   "args": [
+    "apply4224_30"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Ran on one A7S III 5.01, NTSC (2026-12-13): XAVC S 4K 4:2:2 10-bit, 4224 x 2816 at 29.97p. NOT RUN ON A CAMERA YET: XAVC HS 4K at 29.97p, --no-meta, a camera set to PAL. Set the camera to 4K 30p (29.97p), NTSC first. The 4224x2816 state (N16, H5, K16, K19, the screen steps) plus T5 (sensor side, drive mode 0x820) and F19 (encoder side 29.97p). Put back with open_gate_putback_4224x2816_30p."
+  },
+  {
+   "name": "Apply 4224 x 2816 at 29.97p, 300 Mbps (not run)",
+   "args": [
+    "apply4224_30",
+    "--rate300"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Built and emulated, NOT RUN ON A CAMERA YET (W19 is new; the same state without --rate300 ran on one A7S III). Set the camera to 4K 30p (29.97p), NTSC first. As above with the 100M record settings at 300 Mbps: R19 and W19 instead of K19 and F19. Put back with open_gate_putback_4224x2816_30p_300mbps."
+  },
+  {
+   "name": "Apply 4224 x 2816 at 29.97p, MP4 headers 3840 x 2160 (not run)",
+   "args": [
+    "apply4224_30",
+    "--no-meta"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Built and emulated, NOT RUN ON A CAMERA YET (the same state with the MP4 header size ran on one A7S III). Set the camera to 4K 30p (29.97p), NTSC first. As above without the MP4 header size: J19 instead of K19, then F19 (headers stay 3840x2160). Put back with open_gate_putback_4224x2816_30p."
+  },
+  {
+   "name": "Put back 4224 x 2816 at 29.97p (not run)",
+   "args": [
+    "putback4224_30"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Built and emulated, NOT RUN ON A CAMERA YET (the tester put back by a battery pull). Put the 4224x2816 29.97p state back to stock: C20, S17, then F20 and T6 first, then K20, K17, H6, N17 (press C3 until the screen is at 3:2 first)."
+  },
+  {
+   "name": "Put back 4224 x 2816 at 29.97p, 300 Mbps (not run)",
+   "args": [
+    "putback4224_30",
+    "--rate300"
+   ],
+   "text": "(2026-12-13, 29.97p contribution, based on Arcane Lantern's work.) Built and emulated, NOT RUN ON A CAMERA YET. Put the 4224x2816 29.97p state applied at 300 Mbps back to stock: C20, S17, then W20 and T6 first, then R20, K17, H6, N17 (press C3 until the screen is at 3:2 first)."
+  },
+  {
    "name": "Noise reduction off (temporal + spatial)",
    "args": [
     "nr-off"
