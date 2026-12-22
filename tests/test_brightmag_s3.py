@@ -88,7 +88,7 @@ def _emulate_caller_aarch64(table_word: int, bright_active: int) -> dict:
     return {"seen": seen, "pc": mu.reg_read(UC_ARM64_REG_PC)}
 
 
-def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False) -> str:
+def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False, split_vma: bool = False) -> str:
     """Run libJit_s3_w36/w37/w38 constructor in AArch64 Unicorn with /proc/self/maps and /proc/self/mem."""
     from elftools.elf.elffile import ELFFile
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
@@ -134,7 +134,13 @@ def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = Fal
             if val:
                 init_arr.append(val)
 
-    maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
+    if split_vma:
+        maps_bytes = (
+            f"{AP_BASE:x}-{AP_BASE + 0x1000:x} r--p 00000000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x1000:x}-{AP_END:x} r-xp 00001000 00:00 1 /usr/lib/appFw.so\n"
+        ).encode("ascii")
+    else:
+        maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
     guard_mem = bytearray(appfw_mem)
     if dirty_guard:
         guard_mem[0x17F88E4] ^= 0xFF
@@ -296,6 +302,13 @@ class BrightMagS3Tests(unittest.TestCase):
 
         out_pb_idem = _emulate_pb_elf(w38, appfw_mem)
         self.assertIn("NOTHING TO DO", out_pb_idem)
+
+        # Split-VMA (r--p + r-xp) Linux 4.9 regression check
+        self.assertIn("verdict: READY", _emulate_pb_elf(w36, appfw_mem, split_vma=True))
+        self.assertIn("DONE: every site holds the target bytes (apply)", _emulate_pb_elf(w37, appfw_mem, split_vma=True))
+        self.assertEqual(appfw_mem[EXCLUSION_VA:EXCLUSION_VA + 4], bytes.fromhex("00000000"))
+        self.assertIn("DONE: every site holds the target bytes (put back)", _emulate_pb_elf(w38, appfw_mem, split_vma=True))
+        self.assertEqual(appfw_mem[EXCLUSION_VA:EXCLUSION_VA + 4], bytes.fromhex("01000000"))
 
     def test_optional_real_appfw_verification_and_emulation(self):
         env_path = os.environ.get("A7S3_APPFW")
