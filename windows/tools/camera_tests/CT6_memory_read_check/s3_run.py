@@ -120,8 +120,8 @@ WRITE_STEPS = {
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
     # HEVC All-Intra XAVC S-I 4K at 3840x2560 (ogfilesih2560_s3_v1; offline-emulated only, NOT yet run on physical A7S III hardware; port of hardware-proven ZV-E1 PR #36)
-    "Q19": ("libJit_s3_Q19.so", "b785462635ff86ad1b103e838712224f42254f700d45608e3f7e07edbb84809d", "apply HEVC All-Intra XAVC S-I 4K at 3840x2560: ogfilesih2560_s3_v1 (23.98p, 25p, 29.97p: 44 data sites, 0 code sites; offline-emulated only)"),
-    "Q20": ("libJit_s3_Q20.so", "cc4184152af0e95d908365a0a5a44f2df24e43882c032a9855eaea842baf4726", "put back HEVC All-Intra XAVC S-I 4K: ogfilesih2560_s3_v1"),
+    "Q19": ("libJit_s3_Q19.so", "b0195b3901b94c92adb7032994c69d22c9c237cdb29d95df154573d9053b64e9", "apply HEVC All-Intra XAVC S-I 4K at 3840x2560: ogfilesih2560_s3_v1 (23.98p, 25p, 29.97p: 44 data sites, 0 code sites; offline-emulated only)"),
+    "Q20": ("libJit_s3_Q20.so", "c50f2e13fc3646ad976efd6848d355f233f72b740882e33ec0924618b2da92dd", "put back HEVC All-Intra XAVC S-I 4K: ogfilesih2560_s3_v1"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
