@@ -121,9 +121,9 @@ WRITE_STEPS = {
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
     # F18 / F19 / F20: card-speed check of movie recording removed (libmpr.so RateCheck::GetMediaTransferRateInh: 2 NOPs).
     # Offline-emulated only, NOT yet run on physical A7S III 5.01 hardware (hardware-proven on ZV-E1 #32 and FX30).
-    "F18": ("libJit_s3_F18.so", "a559eed01fe8ba5aba28b503f8676940f230a9736eff3dcd17cb0fb0d67f82f2", "check (read-only) cardspeed_off_s3_v1: libmpr.so check and both sites, no write"),
-    "F19": ("libJit_s3_F19.so", "006132430e6ba14ce534391984178efcb90d5cfb654ea40d27850becd0a23865", "apply cardspeed_off_s3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
-    "F20": ("libJit_s3_F20.so", "41de0b0caf5cf2049bf68c41bc2287e103b3808f157c5f40031f0aa4f7f56f10", "put back cardspeed_off_s3_v1"),
+    "F18": ("libJit_s3_F18.so", "88bb111efc4931ba3a4e5ebdf7666913c79ef530c3e754d267f40909dff637e3", "check (read-only) cardspeed_off_s3_v1: libmpr.so check and both sites, no write"),
+    "F19": ("libJit_s3_F19.so", "419ac53004aa82fe1d3ad3d43b1b3364844751c7b37c3350ac8217431283ff56", "apply cardspeed_off_s3_v1 (movie card-speed check off; 2 NOPs in libmpr.so; offline-emulated only)"),
+    "F20": ("libJit_s3_F20.so", "c154c47ce631e18e559cb7ea49cb810ac61bf6cfdca6cec789a74deed01c8fb2", "put back cardspeed_off_s3_v1"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
