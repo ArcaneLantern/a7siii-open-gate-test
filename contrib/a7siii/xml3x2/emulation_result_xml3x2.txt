@@ -5,7 +5,7 @@
 [5/7] X38 putback: hook 0x254110 restored FIRST, bit-exact stock verified
 [6/7] guard & site refusals: 58/58 refused with 0 writes
 [7/7] write-failure rollbacks: 16/16 restored bit-exact
-  libJit_s3_X36.so   16064 B  sha256=3ada32236a8f94c3bab69bf18962d88a01978267ea24392ed043172c18d834c8
-  libJit_s3_X37.so   17664 B  sha256=762d2f663ef417b076ea37184f05e94070d4a0669bfc62a33458570a2f0790f2
-  libJit_s3_X38.so   17712 B  sha256=ad96524ce2ab07590bbd7617ca5be80074611f076589a5eb9c1611dd12b1b783
+  libJit_s3_X36.so   17544 B  sha256=0450f72020b4ae7d009cc7c2e55092ae9578aef4e26b8f98fc94bc594198ae30
+  libJit_s3_X37.so   19184 B  sha256=5b3e608db76ff2bc7b0fbcedd1fa3f3adfeb8de085e44889ae34e3652944e1d9
+  libJit_s3_X38.so   19296 B  sha256=4a55630d8c724c14cf7bc3d64bbb03181e82d0af88b45f9f56cbc32ce6c1d86d
 7 checks passed, 0 failed

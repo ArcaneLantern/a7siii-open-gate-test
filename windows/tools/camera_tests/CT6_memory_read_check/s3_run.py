@@ -121,9 +121,9 @@ WRITE_STEPS = {
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
     # X36 / X37 / X38: scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x6e440 + hook 0x254110) + Long-GOP AVC level fix (0x223884) in libmpr.so (xml3x2_s3_v1, contrib/a7siii/xml3x2).
     # Offline-emulated only (NOT yet run on a physical A7S III); identical mechanism hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#35).
-    "X36": ("libJit_s3_X36.so", "3ada32236a8f94c3bab69bf18962d88a01978267ea24392ed043172c18d834c8", "check (read-only) xml3x2_s3_v1: 7 guards and 8 sites in libmpr.so; no write"),
-    "X37": ("libJit_s3_X37.so", "762d2f663ef417b076ea37184f05e94070d4a0669bfc62a33458570a2f0790f2", "apply xml3x2_s3_v1 (scoped 3:2 XML sidecar cave at 0x6e440 + Long-GOP AVC level at 0x223884 + hook 0x254110 LAST)"),
-    "X38": ("libJit_s3_X38.so", "ad96524ce2ab07590bbd7617ca5be80074611f076589a5eb9c1611dd12b1b783", "put back xml3x2_s3_v1 (hook 0x254110 FIRST, then AVC level and cave)"),
+    "X36": ("libJit_s3_X36.so", "0450f72020b4ae7d009cc7c2e55092ae9578aef4e26b8f98fc94bc594198ae30", "check (read-only) xml3x2_s3_v1: 7 guards and 8 sites in libmpr.so; no write"),
+    "X37": ("libJit_s3_X37.so", "5b3e608db76ff2bc7b0fbcedd1fa3f3adfeb8de085e44889ae34e3652944e1d9", "apply xml3x2_s3_v1 (scoped 3:2 XML sidecar cave at 0x6e440 + Long-GOP AVC level at 0x223884 + hook 0x254110 LAST)"),
+    "X38": ("libJit_s3_X38.so", "4a55630d8c724c14cf7bc3d64bbb03181e82d0af88b45f9f56cbc32ce6c1d86d", "put back xml3x2_s3_v1 (hook 0x254110 FIRST, then AVC level and cave)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
