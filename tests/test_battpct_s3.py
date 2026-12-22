@@ -252,7 +252,7 @@ def _emulate_percentage_total(patched: bool) -> int:
     return mu.mem_read(out_obj + 0x4E, 1)[0]
 
 
-def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False) -> str:
+def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = False, split_vma: bool = False) -> str:
     """Run libJit_s3_j36/j37/j38 constructor in AArch64 Unicorn with /proc/self/maps and /proc/self/mem."""
     from elftools.elf.elffile import ELFFile
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
@@ -297,7 +297,13 @@ def _emulate_pb_elf(so_path: Path, appfw_mem: bytearray, dirty_guard: bool = Fal
             if val:
                 init_arr.append(val)
 
-    maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
+    if split_vma:
+        maps_bytes = (
+            f"{AP_BASE:x}-{AP_BASE + 0x1000:x} r--p 00000000 00:00 1 /usr/lib/appFw.so\n"
+            f"{AP_BASE + 0x1000:x}-{AP_END:x} r-xp 00001000 00:00 1 /usr/lib/appFw.so\n"
+        ).encode("ascii")
+    else:
+        maps_bytes = f"{AP_BASE:x}-{AP_END:x} r-xp 00000000 00:00 1 /usr/lib/appFw.so\n".encode("ascii")
     guard_mem = bytearray(appfw_mem)
     if dirty_guard:
         guard_mem[0x23D8EC8] ^= 0xFF
@@ -461,6 +467,14 @@ class BattPctS3Tests(unittest.TestCase):
             off = int(p["file_off"], 16)
             self.assertEqual(appfw_mem[off:off + p["length"]], bytes.fromhex(p["old"]))
         self.assertIn("NOTHING TO DO", _emulate_pb_elf(j38, appfw_mem))
+
+        # Split-VMA (r--p + r-xp) Linux 4.9 regression check
+        self.assertIn("verdict: READY", _emulate_pb_elf(j36, appfw_mem, split_vma=True))
+        self.assertIn("DONE: every site holds the target bytes (apply)", _emulate_pb_elf(j37, appfw_mem, split_vma=True))
+        self.assertIn("DONE: every site holds the target bytes (put back)", _emulate_pb_elf(j38, appfw_mem, split_vma=True))
+        for p in design["patches"]:
+            off = int(p["file_off"], 16)
+            self.assertEqual(appfw_mem[off:off + p["length"]], bytes.fromhex(p["old"]))
 
     def test_optional_real_appfw_verification_and_emulation(self):
         env_path = os.environ.get("A7S3_APPFW")

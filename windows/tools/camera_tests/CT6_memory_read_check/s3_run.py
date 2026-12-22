@@ -120,9 +120,9 @@ WRITE_STEPS = {
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
     # j36 / j37 / j38: Third-party battery % and #0x462 caution bypass (battpct_s3_v1; offline-emulated only, not yet tested on physical hardware)
-    "j36": ("libJit_s3_j36.so", "717ce9986cc421283304aee74376a02e6a53c7679345cf2d959bdda5d697cfaa", "check (read-only) battpct_s3_v1: all appFw.so guards and 16 sites, no write"),
-    "j37": ("libJit_s3_j37.so", "f04942b7e01b32c6865ac46685014aa63f95623459a05a75e8428fe5f5151786", "apply battpct_s3_v1 (unlock third-party battery % and skip #0x462 cautions in appFw.so; volatile RAM only)"),
-    "j38": ("libJit_s3_j38.so", "019186a26ec801c1c66ed8a1889853d12ae6bf7a92384b62122d49fcbf7d1b9c", "put back battpct_s3_v1 (restore stock non-InfoLITHIUM suppression and caution checks)"),
+    "j36": ("libJit_s3_j36.so", "0c8683abbeb757b108da2756b6e656f0b7d26f9086aaa2ca46775ab6eaaf38b2", "check (read-only) battpct_s3_v1: all appFw.so guards and 16 sites, no write"),
+    "j37": ("libJit_s3_j37.so", "1f16551ce76ec30a31107bf4b64552d9fdb2e0fe04320ea5fe32478d529406f1", "apply battpct_s3_v1 (unlock third-party battery % and skip #0x462 cautions in appFw.so; volatile RAM only)"),
+    "j38": ("libJit_s3_j38.so", "0f303dc2c3e0e1ed2cb1d1065a5ed336e861fbb5cbaa845df6b74c5a49d3445e", "put back battpct_s3_v1 (restore stock non-InfoLITHIUM suppression and caution checks)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
