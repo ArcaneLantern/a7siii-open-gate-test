@@ -38,7 +38,7 @@ def parse_mp_header(path: Path):
     return first, span, tables
 
 
-def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None):
+def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None, split_vma=False):
     from unicorn import Uc, UC_ARCH_ARM64, UC_MODE_ARM, UC_HOOK_INTR
     from unicorn import arm64_const as A
 
@@ -76,7 +76,13 @@ def emu_mp_so(so_path: Path, lm_mem: bytes, av_mem: bytes, av_read_override=None
     ctor = struct.unpack("<Q", mu.mem_read(SO + tags[25], 8))[0]
 
     st = {"out": bytearray(), "lm_writes": [], "files": {}, "next": 10, "av": None, "pread_hits": 0}
-    maps = f"7f00000000-{LIB + lib_map_sz:x} r-xp 00000000 fd:00 42 /usr/lib/libmpr.so\n".encode()
+    if split_vma:
+        maps = (
+            f"7f00000000-{LIB + 0x1000:x} r--p 00000000 fd:00 42 /usr/lib/libmpr.so\n"
+            f"{LIB + 0x1000:x}-{LIB + lib_map_sz:x} r-xp 00001000 fd:00 42 /usr/lib/libmpr.so\n"
+        ).encode()
+    else:
+        maps = f"7f00000000-{LIB + lib_map_sz:x} r-xp 00000000 fd:00 42 /usr/lib/libmpr.so\n".encode()
 
     def cstr(va):
         out = bytearray()
@@ -242,6 +248,14 @@ class S3HbrStep(unittest.TestCase):
             rep, lma, ava, w = emu_mp_so(so, lm_stock, bav, av_read_override=(last_site, 2))
             self.assertIn("NOT DONE: a step failed", rep)
             self.assertEqual((lma, ava, len(w)), (lm_stock, bav, 0))
+
+        # Split-VMA (r--p + r-xp) Linux 4.9 regression check
+        rep, lm_s1, av_s1, w = emu_mp_so(g19, lm_stock, av_stock, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (apply)", rep)
+        self.assertEqual((lm_s1, av_s1, len(w)), (lm_stock, av_exp, 0))
+        rep, lm_s2, av_s2, w = emu_mp_so(g20, lm_s1, av_s1, split_vma=True)
+        self.assertIn("DONE: every site holds the target bytes (put back)", rep)
+        self.assertEqual((lm_s2, av_s2, len(w)), (lm_stock, av_stock, 0))
 
 
 if __name__ == "__main__":
