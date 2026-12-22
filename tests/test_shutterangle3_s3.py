@@ -98,7 +98,7 @@ def _elf_needed(so_path: Path) -> list[str]:
     return [cstr(va2off(tags[5]) + n) for n in needed]
 
 
-def _run_pb_so_synth(so_path: Path, app_mem: bytearray, fail_write: int | None = None):
+def _run_pb_so_synth(so_path: Path, app_mem: bytearray, fail_write: int | None = None, split_vma: bool = False):
     """Emulate a compiled libJit_s3_u*.so ELF in Unicorn ARM64 without needing the full appFw.so."""
     elf = so_path.read_bytes()
     assert elf[:4] == b"\x7fELF" and struct.unpack_from("<H", elf, 0x12)[0] == 183 and len(elf) <= 65520
@@ -134,7 +134,13 @@ def _run_pb_so_synth(so_path: Path, app_mem: bytearray, fail_write: int | None =
     ctor = struct.unpack("<Q", mu.mem_read(SO + tags[25], 8))[0]
 
     st = {"out": bytearray(), "writes": [], "files": {}, "next": 10}
-    maps = f"{APP:x}-{APP + APPFW_MAPPED:x} r-xp 00000000 fd:00 42 /usr/lib/appFw.so\n".encode()
+    if split_vma:
+        maps = (
+            f"{APP:x}-{APP + 0x1000:x} r--p 00000000 fd:00 42 /usr/lib/appFw.so\n"
+            f"{APP + 0x1000:x}-{APP + APPFW_MAPPED:x} r-xp 00001000 fd:00 42 /usr/lib/appFw.so\n"
+        ).encode()
+    else:
+        maps = f"{APP:x}-{APP + APPFW_MAPPED:x} r-xp 00000000 fd:00 42 /usr/lib/appFw.so\n".encode()
 
     def cstr(va):
         out = bytearray()
@@ -345,6 +351,19 @@ class ShutterAngle3S3Tests(unittest.TestCase):
                 rep, _ = _run_pb_so_synth(so, m, fail_write=pos)
                 self.assertIn("NOT DONE", rep)
                 self.assertEqual(m, start_img)
+
+        # Split-VMA (r--p + r-xp) Linux 4.9 regression check
+        m = bytearray(stock)
+        rep, w = _run_pb_so_synth(u36, m, split_vma=True)
+        self.assertIn("verdict: READY:", rep)
+        self.assertEqual(w, [])
+        rep, w = _run_pb_so_synth(u37, m, split_vma=True)
+        self.assertIn("DONE", rep)
+        self.assertEqual(w, write_offs)
+        rep, w = _run_pb_so_synth(u38, m, split_vma=True)
+        self.assertIn("DONE", rep)
+        self.assertEqual(w, write_offs[::-1])
+        self.assertEqual(m, stock)
 
     def test_real_appfw_emulation(self):
         app_path = _find_s3_appfw()
