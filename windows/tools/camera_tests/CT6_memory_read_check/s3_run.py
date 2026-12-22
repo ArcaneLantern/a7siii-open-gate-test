@@ -121,9 +121,9 @@ WRITE_STEPS = {
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
     # p36 / p37 / p38: PAL 25p HEVC 4:2:2 10-bit (pal25_hevc_422_s3_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).
     # Changes appFw.so PT_LOAD[0] XAVC S 4K 4:2:2 10-bit VPC 2 -> 7 (mov w0, #2 -> mov w0, #7) via COW mprotect + I/D-cache sync.
-    "p36": ("libJit_s3_p36.so", "71a4b5e5857106b31c0244df58dc7fa9a63f1afafdcba90374a70fcdeac80432", "check (read-only) pal25_hevc_422_s3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
-    "p37": ("libJit_s3_p37.so", "57b0182f7c58d849604e5eba5f223bd46570b4b9e1a42c41adc661e0fb97a63e", "apply pal25_hevc_422_s3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
-    "p38": ("libJit_s3_p38.so", "48c61012e376b2db1570324c9b2c9f46710fa05ace4c648f2332e4c08ff99e07", "put back pal25_hevc_422_s3_v1 (restore appFw.so VPC 7 -> 2)"),
+    "p36": ("libJit_s3_p36.so", "7528f946f6f0640854da02d8acf858ded8de953e4a3e6c8dcb058cdb14013b76", "check (read-only) pal25_hevc_422_s3_v1: 5 appFw.so guards + 2 VPC sites; zero writes (OFFLINE-EMULATED ONLY)"),
+    "p37": ("libJit_s3_p37.so", "363c82ad2be23fbc57e2c888f93a7238aee2f736ef69209df0d13bbd3740ab0a", "apply pal25_hevc_422_s3_v1 (XAVC S 4K 25p 4:2:2 10-bit 140M -> HEVC 4:2:2 10-bit via COW mprotect; OFFLINE-EMULATED ONLY)"),
+    "p38": ("libJit_s3_p38.so", "5958925dc681ee32bdd7fec85dd491524f604b30115e81f83df63675311d2bd6", "put back pal25_hevc_422_s3_v1 (restore appFw.so VPC 7 -> 2)"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
