@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # A7S III (firmware 5.01): put the 4224x2816 state applied at 300 Mbps back to stock (press C3 until the screen is at 3:2 first).
 # WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.
-VERSION="1.0"
+VERSION="1.1"
 export KIT_LAUNCHER="A7S III open gate 4224x2816 300 Mbps put back" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III open gate 4224x2816 300 Mbps put back - kit $VERSION"
 echo "==== A7S III open gate 4224x2816 300 Mbps put back, kit $VERSION ===="

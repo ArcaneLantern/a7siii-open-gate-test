@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.0"
+set "VERSION=1.1"
 title A7S III setup - kit %VERSION%
 rem Creates windows\.venv with the two packages the launchers need (pyusb, pycryptodomex). Needs Python 3.10 or later (py launcher).
 cd /d "%~dp0"

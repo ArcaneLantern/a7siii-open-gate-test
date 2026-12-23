@@ -11,6 +11,8 @@
   python s3_apply.py animal-eye-af | animal-eye-af-putback [--dry-run]                  Animal Eye AF in video (emulated, not run on a camera yet)
   python s3_apply.py big6 | big6-putback [--dry-run]      (or --big6-only / --big6-putback)  the Big 6 Home Screen key alone (below)
   python s3_apply.py braw | braw-putback [--dry-run]      Blackmagic RAW metadata to a Video Assist (EXPERIMENTAL, NOT RUN ON A CAMERA; below)
+  python s3_apply.py nr-off | nr-putback [--nr-off --lim28-off] [--dry-run]              spatial noise reduction off in video (and the high-ISO limiter)
+  python s3_apply.py clear-temporal-nr-setting [--dry-run]                              clear the saved temporal switch of kits before 1.1 (README)
   every form also takes --selftest, --replug, --movie-check / --no-movie-check, --animal-eye-af, --big6 (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session (one_session.py, the engine the A7 IV
@@ -108,7 +110,7 @@ import s3_run  # noqa: E402
 
 FIRMWARE = s3_run.FIRMWARE
 KIT_NAME = "A7S III open gate test kit"
-KIT_VERSION = "1.0"                              # shown by every launcher; the app's versionName goes with it
+KIT_VERSION = "1.1"                              # shown by every launcher; the app's versionName goes with it
 KIT_BUILD = "0a87f0ef7f662a9f6288584e93f0d6e8"   # this kit's build id (also in ct1_common.py: every session manifest records it)
 CREDIT = ["%s %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_NAME, KIT_VERSION, KIT_BUILD),
           "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
@@ -117,7 +119,9 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          # N16 / N17 since 2026-11-29 (F1263): D16 put the HD layout over its block and movie mode froze; D16 / D17 stay pinned, unused
          "apply4224": ("N16", "H5", "K16", "K19"), "putback4224": ("K20", "K17", "H6", "N17"),
          "realrows": ("H5", "L16", "L19"), "realrows-putback": ("L20", "L17", "H6"),
-         "nr-off": ("V16", "Y16"), "nr-putback": ("Y17", "V17"),
+         # the temporal step (V16, nrvoff_s3_v1) of kits before 1.1 is NOT applied any more: its byte 0x145f41d lies in the block the camera saves (0x145f370, item 0x30072),
+         # so a battery pull does not undo it. V17 puts it back; clear-temporal-nr-setting is V17 alone (README, The saved noise reduction setting)
+         "nr-off": ("Y16",), "nr-putback": ("Y17", "V17"), "clear-temporal-nr-setting": ("V17",),
          "animal-eye-af": ("A16", "A19"), "animal-eye-af-putback": ("A20", "A17"),
          # Open-gate dead/hot-pixel fix (ddxbase_s3_v1; offline-emulated only, NOT yet run on a physical A7S III)
          "ddxbase-check": ("B15",), "ddxbase": ("B15", "E16", "B16"), "ddxbase-putback": ("B17", "E17"),
@@ -129,6 +133,21 @@ STEPS = {"apply": ("L5", "L16", "L19"), "putback": ("L20", "L17", "L6"), "screen
          "ibis-roll-lock": ("r16",), "ibis-roll-lock-putback": ("r17",)}
 APPLIES = {"apply": "putback", "apply4224": "putback4224", "realrows": "realrows-putback"}     # the open-gate states and their put backs
 NR_STATES = ("nr-off", "nr-putback")
+CLEAR_NRV = "clear-temporal-nr-setting"
+CLEAR_NRV_LINES = [
+    "The noise reduction steps of kits before 1.1 also switched TEMPORAL noise reduction off (V16), with one byte that the camera SAVES. Taking the",
+    "  battery out does not undo it: a camera that ever had 'noise reduction off' from such a kit may still record without it.",
+    "  V17 writes that byte back to the camera's own 0, and only if it reads 1. If it is 0 already it says NOTHING TO DO.",
+    "  Emulated only: we know of no run of this step on an A7S III."]
+NRV_SAVE_LINES = [
+    "The saved temporal noise reduction switch (V17): if that step said NOTHING TO DO, it was at the camera's own value and you are finished.",
+    "If it said DONE, the camera still has to save the new value:",
+    "  1. Unplug USB. Turn the dial to MOVIE and leave the live view running for about 20 seconds.",
+    "  2. Open the MENU, change any one setting and change it back. Then take one still photo.",
+    "  3. Switch the camera off with the POWER SWITCH and wait 10 seconds.",
+    "  4. To check: take the battery out for 10 seconds, put it back, switch on, and run clear_temporal_nr_setting. It must say NOTHING TO DO.",
+    "     If it says DONE again, the old value had come back: repeat 1 to 4.",
+    "  (On an A7 IV this made another byte of the same block stay cleared; switching off and on alone did not.)"]
 ANIMAL_EYE_STATES = ("animal-eye-af", "animal-eye-af-putback")
 DDX_STATES = ("ddxbase-check", "ddxbase", "ddxbase-putback")
 BIG6_STATES = ("big6", "big6-putback")
@@ -159,14 +178,14 @@ IBISROLL_STATES = ("ibis-roll-lock", "ibis-roll-lock-putback")
 FIT_4224 = s3_run.FIT_4224
 
 
-def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
-    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17."""
-    any_flag = nr_off or nrv_off or nrs_off or lim28_off
-    nrv = nrv_off or nr_off or (standalone and not any_flag)
+def nr_steps(applying, nr_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (forward) or put-back (reverse) order; spatial + LIM28 share Z16/Z17. The put back of the whole
+    set (no single switch named, or --nr-off) ends with V17, for a camera that had the temporal step of a kit before 1.1."""
+    any_flag = nr_off or nrs_off or lim28_off
     nrs = nrs_off or nr_off or (standalone and not any_flag)
     lim = lim28_off
-    seq = (("V16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ())
-    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
+    seq = ("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ()
+    return seq if applying else tuple(k[:-2] + "17" for k in seq) + (("V17",) if nr_off or (standalone and not any_flag) else ())
 RUNNER = HERE / "s3_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 
@@ -457,8 +476,7 @@ def main():
                                                                "(the default on the A7S III: it corrected the glitchy live view in every test)")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="leave out the closing read-only session (the put back forms have none)")
-    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (V16/V17) and spatial NR (Y16/Y17) in video")
-    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (V16/V17) in video")
+    ap.add_argument("--nr-off", action="store_true", help="disable spatial NR (Y16/Y17) in video; with a put back also the put back of the temporal step of kits before 1.1 (V17)")
     ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR CamNrs (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
     ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial limiter (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     ap.add_argument("--animal-eye-af", action="store_true", help="enable Animal Eye AF in video (A16/A17 cpapp-b.bin + A19/A20 appFw.so; emulated, not run on a camera yet; dial on stills)")
@@ -486,7 +504,9 @@ def main():
         raise SystemExit("--rate300 goes with apply4224 or putback4224, and not with --no-meta. Nothing was sent.")
     if a.ddxbase and not state:
         raise SystemExit("--ddxbase goes with an open-gate apply or put back (use ddxbase / ddxbase-putback standalone). Nothing was sent.")
-    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    any_nr = a.nr_off or a.nrs_off or a.lim28_off
+    if a.what == CLEAR_NRV and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
+        raise SystemExit("%s goes alone: leave out the other steps' options. Nothing was sent." % CLEAR_NRV)
     if a.big6 and a.what == "ddxbase-check":
         raise SystemExit("ddxbase-check is read-only; --big6 goes with a write form. Nothing was sent.")
     if a.what in BRAW_STATES and (any_nr or a.animal_eye_af or a.big6 or a.ddxbase or a.ibis_roll_lock):
@@ -504,9 +524,9 @@ def main():
     if a.ddxbase:
         steps = steps + STEPS["ddxbase"] if a.what in APPLIES else STEPS["ddxbase-putback"] + steps
     if a.what in NR_STATES:
-        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrs_off, a.lim28_off, standalone=True)
     elif any_nr:
-        extra_nr = nr_steps(applying, a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        extra_nr = nr_steps(applying, a.nr_off, a.nrs_off, a.lim28_off, standalone=False)
         steps = steps + extra_nr if applying else extra_nr + steps
     if a.animal_eye_af and a.what not in ANIMAL_EYE_STATES:
         extra_ae = STEPS["animal-eye-af"] if applying else STEPS["animal-eye-af-putback"]
@@ -538,7 +558,7 @@ def main():
     if a.what == "ddxbase-check":
         say("This is READ-ONLY (zero memory writes): it checks all 4 guards, 39 cave words and 1 commit word of ddxbase_s3_v1.")
     else:
-        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        say("This WRITES into the running camera's memory (not its firmware%s)." % ("; V17 changes a switch that the camera saves" if "V17" in steps else ", not its settings"))
     if a.what in DDX_STATES or a.ddxbase:
         say("OPEN-GATE DEAD/HOT-PIXEL FIX (ddxbase_s3_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON A PHYSICAL A7S III.")
         say("  The identical IMX510 mechanism was hardware-proven on ZV-E1 2.02 (ArcaneLantern/zve1-open-gate-test#34).")
@@ -563,6 +583,9 @@ def main():
             say("  - Before putting back, set the key back to another function: a key left on HOME does nothing afterwards.")
     elif a.what == "nr-off":
         say("Noise reduction levers (video): %s. Works standalone or together with open gate." % ", ".join(steps))
+    elif "V17" in steps:
+        for line in CLEAR_NRV_LINES:
+            say(line)
     elif a.what == "animal-eye-af":
         say("ANIMAL EYE AF IN VIDEO HAS NOT RUN ON A PHYSICAL CAMERA YET (verified by static analysis and Unicorn emulation).")
         say("  Steps A16 (cpapp-b.bin) and A19 (appFw.so). Works standalone or together with open gate.")
@@ -590,11 +613,13 @@ def main():
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. A warm power switch (without pulling the battery) can leave")
     say("the encoder side applied while coprocessor sites reset to stock (Issue #3): so pull the battery for 10 seconds before starting, and")
     say("KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if "V17" in steps:
+        say("(One exception: the camera keeps the temporal noise reduction switch, whatever you do with the battery. See above.)")
     if a.what in APPLIES:
         say("Before you go on: dial on stills, a charged battery, and a camera that was cold booted and has not been in movie mode since.")
         say("(If this state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine. If ANOTHER open-gate state is")
         say(" applied, the first step that meets it stops and writes nothing: put that state back, or pull the battery for 10 seconds, first.)")
-    elif a.what in NR_STATES or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
+    elif a.what in NR_STATES + (CLEAR_NRV,) or a.what in ANIMAL_EYE_STATES or a.what in IBISROLL_STATES:
         say("Before you go on: dial on stills and a charged battery.")
     elif a.what in BIG6_STATES:
         say("Before you go on: a charged battery. It works on a stock camera or on top of an open-gate state of this kit.")
@@ -633,9 +658,12 @@ def main():
             raise SystemExit(1)
     say()
     say("All %d steps passed (%s)%s." % (len(steps), a.what, "" if a.replug else ", in one USB connection" + (" after the read-only check" if applying else "")))
-    if any(k[0] in "VYUZ" for k in steps):
+    if any(k[0] in "YUZ" for k in steps):
         say("Noise reduction levers %s: %s. A cold boot (battery out for 10 seconds) or putback returns them to stock."
-            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "VYUZ")))
+            % ("applied" if applying else "put back", ", ".join(k for k in steps if k[0] in "YUZ")))
+    if "V17" in steps:
+        for line in NRV_SAVE_LINES:
+            say(line)
     if "G37" in steps:
         say("Big 6 Home Screen applied (G37, big6_s3_v1; works on an A7S III):")
         for line in BIG6_NOTES:

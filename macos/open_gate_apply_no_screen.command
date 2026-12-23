@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # A7S III (firmware 5.01): apply only the three open-gate steps, without the two screen steps.
 # WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; on the tester's camera the power switch did too.
-VERSION="1.0"
+VERSION="1.1"
 export KIT_LAUNCHER="A7S III open gate 3840x2560 no screen" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III open gate 3840x2560 no screen - kit $VERSION"
 echo "==== A7S III open gate 3840x2560 no screen, kit $VERSION ===="

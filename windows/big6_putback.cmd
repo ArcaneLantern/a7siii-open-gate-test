@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.0"
+set "VERSION=1.1"
 title A7S III Big 6 put back - kit %VERSION%
 rem A7S III (firmware 5.01): put back the Big 6 Home Screen key (big6_s3_v1, step G38): HOME leaves the movie custom-key lists.
 rem Set the key back to another function first. A battery pull (10 seconds) or the power switch does the same.

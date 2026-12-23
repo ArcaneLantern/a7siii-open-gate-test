@@ -3,7 +3,7 @@
 # A7S III (firmware 5.01): Blackmagic RAW metadata to a Video Assist 12G HDR (3.22+), as an FX3 sends it (brawmeta_s3_v1, step M16).
 # EXPERIMENTAL: built and emulated, NOT RUN ON A CAMERA OR WITH A VIDEO ASSIST. New coprocessor code (536 words), then three hooks.
 # Apply with the HDMI cable unplugged, then plug in. Put back with braw_putback; a battery pull (10 seconds) or the power switch returns it to stock.
-VERSION="1.0-braw1"
+VERSION="1.1-braw1"
 export KIT_LAUNCHER="A7S III Blackmagic RAW metadata apply" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III Blackmagic RAW metadata apply - kit $VERSION"
 echo "==== A7S III Blackmagic RAW metadata apply, kit $VERSION ===="

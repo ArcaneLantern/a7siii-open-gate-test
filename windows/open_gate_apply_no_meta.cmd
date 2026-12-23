@@ -1,5 +1,5 @@
 @echo off
-set "VERSION=1.0"
+set "VERSION=1.1"
 title A7S III open gate 3840x2560 no meta - kit %VERSION%
 rem A7S III (firmware 5.01): apply 3840x2560 open gate without the MP4 header height (N19, headers stay 3840x2160), plus the screen at 3:2 and C3 preview cycle.
 rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.

@@ -1,5 +1,5 @@
 @echo off
-set "VERSION=1.0"
+set "VERSION=1.1"
 title A7S III dead-hot-pixel fix put back - kit %VERSION%
 rem A7S III (firmware 5.01): put back the open-gate dead/hot-pixel fix (ddxbase_s3_v1). Restores the commit word first (B17), then zeroes the cave (E17).
 cd /d "%~dp0"

@@ -1,5 +1,7 @@
 # A7S III open gate: test kit (firmware 5.01)
 
+> **Kits before 1.1: if you ever used the noise reduction off option, clear one setting the camera saved.** Taking the battery out does not undo it. See [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-11).
+
 <p><b>Open gate works on one tester's A7S III (2026-11-22):</b> a true 3840 × 2560 recording of the whole sensor area at 23.98p, with the rear screen at 3:2 and an anamorphic preview on the C3 key. The patch only writes to RAM. It has run on one camera so far.</p>
 
 This kit ports the A7 IV open-gate patch (a7iv-open-gate-test) to the Sony A7S III (ILCE-7SM3): a true 3840 × 2560 (3:2) recording in XAVC HS 4K and XAVC S 4K at 23.98p, set in the camera's memory only. A battery pull removes it.
@@ -65,8 +67,12 @@ How it got here:
 | `big6_putback.cmd` | Puts the Big 6 key back (`G38`): HOME leaves the movie custom-key lists | Yes: memory only |
 | `ibis_roll_lock_apply.cmd` | **Optional (`ibisroll_s3_v1`, OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE).** 4-Axis Anamorphic IBIS Roll Lock (`r16`: disables Roll axis, preserves Pitch/Yaw/X/Y). Can also be combined via `--ibis-roll-lock` | **Yes: memory only** |
 | `ibis_roll_lock_putback.cmd` | Puts `ibisroll_s3_v1` back to stock 5-axis IBIS (`r17`) | Yes: memory only |
+| `nr_off_apply.cmd` | Optional: switches the camera's spatial noise reduction off in video. Since kit 1.1 it leaves the temporal noise reduction alone, because the camera saves that switch | **Yes: memory only** |
+| `nr_off_all_apply.cmd` | The same, and the high-ISO limiter (LIM28) off too | **Yes: memory only** |
+| `nr_off_putback.cmd`, `nr_off_all_putback.cmd` | Put them back, and the temporal switch of kits before 1.1 | Yes: memory only, except the temporal switch, which the camera saves |
+| `clear_temporal_nr_setting.cmd` | **New in kit 1.1, emulated only.** Clears the temporal noise reduction switch that earlier kits and the phone app left in the camera's saved settings | Yes: one byte, only if it was set. The camera saves it |
 
-Nothing in this kit writes to the camera's firmware or to its settings.
+Nothing in this kit writes to the camera's firmware or changes a setting that the camera saves. Kits before 1.1 did change one: see [The saved noise reduction setting](#the-saved-noise-reduction-setting-clear-it-once-kit-11).
 
 ## Before you start
 
@@ -272,6 +278,23 @@ the first step in this kit that writes new *code* into the camera's coprocessor,
     `PORT_NOTES.md`.
 - Blackmagic Design, Video Assist, Blackmagic RAW and DaVinci Resolve are trademarks of Blackmagic Design. This kit is not made,
   approved or supported by Blackmagic Design or Sony.
+
+## The saved noise reduction setting: clear it once (kit 1.1)
+
+**If you ever ran `nr_off_apply` or `nr_off_all_apply` from a kit before 1.1, or ticked "Temporal NR off (3DNR)" in the phone app, do this once:**
+
+1. Take the battery out for 10 seconds, put it back, and switch on in stills mode.
+2. Run `windows/clear_temporal_nr_setting.cmd` or `macos/clear_temporal_nr_setting.command`. In the desktop window it is "Clear the saved temporal noise reduction switch". If it says NOTHING TO DO, you are finished.
+3. If it wrote the value, the camera still has to save it: unplug USB. Turn the dial to MOVIE and leave the live view running for about 20 seconds. Open the menu, change any one setting and change it back. Take one still photo. Then switch the camera off **with the power switch** and wait 10 seconds.
+4. To check: take the battery out for 10 seconds, switch on, and run it once more. It must say NOTHING TO DO. If it wrote the value again, the old one had come back: repeat step 3.
+
+**Why.** Those options also switched the camera's temporal noise reduction off, with one byte in a block of settings that the camera saves itself and loads at every start. So **taking the battery out does not undo it**, although earlier kits said it did: the camera may go on recording without temporal noise reduction (more grain, most visible at high ISO).
+
+**What changed in kit 1.1.** This kit no longer sets that byte. The noise reduction option now switches off only the spatial part (and the high-ISO limiter, if you choose it). Those switches lie outside the areas the camera saves: taking the battery out undoes them. The clearing step writes 0 only if the byte reads 1, and nothing in any other case.
+
+**The phone app published so far still has the "Temporal NR off (3DNR)" box.** Leave it off, and use a computer for the clearing: the app does not tell you how to make the camera save it.
+
+The clearing step is **emulated only**: we know of no run on an A7S III yet. If you run it, please tell us what it said the first and the second time.
 
 ## If something stops
 

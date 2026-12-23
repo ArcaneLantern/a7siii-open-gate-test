@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # Creates macos/.venv with the packages the launchers need (pyusb, pycryptodomex, and libusb-package, which brings
 # libusb itself, so no Homebrew is needed). Needs Python 3.9 or later.
-VERSION="1.0"
+VERSION="1.1"
 export KIT_LAUNCHER="A7S III setup" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III setup - kit $VERSION"
 echo "==== A7S III setup, kit $VERSION ===="

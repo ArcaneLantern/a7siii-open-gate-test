@@ -30,7 +30,7 @@ PMCA_COMMIT = "a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0"
 # This kit and its build id: written into every session's manifest and transcript (and printed by s3_apply.py, which carries the same
 # values), so a session folder always says which kit made it.
 KIT_NAME = "A7S III open gate test kit"
-KIT_VERSION = "1.0"
+KIT_VERSION = "1.1"
 KIT_BUILD = "0a87f0ef7f662a9f6288584e93f0d6e8"
 KIT_CREDIT = "Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern. GPL-3.0-only with additional terms (see NOTICE)."
 BK4_DIR = CAMERA_RE / "a7iv" / "sony-a7iv-feature-research" / "scripts"

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.command first.
 # Needs a Python with Tk 8.6 (python.org's installer has it).
-VERSION="1.0"
+VERSION="1.1"
 export KIT_LAUNCHER="A7S III window" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III window - kit $VERSION"
 echo "==== A7S III window, kit $VERSION ===="

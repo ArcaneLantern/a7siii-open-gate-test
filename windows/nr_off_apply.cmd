@@ -1,8 +1,8 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.0"
+set "VERSION=1.1"
 title A7S III NR off apply - kit %VERSION%
-rem A7S III (firmware 5.01): disable temporal 3DNR (V16) and spatial NR (Y16) in video.
+rem A7S III (firmware 5.01): disable spatial NR (Y16) in video.
 rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.
 cd /d "%~dp0"
 echo ==== A7S III NR off apply, kit %VERSION% ====

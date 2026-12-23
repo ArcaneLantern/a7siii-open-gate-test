@@ -1,9 +1,9 @@
 {
  "format": 1,
  "kit": "A7S III",
- "title": "A7S III open gate (kit 1.0)",
- "version": "1.0",
- "kit_version": "1.0",
+ "title": "A7S III open gate (kit 1.1)",
+ "version": "1.1",
+ "kit_version": "1.1",
  "kit_name": "A7S III open gate test kit",
  "kit_build": "0a87f0ef7f662a9f6288584e93f0d6e8",
  "contributors": "jeromykovatana (MP4 header height, the coherent read-only preflight, JIRITSU mount fallback), Maximapple (dead/hot-pixel fix, session-log privacy), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
@@ -109,36 +109,43 @@
    "text": "Put the real-rows test back to stock (press C3 until the screen is at 3:2 first)."
   },
   {
-   "name": "Noise reduction off (temporal + spatial)",
+   "name": "Noise reduction off (spatial)",
    "args": [
     "nr-off"
    ],
-   "text": "Disable temporal 3DNR (V16) and spatial NR CamNrs (Y16) in video. Works standalone or together with open gate."
+   "text": "Disable spatial NR CamNrs (Y16) in video. Works standalone or together with open gate."
   },
   {
-   "name": "Put back noise reduction (temporal + spatial)",
+   "name": "Put back noise reduction (spatial)",
    "args": [
     "nr-putback"
    ],
-   "text": "Put temporal 3DNR and spatial NR back to stock (Y17, V17)."
+   "text": "Put spatial NR back to stock (Y17), then the temporal switch that kits before 1.1 set (V17); it prints how to make the camera save that."
   },
   {
-   "name": "Noise reduction off (temporal + spatial + LIM28)",
+   "name": "Noise reduction off (spatial + LIM28)",
    "args": [
     "nr-off",
     "--nr-off",
     "--lim28-off"
    ],
-   "text": "Disable temporal 3DNR (V16), spatial NR and high-ISO LIM28 limiter (Z16) in video."
+   "text": "Disable spatial NR and high-ISO LIM28 limiter (Z16) in video."
   },
   {
-   "name": "Put back noise reduction (temporal + spatial + LIM28)",
+   "name": "Put back noise reduction (spatial + LIM28)",
    "args": [
     "nr-putback",
     "--nr-off",
     "--lim28-off"
    ],
-   "text": "Put temporal 3DNR, spatial NR and high-ISO LIM28 limiter back to stock (Z17, V17)."
+   "text": "Put spatial NR and high-ISO LIM28 limiter back to stock (Z17), then the temporal switch that kits before 1.1 set (V17); it prints how to make the camera save that."
+  },
+  {
+   "name": "Clear the saved temporal noise reduction switch",
+   "args": [
+    "clear-temporal-nr-setting"
+   ],
+   "text": "For a camera that ever had noise reduction off from a kit before 1.1 (or from the phone app): that step switched temporal noise reduction off with a byte the camera SAVES, so taking the battery out does not undo it. This writes the camera's own 0 only if the byte reads 1 (V17). Then follow the saving steps it prints. Emulated only."
   },
   {
    "name": "Animal Eye AF in video (emulated, not run)",
@@ -239,14 +246,6 @@
    "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved check must say READY). Off: the read-only check and every step in ONE connection."
   },
   {
-   "name": "Temporal NR off (3DNR)",
-   "args": [
-    "--nrv-off"
-   ],
-   "default": false,
-   "text": "Combine temporal 3DNR bypass (V16/V17) with an apply/put back, or pick specific NR switches for nr-off."
-  },
-  {
    "name": "Spatial NR off (CamNrs)",
    "args": [
     "--nrs-off"
@@ -299,7 +298,6 @@
   "--no-screen",
   "--no-meta",
   "--nr-off",
-  "--nrv-off",
   "--nrs-off",
   "--lim28-off",
   "--animal-eye-af",
