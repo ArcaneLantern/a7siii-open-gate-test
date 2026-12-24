@@ -275,7 +275,10 @@ class IbisRollS3Test(unittest.TestCase):
             if other_path == DESIGN_PATH:
                 continue
             other = json.loads(other_path.read_text(encoding="utf8"))
-            for item in other.get("sites", []):
+            sites = other.get("sites", [])
+            if not isinstance(sites, list):
+                continue
+            for item in sites:
                 if "ram_address" in item:
                     oa = int(item["ram_address"], 16)
                     on = len(item.get("old", "")) // 2
