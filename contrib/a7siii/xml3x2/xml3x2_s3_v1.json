@@ -1,0 +1,101 @@
+{
+ "design": "xml3x2_s3_v1",
+ "build": "a7s3_501",
+ "camera": "A7S III, firmware 5.01 (offline-emulated only, NOT yet run on physical A7S III hardware)",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "artifact_sha256": {
+  "libmpr.so": "59ea134f5a40166379258126b7ff02c0b36b9846129b22b4cdc7faa52c927459"
+ },
+ "window": [
+  "0x6e440",
+  "0x6e4a0"
+ ],
+ "hooks": [
+  "0x254110"
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e440",
+   "va": "0x6e440",
+   "old": "68843000000000000101000018050000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e450",
+   "va": "0x6e450",
+   "old": "00000000000000008084300000000000",
+   "new": "88ba40791f013c71410100542a1300d0",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e460",
+   "va": "0x6e460",
+   "old": "01010000480d00000000000000000000",
+   "new": "480d44b90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e470",
+   "va": "0x6e470",
+   "old": "988430000000000001010000020d0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e480",
+   "va": "0x6e480",
+   "old": "0000000000000000b084300000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6e490",
+   "va": "0x6e490",
+   "old": "01010000",
+   "new": "26970714",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x223884",
+   "va": "0x223884",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x254110",
+   "va": "0x254110",
+   "old": "80be4079",
+   "new": "cc68f817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x6e440 (COMMIT LAST)"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7S III camera"
+ ]
+}
