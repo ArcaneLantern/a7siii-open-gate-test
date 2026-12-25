@@ -47,8 +47,8 @@ How it got here:
 
 | Launcher | What it does | Writes to the camera? |
 |---|---|---|
-| `check_readonly.cmd` | Confirms the camera runs the 5.01 software the port was made from and reads what every patch site holds. Verdict READY / NOT READY | No |
-| `dump_info.cmd` | The same, plus facts for the port: memory map, the camera's own logs, sensor register state, internal tables, the display tables | No |
+| `check_readonly.cmd` | Confirms the camera runs the 5.01 software the port was made from and reads what every patch site holds. Verdict READY / NOT READY. Its last lines, **WHAT THIS SAYS**, say whether the open gate is in place (kit 1.2) | No |
+| `dump_info.cmd` | Its last lines, **WHAT THIS SAYS**, say whether the steps are still in place or the camera restarted by itself (kit 1.2). The same as the check, plus facts for the port: memory map, the camera's own logs, sensor register state, internal tables, the display tables | No |
 | `open_gate_apply.cmd` | Applies the default state in five steps: open gate (with 3840 × 2560 MP4 headers), the screen at 3:2, the C3 preview. Ends with one read-only session | **Yes: memory only** |
 | `open_gate_apply_no_meta.cmd` | Applies open gate without the MP4 header height (`N19`, headers stay 3840 × 2160), plus the screen at 3:2 and C3 preview | **Yes: memory only** |
 | `open_gate_apply_no_screen.cmd` | Only the three open-gate steps (with 3840 × 2560 MP4 headers; accepts `--no-meta`) | **Yes: memory only** |
@@ -104,13 +104,13 @@ If macOS refuses to open a .command file ("unidentified developer" or "could not
 
 **App 0.9:** Adds the **Animal Eye AF** switch and standalone **Apply Animal Eye AF only** / **Put back Animal Eye AF** buttons (`A16`, `A17`, `A19`, `A20`; emulated in Unicorn, not run on a camera yet).
 
-**App 0.7 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode). Nothing else changed; the app carries exactly this commit's `windows/tools`. Not run on a phone yet.
+**App 0.7 (2026-11-29): the corrected 4224 × 2816 state.** The 4224 × 2816 choices now use the output-planes step `N16` in place of `D16` (see the top of this page: `D16` froze movie mode). Nothing else changed; that app carried that day's `windows/tools` unchanged. Not run on a phone yet.
 
 **App 0.6 (2026-11-29): fixes "the camera leaves USB after the first step".** On a phone, the one-step apply often stopped at its first step with *"The write got no answer"*, and the camera then dropped off USB. The kit was not at fault, and neither was the camera. The phone sent each library to the camera in a single USB transfer, and Android often could not set aside one 52 KB block of memory for it. The failing transfer was always the read-only check's library (52 KB) or the dump's (55 KB). The step libraries are 33 KB or smaller and never failed, which is why *Replug between steps* worked. The 4224 × 2816 apply starts with the same check, so it could fail the same way: it was lucky in your runs. The app now sends every transfer in pieces of 16 KB, as a PC does. The camera receives exactly the same data. New switch **Remember firmware** (on by default): type 5.01 once, and later runs answer the firmware question by themselves (the log still shows the answer). Switch it off to be asked every time. Only 5.01 is ever remembered, and the camera's identity check still runs in every session. *Type YES to write* is still asked every time. Not run on a phone yet.
 
 **App 0.5 (2026-11-29): new screen.** It scrolls at any text size, with *Setup* and *Log* tabs; *Self-test*, *Dry run*, *USB devices* and *Export logs* are under *Tools*; a run shows its last line, whether the camera is on USB and then the result in a bar at the bottom, and *Share zip* sends the exported logs from the phone. The buttons run the same steps as before.
 
-`android/A7SIII-OpenGate.apk` runs this kit from a phone connected to the camera by USB-C (or an OTG adapter). It carries exactly the files in `windows/tools` of this commit and runs them unchanged; only the USB access, the dialogs and the folder for the results are the phone's.
+`android/A7SIII-OpenGate.apk` runs this kit from a phone connected to the camera by USB-C (or an OTG adapter). It carries the files of `windows/tools` as they were when the app was built, and runs them unchanged; only the USB access, the dialogs and the folder for the results are the phone's.
 
 1. Install the APK (allow installing from unknown sources). It installs beside the A7 IV app; they do not share anything on the phone.
 2. Set the camera as for the PC (below), and also **USB Power Supply: Off**, or it charges from the phone.
@@ -126,11 +126,11 @@ If macOS refuses to open a .command file ("unidentified developer" or "could not
 
 ### One step: everything in one USB connection
 
-Since 2026-11-29 every step goes to the camera in **one** USB connection: no unplugging and replugging between steps, and much faster. The apply starts that connection with the read-only check: nothing is written unless it says READY, so `check_readonly` beforehand is no longer needed (it still works on its own). The steps and their checks are the same as before; the session stops at the first step that does not complete. Before anything is sent, the whole plan runs once on the simulated camera.
+Since 2026-11-29 every step goes to the camera in **one** USB connection: no unplugging and replugging between steps, and much faster. The apply starts that connection with the read-only check: nothing is written unless it says READY, so `check_readonly` beforehand is no longer needed (it still works on its own). The steps and their checks are the same as before; the session stops at the first step that does not complete. DONE holds until the camera restarts ([below](#the-steps-said-done-but-the-clip-is-3840--2160-and-dump_info-reads-stock)). Before anything is sent, the whole plan runs once on the simulated camera.
 
 Several steps in one connection have worked on an A7 IV and on an FX2, but this kit's build of it has not run on a A7S III yet. If your camera stops at step 2 with "no result was read", pull the battery for 10 seconds and apply again the old way: `--replug` on the command line, or the "Replug between steps" box in the app and the desktop window. Where the steps below say to unplug and replug between steps, that is now only with `--replug`.
 
-**Movie check after apply** (`--movie-check`, ON by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. It is what corrected the glitchy live view after the apply in every test so far (see step 5 below). `--no-movie-check` leaves it out.
+**Movie check after apply** (`--movie-check`, ON by default on this camera): after the apply, one more session that only reads, taken in movie mode after an unplug and replug. It says whether the steps are still in place. The script counts only a cable that has been out for 8 seconds, because the camera can also leave USB by itself for a moment when a session ends (kits before 1.2 could take that for your unplug and read the camera too early). It is also what corrected the glitchy live view after the apply in every test so far (see step 5 below). `--no-movie-check` leaves it out: then run `dump_info` in movie mode yourself, before you switch the camera off or take the battery out.
 
 ### Desktop window (Windows and macOS)
 
@@ -172,7 +172,7 @@ Each step first checks that every byte it is about to change holds its stock val
 2. Switch the camera off and on, or pull the battery for 10 seconds, so that nothing of an earlier kit is left. **Dial on stills.** Do not go into movie mode yet.
 3. Connect USB and run `windows/open_gate_apply.cmd`. It asks for the firmware version and for a typed YES, then runs the read-only check first, in the same USB connection, and writes nothing unless it says READY (with `--replug`, the old way, your newest saved check or dump must say READY).
 4. It runs the five steps in that one connection (with `--replug`, between steps it asks you to unplug and replug the USB cable). **Do not switch the camera off and do not pull the battery** until the script says it is finished: either one removes what was applied.
-5. After the five steps the script asks for one more session, which only reads. **Turn the dial to movie, unplug USB, and plug in again.** The script then runs the read-only dump by itself. The live view is glitchy between the unplug and the replug; this session corrects it. **Do not press C3 before it has finished.**
+5. After the five steps the script asks for one more session, which only reads. **Turn the dial to movie, unplug USB, leave the cable out for ten seconds while you look at the screen, and plug in again.** The script then runs the read-only dump by itself. The live view is glitchy between the unplug and the replug; the closing session corrects it, and says whether the steps are still in place. **Do not press C3 before it has finished.**
 6. When it says so, unplug. The live view should be right, at 3:2.
 7. Record 20 to 30 seconds, stop, and play the clip back.
 8. To return to stock: switch the camera off and on (on the tester's camera), battery out for 10 seconds, or `open_gate_putback.cmd` with the preview at 3:2.
@@ -201,7 +201,7 @@ What the tester found on 2026-11-22, with this kit's sensor step:
 
 So for now: **after every return from stills to movie, start and stop a short recording.** The file itself was right in every test. The cause is not found. Our reading, not shown: the sensor does not take up its full-height mode on a live switch from the stills live view, and does when its picture is started afresh.
 
-**If the camera restarts by itself** at any point: do not pull the battery. Turn the dial to stills, connect USB, run `windows/dump_info.cmd`, and only then pull the battery for 10 seconds.
+**If the camera restarts by itself** at any point: do not switch it off and do not pull the battery. Turn the dial to stills, connect USB, run `windows/dump_info.cmd` (its last lines say which task stopped), and only then pull the battery for 10 seconds. The steps are gone after a restart, also when every one of them had said DONE ([below](#the-steps-said-done-but-the-clip-is-3840--2160-and-dump_info-reads-stock)).
 
 **Please send back**
 
@@ -212,9 +212,9 @@ So for now: **after every return from stills to movie, start and stop a short re
 - **Two things about the glitch, if you can:** a phone photo or short video of the rear screen while it is glitchy; and whether pressing the playback button and returning to shooting, instead of recording, also corrects it.
 - Your settings, if any changed since your last test: file format and record setting, frame rate, NTSC or PAL, SteadyShot.
 
-**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself, a freeze on a C3 press): do not pull the battery straight away if the camera still responds. Turn the dial to stills, connect USB, run `dump_info.cmd`, and send the folder. Then pull the battery for 10 seconds. If the camera does not respond at all, just pull the battery. `open_gate_apply_no_screen.cmd` applies open gate without the screen steps.
+**If the camera misbehaves** (grey lines, flicker, restart, freeze, recording that stops by itself, a freeze on a C3 press): do not switch the camera off or pull the battery straight away if it still responds. Turn the dial to stills, connect USB, run `dump_info.cmd`, and send the folder. Then pull the battery for 10 seconds. If the camera does not respond at all, just pull the battery. The last lines of `dump_info` say whether the camera restarted by itself, and which task stopped (kit 1.2). A restart is easy to miss: the screen goes dark for a moment, and the camera is on again. `open_gate_apply_no_screen.cmd` applies open gate without the screen steps.
 
-**If the apply stops part-way:** it says at which step. Pull the battery for 10 seconds to be sure of the camera's state, and send the folder.
+**If the apply stops part-way:** it says at which step. If the camera restarted by itself, run `dump_info` first. Then pull the battery for 10 seconds to be sure of the camera's state, and send the folder.
 
 **To remove only the screen steps:** press C3 until the preview is back at 3:2, turn the dial to stills, and run `windows/screen_putback.cmd`.
 
@@ -270,7 +270,8 @@ the first step in this kit that writes new *code* into the camera's coprocessor,
     lens;
   - the folder in `camera_private`.
 - **To take it out:** `braw_putback.cmd`, or switch the camera off (on this camera the power switch removes every step), or pull the
-  battery for 10 seconds. If the camera hangs or restarts, pull the battery; nothing is kept.
+  battery for 10 seconds. If the camera restarts, run `dump_info` before you switch it off or pull the battery. If it hangs, pull the
+  battery; nothing is kept.
 - **Known limits:**
   - The A7S III's metadata has no frame-rate or shutter fields that the packet uses, so those are sent as 0.
   - The firmware version sent is the FX3's 7.02, a guess.
@@ -305,11 +306,19 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 - *The service partition is not mounted (status 0x10000004 ...)*: on some A7S III 5.01 units `/tmp/jiritsu` does not exist, because `/tmp` is persistent flash (`/dev/nflasha10`) and nothing at start-up creates it, while `GET_FILE2` tries to mount `/dev/nflasha6` there without creating the folder first. The kit now handles this lazily: if the first read of `DeviceInfo.xml` returns `0x10000004`, it sends `JIRITSU_MOUNT` (`00 00`) once to create `/tmp/jiritsu` and mount it, reads again, and unmounts (`00 01`, which removes `/tmp/jiritsu` again) when the session ends. Cameras that already have `/tmp/jiritsu` receive zero extra packets. If `JIRITSU_MOUNT` itself fails, the session stops with its status and writes nothing. (Same mechanism confirmed on ZV-E1 2.02 by `ynwkiff` / OpenGate Studio `v0.3.2-alpha`.)
 - *a libJit.so is already on the service partition*: a session broke half-way. Replug, and run the same step with `--remove-only`.
 
+### The steps said DONE, but the clip is 3840 × 2160 and `dump_info` reads stock
+
+Both are right. DONE means that every place was written, and read back from the camera, in that USB session. It holds until the camera restarts. A camera that restarts by itself is back at stock: its next clip is an ordinary 3840 × 2160 one, and `dump_info` finds the camera's own values. The restart is easy to miss: the screen goes dark for a moment, and the camera is on again. A tester of our ZV-E10 II kit ran into this ([issue 17](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/17) there).
+
+Since kit 1.2 `dump_info` says so itself. Its last lines, **WHAT THIS SAYS**, compare the camera with your newest apply and read the crash record in the camera's own log: which task stopped, and where. The camera keeps that log over a restart. Taking the battery out clears it, and switching the camera off can clear it too. So run `dump_info` **before** you switch the camera off or take the battery out. The Android app does not print these lines yet.
+
+If the crash record names the task `CAM_VD_SEQUENCE` and pc `0x004138ee`, the restart is the camera's own doing: after 11 frames that did not finish, its software stops on purpose and starts again. A tester's A7S III has stopped that way. [jeromykovatana](https://github.com/jeromykovatana) worked this out on the ZV-E10 II. If yours shows a crash record, please send the folder. `PORT_NOTES.md` has the technical side.
+
 ## What is in here
 
 - `windows/`: the launchers, `setup.cmd`, and `tools/` (the scripts, the pinned program files, their source, the patch designs, and the C3 routine's source in `tools/modding/lcdcycle_s3`).
 - `macos/`: `setup.command` and one `.command` launcher per Windows launcher; they run `windows/tools`.
-- `android/A7SIII-OpenGate.apk`: the phone app, carrying `windows/tools` as published here.
+- `android/A7SIII-OpenGate.apk`: the phone app, carrying `windows/tools` as they were when it was built.
 - `desktop/`: the desktop window (`open_gate_window.py`; `kit_options.json` lists this kit's launchers and options; `desktop/README.md`); `windows/open_gate_window.cmd` and `macos/open_gate_window.command` start it.
 - `windows/tools/modding/braw_s3/`: the source of the experimental Blackmagic RAW step's coprocessor code.
 - `PORT_NOTES.md`: how the A7 IV patch maps onto the A7S III, what is verified and what is not.

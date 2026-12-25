@@ -3,7 +3,7 @@
 # A7S III (firmware 5.01): put spatial NR and high-ISO LIM28 limiter back to stock (Z17), then the temporal switch that kits before 1.1 set (V17).
 # WRITES into the camera's memory (not firmware). A cold boot (battery out for 10 seconds) returns the spatial part to stock.
 # V17 puts back a switch that the camera SAVES: taking the battery out does not undo it. Afterwards follow the saving steps it prints.
-VERSION="1.1"
+VERSION="1.2"
 export KIT_LAUNCHER="A7S III NR off all put back" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III NR off all put back - kit $VERSION"
 echo "==== A7S III NR off all put back, kit $VERSION ===="

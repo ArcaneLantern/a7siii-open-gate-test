@@ -1,9 +1,9 @@
 {
  "format": 1,
  "kit": "A7S III",
- "title": "A7S III open gate (kit 1.1)",
- "version": "1.1",
- "kit_version": "1.1",
+ "title": "A7S III open gate (kit 1.2)",
+ "version": "1.2",
+ "kit_version": "1.2",
  "kit_name": "A7S III open gate test kit",
  "kit_build": "0a87f0ef7f662a9f6288584e93f0d6e8",
  "contributors": "jeromykovatana (MP4 header height, the coherent read-only preflight, JIRITSU mount fallback), Maximapple (dead/hot-pixel fix, session-log privacy), leogenot (macOS launchers and USB takeover, from the A7 IV kit)",
@@ -235,7 +235,7 @@
     "--no-movie-check"
    ],
    "default": true,
-   "text": "After an apply: one more session that only READS (a dump), with the dial on MOVIE and a replug. It is what corrected the glitchy live view after the apply in every test so far. The put backs have none."
+   "text": "After an apply: one more session that only READS (a dump), with the dial on MOVIE and a replug. It says whether the steps are still in place or the camera restarted by itself (a restart can be quick and easy to miss). It is also what corrected the glitchy live view after the apply in every test so far. The put backs have none."
   },
   {
    "name": "Replug between steps",
@@ -322,6 +322,7 @@
  "before": [
   "Pull the battery for 10 seconds, then switch on with the dial on stills (not movie since).",
   "USB Connection Mode: Mass Storage.",
-  "Keep the camera switched ON until the script says it is finished: on this camera the power switch removes the patch."
+  "Keep the camera switched ON until the script says it is finished: on this camera the power switch removes the patch.",
+  "DONE holds until the camera restarts. If the camera restarts by itself: do not switch it off, leave the battery in, run dump_info and send camera_private."
  ]
 }

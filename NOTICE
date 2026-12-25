@@ -79,8 +79,14 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           s3read_v9 read-only preflight (stock_preflight.h,
                           tests/test_readonly_preflight.py,
                           tests/preflight_counts.c), the JIRITSU_MOUNT
-                          fallback (tests/test_service_mount.py) and the
-                          open_gate_apply_no_meta launchers
+                          fallback (tests/test_service_mount.py), the
+                          open_gate_apply_no_meta launchers, and the reading
+                          of the camera's own stop in CAM_VD_SEQUENCE that
+                          dump_info names (zve10ii-open-gate-test issues 3,
+                          4 and 6)
+  donisioloswijk122-oss, preston-inter
+                          the same stop, read from their own cameras'
+                          dumps (zve10ii-open-gate-test issues 3 and 9)
   Maximapple              the open-gate dead/hot-pixel fix (ddxbase_s3_v1:
                           ddxbase_check.c, its designs, libraries, tests and
                           launchers), and keeping the device serial number

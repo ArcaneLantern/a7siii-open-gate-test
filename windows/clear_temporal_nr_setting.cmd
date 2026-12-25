@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7S III clear the saved temporal NR setting - kit %VERSION%
 rem A7S III (firmware 5.01): clear the temporal noise reduction switch that the noise reduction steps of kits before 1.1 (and the phone app) left behind (V17).
 rem It writes the camera's own 0 only if the byte reads 1; otherwise it says NOTHING TO DO. Emulated only.

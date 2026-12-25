@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7S III Big 6 Home Screen - kit %VERSION%
 rem A7S III (firmware 5.01): Sony's HOME function on the movie custom keys, so a key opens the Big 6 Home Screen (big6_s3_v1, step G37).
 rem Then MENU > Setup > Custom Key (movie), a key other than C3 > HOME. Built and emulated (30/30 on the A7S III's own firmware); NOT RUN ON AN A7S III yet.

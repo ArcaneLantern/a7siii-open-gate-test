@@ -16,6 +16,9 @@ library is written to the camera's service partition, loaded once, and deleted a
 
 It is the A7 IV runner (ct6_level1_run.py: fixed packet list, guard, simulated camera, the same session steps) with
 this camera's libraries, pins and result reader. Nothing here can send a memory write: neither library contains one.
+
+Kit 1.2 (2026-12-24): a check and a dump end with WHAT THIS SAYS (what_it_says.py): whether the steps are in place, everything is at stock after a run
+that ended in DONE, or the state is a mixed one. A dump also reads the crash record in the camera core's kept log. Report only: no step changed.
 """
 import argparse
 import json
@@ -33,6 +36,7 @@ sys.path.insert(0, str(HERE / "helper"))
 sys.path.insert(0, str(HERE / "helper_s3"))
 import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
+import what_it_says  # noqa: E402
 
 FIRMWARE, MODEL, BUILD = "5.01", "ILCE-7SM3", "a7s3_501"
 S3 = HERE / "helper_s3"
@@ -119,6 +123,14 @@ WRITE_STEPS = {
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
+# This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
+# exception") is the function at 0x413868 of this firmware's cpapp-b.bin; the crash records that testers' cameras kept hold the same addresses.
+SAYS = what_it_says.camera(
+    WRITE_STEPS,
+    elsewhere=("S16", "S17", "C19", "C20", "D16", "D17", "N16", "N17", "V17", "Y16", "Y17", "U16", "U17", "Z16", "Z17", "A16", "A17", "A19",
+        "A20", "B15", "E16", "E17", "B16", "B17", "G36", "G37", "G38", "M16", "M17", "r16", "r17"),
+    elsewhere_words="the screen, the C3 preview, the output planes, noise reduction, hot pixels, Animal Eye AF, Big 6, Blackmagic RAW and the IBIS roll lock",
+    others=("H5", "K16", "K19", "J19", "R19"), sizes=((4224, 2816),), own_stop=(0x4138ee, 0x4138e1), own_stop_from=0x413ad3, frames="r9", stamp="r10")
 LEVELS.update({k: {"L": 200, "S": 300, "C": 400, "N": 500, "H": 600, "D": 700, "K": 800, "J": 900, "R": 1000, "V": 1100, "Y": 1200, "U": 1300, "Z": 1400, "A": 1500, "B": 1600, "E": 1700, "G": 1800, "M": 1900, "r": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 FIT_4224 = [4240, 2816, 8, 0, 4224, 2816, 0, 0, 0, 0]   # the second scaler's block in the 4224x2816 state (build/build_og_s3_native.py, the firmware's own fit)
@@ -310,6 +322,9 @@ def decode_pages(pages):
             addr, n = addr + take, n - take
         return bytes(b)
 
+    kept = what_it_says.kept_log(mem(what_it_says.KEPT_LOG, what_it_says.KEPT_LOG_BYTES), SAYS)      # the camera core's own log: restarts, crash records
+    if kept:
+        out["kept_log"] = kept
     # the sensor register shadow against each column of the register matrix
     rows = [(a, bytes.fromhex(h)) for a, h in ref["matrix"]]
     shadow = [(a, mem(a, 1)) for a, _ in rows]
@@ -486,6 +501,7 @@ def selftest(lib):
     else:
         check(f.get("ready") and not f.get("identity_differs"), "normal run: the %s helper reports a stock 5.01 camera as READY" % sim.how)
     if sim.how == "emulated":
+        check(what_it_says.verdict(f, SAYS) == "stock", "normal run: WHAT THIS SAYS reads the stock camera as stock")
         check(len(f["coprocessor_sites"]) == len(expected()["cp_sites"]) and f["avcam_stock"] == 101 and len(f["libmpr_sites"]) == expected()["lm_sites"], "normal run: every coprocessor site, %d libmpr and 101 av-cam sites are reported" % expected()["lm_sites"])
         if WHICH == "dump":
             d = f.get("decoded", {})
@@ -524,6 +540,8 @@ def selftest(lib):
     s_pre = R.simulate(lib, R.body_run)[0]
     check(R.sent(s_pre).count("JIRITSU_MOUNT") == 0 and readonly_closing_note(s_pre).startswith("Nothing on the camera was changed."),
           "unit with /tmp/jiritsu: no JIRITSU_MOUNT is sent and closing note is unchanged")
+    if WHICH not in WRITE_STEPS:                    # the last argument: what the registers and the stack hold where it does not matter
+        done.extend(what_it_says.selftest(SAYS, "b9eee32a62d0d2d67e287b034dad811b"))
     return done
 
 
@@ -593,9 +611,11 @@ def report(session, facts, which):
                 lines.append("  a 16:9 picture: height = %s (%s); fit word on a 4:3 panel %d, on a 3:2 panel %d" % (r["height"], r["state"], ft["on_4x3_panel_0x1e4c78"], ft["on_3x2_panel_0x1e4c7c"]))
             for t, rw in dp.get("frame_rectangles_16x9_picture", {}).items():
                 lines.append("  frame table %s: row 0 %s, row 1 %s, row 2 %s" % (t, rw["row0"], rw["row1"], rw["row2"]))
-    session.save_bytes("s3_report.txt", ("\n".join(lines) + "\n").encode())
+    words = what_it_says.block(session, f, SAYS, c.PRIVATE_ROOT)
+    session.save_bytes("s3_report.txt", ("\n".join(lines + words) + "\n").encode())
     for ln in lines[:8] + lines[-6:]:
         session.say(ln)
+    return words                                    # main() prints them last, below the lines about the USB connection
 
 
 def state_4224_note(f):
@@ -674,7 +694,7 @@ def main():
     # A result left on the RAM disk by the run before stops a new run (seen on the first A7S III session). Without --clear-result the newest
     # result saved on this PC is named: the runner deletes the camera's file only if its SHA-256 is that one, i.e. only a result already here.
     R.CLEAR_SHA = a.clear_result or last_saved_sha()
-    body = R.body_remove_only if a.remove_only else R.body_run
+    body, words = R.body_remove_only if a.remove_only else R.body_run, []
     with c.Session("remove_only" if a.remove_only else "s3_%s" % a.which, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=a.firmware_shown, model=MODEL, which=a.which, library_sha256=PINS[a.which][1],
                                pc={"platform": platform.platform(), "python": sys.version.split()[0]})
@@ -686,7 +706,7 @@ def main():
                 pages = facts.pop("_pages", {})
                 for addr, (name, blob) in sorted(pages.items()):
                     session.save_bytes("cp_%s_%08x.bin" % (name, addr), blob)
-                report(session, facts, a.which)
+                words = report(session, facts, a.which) or []
         finally:
             time.sleep(3)
             c.print_pnp(session, "after the stop request")
@@ -695,9 +715,11 @@ def main():
                 "yes" if out.get("library_sent") else "no",
                 {False: "no (confirmed)", True: "YES", None: "not sent" if not out.get("library_sent") and not a.remove_only else "UNKNOWN"}[out.get("library_on_camera_after")]))
             if a.which in WRITE_STEPS:
-                print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Keep the camera on between steps; a warm power switch can leave the encoder side applied (pull the battery for 10 seconds to return fully to stock).")
+                print("This was a WRITE step. What it wrote stays until the camera restarts. A cold boot (battery out for 10 seconds) undoes everything written. Keep the camera on between steps; a warm power switch can leave the encoder side applied (pull the battery for 10 seconds to return fully to stock).")
             else:
                 print(readonly_closing_note(session))
+    if words:
+        print("\n" + "\n".join(words), flush=True)
 
 
 if __name__ == "__main__":

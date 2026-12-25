@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7S III read-only check - kit %VERSION%
 rem A7S III (firmware 5.01): read-only check of the open-gate sites. Verdict READY / NOT READY.
 rem READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest

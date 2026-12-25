@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # A7S III (firmware 5.01): disable spatial NR (Y16) in video.
 # WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.
-VERSION="1.1"
+VERSION="1.2"
 export KIT_LAUNCHER="A7S III NR off apply" KIT_VERSION="$VERSION"
 printf '\033]0;%s\007' "A7S III NR off apply - kit $VERSION"
 echo "==== A7S III NR off apply, kit $VERSION ===="

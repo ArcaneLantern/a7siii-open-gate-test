@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1-braw1"
+set "VERSION=1.2-braw1"
 title A7S III Blackmagic RAW metadata apply - kit %VERSION%
 rem A7S III (firmware 5.01): Blackmagic RAW metadata to a Video Assist 12G HDR (3.22+), as an FX3 sends it (brawmeta_s3_v1, step M16).
 rem EXPERIMENTAL: built and emulated, NOT RUN ON A CAMERA OR WITH A VIDEO ASSIST. New coprocessor code (536 words), then three hooks.

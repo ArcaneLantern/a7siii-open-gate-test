@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1"
+set "VERSION=1.2"
 title A7S III real-rows test - kit %VERSION%
 rem A7S III (firmware 5.01): TEST (NOT RUN ON A CAMERA YET): the new sensor step alone with the proven 3840x2560 output and encoder steps, the screen at 3:2 and C3.
 rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock.

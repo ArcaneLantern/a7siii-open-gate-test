@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=1.1-braw1"
+set "VERSION=1.2-braw1"
 title A7S III Blackmagic RAW metadata put back - kit %VERSION%
 rem A7S III (firmware 5.01): put back the Blackmagic RAW metadata hooks (brawhooks_s3_v1, step M17); the unused code stays until power-off.
 rem WRITES into the camera's memory (three words). A battery pull (10 seconds) or the power switch also returns it to stock.

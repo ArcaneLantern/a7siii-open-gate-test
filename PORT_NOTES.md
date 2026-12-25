@@ -354,3 +354,39 @@ The A7S III's 5.01 firmware lacks all three parts the FX bodies added, so changi
 - Whether the A7S III's RAW output setting turns on with the Video Assist attached once the sink is recognised. The camera's raw
   picture itself is unchanged.
 - The lens offsets `0x192`/`0x194` are inferred from the layout, not seen being written.
+
+## The crash record in a dump (kit 1.2, 2026-12-24)
+
+A check and a dump end with WHAT THIS SAYS (`what_it_says.py`, the same file in every kit; this body's facts are `SAYS` in
+`s3_run.py`): the steps in place, everything at stock after a run that ended in DONE, or a mixed state (the coprocessor at stock, the
+encoder side not). A dump also reads the crash record. Texts and report only: no step, library, design or address of the kit changed.
+Checked on the emulated results of the kit's own check and dump libraries (35 states of a model camera), on made-up logs, and on the 17
+saved dumps of a tester's A7S III (21 to 29 November 2026; private, not in the repo), two of which hold the same crash record, from
+before their steps. The new report has not run on a camera.
+
+- **The log.** The coprocessor keeps its log at `0xe0000` (128 KB, `GOLK` header; the `cp_kprint_*.bin` files of a dump). It survives a
+  restart, and a crash writes a record into it first: registers, stack, task, cause. Taking the battery out clears it. On the A1, A1
+  II, A9 III and A7 IV the power switch was seen to clear it as well; on an A7S III nobody has looked. So the texts ask for both: do
+  not switch it off, and leave the battery in, until `dump_info` has run.
+- **The camera's own stop.** Task `CAM_VD_SEQUENCE`, data abort, pc `0x4138ee`, lr `0x4138e1`. The function is at `0x413868`
+  (`cpapp-b.bin`, load base `0x108000`). It counts frames that did not finish, and at 11 it writes to address 0 on purpose, right after
+  the call that writes "FW: S-Ele Refresh ng force exception". One crash record in testers' dumps holds these addresses. jeromykovatana
+  worked out the same stop on the ZV-E10 II (zve10ii-open-gate-test issues 3, 4 and 6); donisioloswijk122-oss (issue 3 there) and
+  preston-inter (issue 9 there) confirmed it from their own cameras' dumps.
+- **The time in the text.** On the way from the function that runs at every frame, `r10` is the last frame's time stamp (2 MHz from the
+  coprocessor's start; 32 bits, so it wraps after 35.8 minutes) and `r9` the number of frames counted since that start. The report
+  gives a time only if the stack holds that way's return address (`0x413ad3` at sp + `0x14`) and the rate comes out between 20 and 130
+  frames a second.
+- **What the block looks at.** The sensor side, the output size and the encoder side, each with the 3840 × 2560 state's value. In the
+  4224 × 2816 and real-rows states some of these places hold other values: the block then names the state if it can (from the output
+  size word, or from the newest saved run) and does not call it a fault. The screen, C3 preview, output planes, noise reduction, hot
+  pixel, Animal Eye AF, Big 6, Blackmagic RAW and IBIS roll lock steps change places that neither library reads: the block says so, and
+  a saved run of only those does not count as the newest apply.
+- **The closing session waits for a real unplug** (25 December). When a service session ends, the camera leaves USB by itself and
+  comes back as a drive. The kernel logs in testers' dumps show how long that takes on the A1, A1 II and A9 III: 0.8 to 3.1 seconds
+  (66 session ends). We have no such log from an A7S III. Kits up to 1.1 took any moment without the camera for the unplug, so the
+  closing session could read the camera while it was still in Still. `wait_for_replug` in `s3_apply.py` now wants a cable that was
+  out for 8 seconds in a row (`GONE`), as in the A1 and A1 II kits. A camera that restarts by itself can be away for longer: the
+  session then goes on before anybody has unplugged the cable, and the dump says that the camera restarted. Every self-test and dry
+  run with a closing session plays the wait against a made-up USB bus (`replug_selftest`): a gap of 3 seconds does not count, a
+  longer one does. Not run on a camera.
