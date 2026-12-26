@@ -17,7 +17,7 @@ Ported from ZV-E1 PR #39 (shutterangle3_zv_v1, GPL-3.0 derived from OpenGate Stu
   4. A7S III 5.01 specifics verified by disassembly & Unicorn ARM64 emulation:
      - Dead ABS64 .rela.dyn RX cave at 0x01696000..0x01696c00; zero-ADRP .bss RW state at 0x08ea0000.
      - FileFormat indirection uses enum 12 (FILE_FORMAT_ATTR) and direct index ff-5 for ff in 5..11.
-     - S&Q frame-rate global ADDR_GET_SQ_FPS (0x028a6e4c) is read directly without +0x28 offset.
+     - S&Q frame-rate global ADDR_GET_SQ_FPS (0x028a8c70) is read directly without +0x28 offset.
      - Passes w3=0, w4=0 to ADDR_BUILD_VALID_LIST (0x02dbe534) so NTSC 23.98p excludes 1/24, 1/48, 1/96.
 
 OFFLINE-EMULATED ONLY -- NOT YET RUN ON PHYSICAL HARDWARE.
@@ -91,9 +91,9 @@ ADDR_SET_SHUT_SEQ         = 0x02772B08
 RET_BYPASS_MODE_SYNC      = 0x01C9BA5C
 RET_BYPASS_ABS_A          = 0x01B64898
 RET_BYPASS_ABS_B          = 0x01B64958
-ADDR_MOVIE_FPS_SYNC       = 0x02608AE8
+ADDR_MOVIE_FPS_SYNC       = 0x0260C4C8
 ADDR_FILE_FORMAT_SYNC     = 0x026925C0
-ADDR_SQ_FPS_SYNC          = 0x02649EC8
+ADDR_SQ_FPS_SYNC          = 0x0260C824
 ADDR_KEY_REMAP_BL         = 0x01EC54A0
 ADDR_KEY_REMAP_FN         = 0x0180F7E4
 ADDR_OSD_FORMAT           = 0x023FC6E4
@@ -130,8 +130,8 @@ ADDR_GET_EXP_MODE         = 0x028AB7B8
 ADDR_GET_LIMIT_MODE       = 0x028D41C0
 ADDR_GET_FILE_FORMAT      = 0x028A84F0
 ADDR_GET_FILE_FORMAT_ATTR = 0x028A8504
-ADDR_GET_MOVIE_FPS_BASE   = 0x028A8B58
-ADDR_GET_SQ_FPS           = 0x028A6E4C
+ADDR_GET_MOVIE_FPS_BASE   = 0x028A8540
+ADDR_GET_SQ_FPS           = 0x028A8C70
 ADDR_MODEL_NOTIFY         = 0x0252B6B8
 ADDR_LOCK_ACQUIRE         = 0x02E7849C
 ADDR_LOCK_RELEASE         = 0x02E78178
@@ -950,7 +950,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.ret()
 
     a.label("tramp_sq_fps_sync")
-    a.stp_pre("x29", "x30", "sp", -0x70)
+    a.stp_pre("x29", "x30", "sp", -0x60)
     a.b(ADDR_SQ_FPS_SYNC + 4)
 
     a.label("hook_sq_fps_sync")
@@ -1235,7 +1235,7 @@ def build_artifacts(z: bytes):
         "hook_set_shut_seq": ("stp", "x29, x30, [sp, #-0x70]!"),
         "hook_movie_fps_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
         "hook_file_format_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
-        "hook_sq_fps_sync": ("stp", "x29, x30, [sp, #-0x70]!"),
+        "hook_sq_fps_sync": ("stp", "x29, x30, [sp, #-0x60]!"),
         "hook_key_remap_bl": ("bl", "#0x180f7e4"),
         "hook_osd_format": ("ldrb", "w0, [x19, #0x4d]"),
         "hook_osd_view_mp": ("ldrb", "w0, [x20, #0x2c5]"),
@@ -1364,8 +1364,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         (0x02403000, 0x00002000),  # ADDR_FOOTER_TOUCH_SHUTTER
         (0x0252B000, 0x00002000),  # ADDR_MODEL_NOTIFY
         (0x02540000, 0x00002000),  # ADDR_CTRL_LOCK/UNLOCK
-        (0x02608000, 0x00002000),  # ADDR_MOVIE_FPS_SYNC
-        (0x02649000, 0x00002000),  # ADDR_SQ_FPS_SYNC
+        (0x0260C000, 0x00002000),  # ADDR_MOVIE_FPS_SYNC + ADDR_SQ_FPS_SYNC
         (0x02692000, 0x00002000),  # ADDR_FILE_FORMAT_SYNC
         (0x02772000, 0x00002000),  # ADDR_SET_SHUT_SEQ
         (0x028A5000, 0x0001A000),  # pure leaf getters (0x028a5b18..0x028be2d8)
@@ -1389,10 +1388,10 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
 
     # Exact A7S III 5.01 global addresses returned by the pure leaf getters:
     G_CUR_SHUT       = 0x07F7D440
-    G_SQ_FPS         = 0x07F7F618
+    G_SQ_FPS         = 0x07F82630
     G_FF             = 0x07F81C10
     G_FF_ATTR        = 0x07F81C18
-    G_MOVIE_FPS_BASE = 0x07F82518
+    G_MOVIE_FPS_BASE = 0x07F81C60
     G_FLEX_TV        = 0x07F85248
     G_EXP_MODE       = 0x07F85338
     G_SYSMODE        = 0x07F99B78
@@ -1536,7 +1535,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             x29, lr = struct.unpack("<QQ", uc.mem_read(sp, 16))
             uc.reg_write(A.UC_ARM64_REG_X29, x29)
             uc.reg_write(A.UC_ARM64_REG_LR, lr)
-            uc.reg_write(A.UC_ARM64_REG_SP, sp + 0x70)
+            uc.reg_write(A.UC_ARM64_REG_SP, sp + 0x60)
             ret_stub(uc, 42)
 
     stub_addrs = [

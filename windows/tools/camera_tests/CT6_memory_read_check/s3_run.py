@@ -119,9 +119,9 @@ WRITE_STEPS = {
     # r16 / r17: 4-Axis Anamorphic IBIS Roll Lock ibisroll_s3_v1 (5 words in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
     "r16": ("libJit_s3_r16.so", "080be0ecc99da8983cc3efce106012cff4fd68f4afb1132ab4904b6edc81b08e", "apply ibisroll_s3_v1 (4-Axis Anamorphic IBIS Roll Lock: disable Roll axis compensation, preserve Pitch/Yaw/X/Y; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "r17": ("libJit_s3_r17.so", "2f5d008a24316fb0210c9cbad6f9a07cc1dd643003a11e4ee072554653d0c1e5", "put back ibisroll_s3_v1 (restore stock 5-axis IBIS)"),
-    "u36": ("libJit_s3_u36.so", "efb6c366e0d36b450249316ad98ff845fce3205528787225ef208ec5a6288c90", "check (read-only) shutterangle3_s3_v1: guard, RX cave and 14 hooks; no write (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "u37": ("libJit_s3_u37.so", "8effa522745ae9a6ddd6ac63dcdb4f4213ee98cf755adae4e0ae56c47f9f7685", "apply shutterangle3_s3_v1: cave at 0x01696000 first, 14 hooks last (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "u38": ("libJit_s3_u38.so", "3bbaa0308440694d644507ea4f14f27ceded0de83e7d6746101394a380ff532f", "put back shutterangle3_s3_v1: 14 hooks first, cave at 0x01696000 last"),
+    "u36": ("libJit_s3_u36.so", "43a195ecd7d975d141a2c00ec12afc526378e4fece4811d2d13746349725fbbd", "check (read-only) shutterangle3_s3_v1: guard, RX cave and 14 hooks; no write (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "u37": ("libJit_s3_u37.so", "3e3ce1ea7e123339280896f3e559f8b1f850efa56bba5906de0711d55eceac4e", "apply shutterangle3_s3_v1: cave at 0x01696000 first, 14 hooks last (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "u38": ("libJit_s3_u38.so", "0ea27e77e9ca0c6cba2c9935f97e7c87156c7cfc9caafec4ab2a46017b71531d", "put back shutterangle3_s3_v1: 14 hooks first, cave at 0x01696000 last"),
 }
 # The design each step's library reports (levels 36 to 38); its build id is ct6_level1_run.DESIGN_BUILD's.
 STEP_DESIGN = {"G36": "big6_s3_v1", "G37": "big6_s3_v1", "G38": "big6_s3_v1"}
